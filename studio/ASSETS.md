@@ -8,7 +8,7 @@ whenever an asset is added or swapped.
 
 | File | Source | Licence | Notes |
 | --- | --- | --- | --- |
-| `public/assets/hdri/meadow_sky_nosun_1k.hdr` | "Rooitou Park" HDRI, [Poly Haven](https://polyhaven.com/a/rooitou_park), 1k version from the `pmndrs/drei-assets` mirror | CC0 (public domain) | The sun hotspot is clamped (luminance > 4 scaled down). The scene's `DirectionalLight` is the sun, and it casts the real shadows. The HDRI adds only the sky and ground light. |
+| `public/assets/hdri/meadow_sky_1k_log.webp` | "Rooitou Park" HDRI, [Poly Haven](https://polyhaven.com/a/rooitou_park), 1k version from the `pmndrs/drei-assets` mirror | CC0 (public domain) | The sun hotspot is clamped (luminance > 4 scaled down), and the radiance is stored log-encoded (range 0–6) in a lossless WebP: about 470 KB with about 0.7% mean error. `src/loading/assets.ts` decodes it to a half-float texture. The scene's `DirectionalLight` is the sun, and it casts the real shadows. The HDRI adds only the sky and ground light. |
 
 ## Fonts
 
