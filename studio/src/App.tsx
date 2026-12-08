@@ -1,0 +1,71 @@
+import { Canvas } from '@react-three/fiber'
+import { PerformanceMonitor } from '@react-three/drei'
+import { useMemo, useState } from 'react'
+import { PCFShadowMap } from 'three'
+import { PAPER_HEX, QUALITY } from './config'
+import { Experience } from './scene/Experience'
+import { useStudio } from './state/store'
+import { Overlay } from './ui/Overlay'
+
+function hasWebGL2(): boolean {
+  try {
+    const c = document.createElement('canvas')
+    return !!c.getContext('webgl2')
+  } catch {
+    return false
+  }
+}
+
+const LEGACY = import.meta.env.VITE_LEGACY_BASE ?? '../'
+
+/** Plain, fully accessible route to the portfolio when WebGL is unavailable. */
+function Fallback() {
+  return (
+    <main className="fallback">
+      <h1>Shuqi Liu</h1>
+      <p>Product Designer &amp; Creative Developer — designing digital experiences, building interactive worlds.</p>
+      <p>This browser can't display the 3D studio, so here is everything directly:</p>
+      <ul>
+        <li><a href={`${LEGACY}index.html#projects`}>Selected work — MotorPlatform, DigiGuard, EDI, Resoil</a></li>
+        <li><a href={`${LEGACY}suki_portfolio_assets/suki-resume-2026.pdf`}>Resume (PDF)</a></li>
+        <li><a href={`${LEGACY}index.html#beyond`}>Creative lab</a></li>
+        <li><a href={`${LEGACY}index.html#about`}>About</a></li>
+        <li><a href={`${LEGACY}index.html#home-contact`}>Contact</a></li>
+      </ul>
+    </main>
+  )
+}
+
+export function App() {
+  const quality = useStudio((s) => s.quality)
+  const settings = QUALITY[quality]
+  const forced = parseFloat(new URLSearchParams(location.search).get('dpr') ?? '')
+  const [dpr, setDpr] = useState(Number.isFinite(forced) ? forced : settings.dpr[1])
+  const webgl = useMemo(hasWebGL2, [])
+  if (!webgl) return <Fallback />
+
+  return (
+    <>
+      <div className="stage">
+        <Canvas
+          dpr={dpr}
+          flat
+          shadows={{ type: PCFShadowMap, enabled: true }}
+          gl={{ antialias: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
+          camera={{ fov: 26, near: 0.05, far: 40000, position: [6, 5, 6] }}
+          onCreated={({ gl }) => {
+            gl.setClearColor(PAPER_HEX, 1)
+          }}
+        >
+          <PerformanceMonitor
+            bounds={() => [40, 58]}
+            onDecline={() => setDpr((d) => Math.max(settings.dpr[0], d - 0.25))}
+            onIncline={() => setDpr((d) => Math.min(settings.dpr[1], d + 0.25))}
+          />
+          <Experience />
+        </Canvas>
+      </div>
+      <Overlay />
+    </>
+  )
+}

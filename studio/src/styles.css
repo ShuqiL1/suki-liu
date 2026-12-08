@@ -1,0 +1,244 @@
+:root {
+  --paper: #f1ede4;
+  --ink: #2d2a26;
+  --ink-dim: rgba(45, 42, 38, 0.48);
+  --light: #f6f2ea;
+  --light-dim: rgba(246, 242, 234, 0.72);
+  --scene-ink: #23211e;
+  --scene-ink-dim: rgba(35, 33, 30, 0.66);
+  --mono: 'DM Mono', ui-monospace, Menlo, Consolas, monospace;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--mono);
+}
+
+.overlay a,
+.overlay button {
+  pointer-events: auto;
+}
+
+/* ── loader ───────────────────────────────────────────── */
+.loader {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + min(29vh, 280px));
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 1.9;
+  color: var(--ink);
+  text-transform: lowercase;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  white-space: nowrap;
+  text-align: left;
+  min-width: 340px;
+}
+.loader.is-visible {
+  opacity: 1;
+}
+.loader-title {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 10px;
+  color: var(--ink-dim);
+}
+.loader-line {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+.loader-bar {
+  letter-spacing: 0.02em;
+}
+.loader-pct {
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+.dim {
+  color: var(--ink-dim);
+}
+
+/* ── skip ─────────────────────────────────────────────── */
+.skip {
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  border: 0;
+  background: none;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  padding: 10px 4px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.skip:hover,
+.skip:focus-visible {
+  color: var(--ink);
+}
+.skip:focus-visible,
+.nav a:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* ── identity & navigation (over the finished scene) ─────── */
+.identity {
+  position: absolute;
+  left: 36px;
+  top: 30px;
+  color: var(--scene-ink);
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 1.6s ease 1.2s, transform 1.6s ease 1.2s;
+}
+.identity.is-visible {
+  opacity: 1;
+  transform: none;
+}
+.name {
+  margin: 0;
+  font: 400 34px/1 var(--serif);
+  letter-spacing: -0.01em;
+}
+.role {
+  margin: 10px 0 0;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.line {
+  margin: 8px 0 0;
+  font: italic 400 17px var(--serif);
+  color: var(--scene-ink-dim);
+}
+
+.nav {
+  position: absolute;
+  right: 32px;
+  top: 34px;
+  display: flex;
+  gap: 26px;
+  opacity: 0;
+  transition: opacity 1.2s ease 0.4s;
+}
+.nav.is-visible {
+  opacity: 1;
+}
+.nav a {
+  font: 500 11px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--scene-ink);
+  text-decoration: none;
+  text-shadow: 0 0 16px rgba(255, 255, 255, 0.6);
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.nav a:hover {
+  border-color: var(--scene-ink-dim);
+}
+
+.status {
+  position: absolute;
+  left: 36px;
+  bottom: 26px;
+  display: flex;
+  gap: 22px;
+  font: 400 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--light-dim);
+  opacity: 0;
+  transition: opacity 1.2s ease 1s;
+}
+.status.is-visible {
+  opacity: 1;
+}
+
+/* ── fallback (no WebGL) ───────────────────────────────── */
+.fallback {
+  max-width: 640px;
+  margin: 12vh auto;
+  padding: 0 28px;
+  font-family: var(--sans);
+  line-height: 1.7;
+}
+.fallback h1 {
+  font: 400 44px/1.05 var(--serif);
+  margin: 0 0 8px;
+}
+.fallback ul {
+  padding: 0;
+  list-style: none;
+}
+.fallback a {
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .nav {
+    left: 24px;
+    right: auto;
+    top: auto;
+    bottom: 22px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .status {
+    display: none;
+  }
+  .identity {
+    left: 24px;
+    top: 22px;
+  }
+  .loader {
+    min-width: 0;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identity,
+  .nav,
+  .status,
+  .loader {
+    transition-duration: 0.01s;
+    transition-delay: 0s;
+  }
+}
