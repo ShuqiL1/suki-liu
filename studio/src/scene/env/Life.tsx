@@ -26,7 +26,10 @@ function makeBird(material: MeshStandardMaterial | MeshBasicMaterial, span: numb
     new Float32BufferAttribute([0, 0, -0.08, 0, 0, 0.12, 0.5, 0.02, 0.02, 0, 0, 0.12, 0.5, 0.02, 0.02, 0.85, -0.04, -0.06], 3),
   )
   wingGeo.computeVertexNormals()
-  const body = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute([0, 0, -0.25, 0.05, 0, 0.18, -0.05, 0, 0.18, 0, 0.04, 0.05, 0.05, 0, 0.18, -0.05, 0, 0.18], 3)), material)
+  // every geometry needs normals: a lit material without them shades to NaN, which bloom spreads across the frame
+  const bodyGeo = new BufferGeometry().setAttribute('position', new Float32BufferAttribute([0, 0, -0.25, 0.05, 0, 0.18, -0.05, 0, 0.18, 0, 0.04, 0.05, 0.05, 0, 0.18, -0.05, 0, 0.18], 3))
+  bodyGeo.computeVertexNormals()
+  const body = new Mesh(bodyGeo, material)
   const left = new Group()
   const right = new Group()
   const lw = new Mesh(wingGeo, material)
@@ -56,6 +59,8 @@ function makeFlock(material: MeshStandardMaterial | MeshBasicMaterial, span: num
 }
 
 const BIRD_PERIOD = 26
+/** ?birdt=<seconds> pins the flock's clock for visual checks (22.7 puts the shadow on the desk). */
+const BIRD_T = parseFloat(new URLSearchParams(location.search).get('birdt') ?? '')
 
 /**
  * Birds cross the distant sky every ~26 s. A second, invisible flock lives on
@@ -67,7 +72,7 @@ export function Birds() {
     const mat = new MeshStandardMaterial({ color: new Color('#2b2a28'), roughness: 0.9, side: DoubleSide })
     const visible = makeFlock(mat, 1.5, 6, 3.2)
     const shadowMat = new MeshBasicMaterial({ color: '#000', side: DoubleSide })
-    const shadow = makeFlock(shadowMat, 0.34, 3, 0.7)
+    const shadow = makeFlock(shadowMat, 0.8, 3, 1.1)
     shadow.root.traverse((o) => {
       o.layers.set(1)
       if ((o as Mesh).isMesh) (o as Mesh).castShadow = true
@@ -76,7 +81,7 @@ export function Birds() {
   }, [])
 
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime + 9
+    const t = (Number.isFinite(BIRD_T) ? BIRD_T : clock.elapsedTime) + 9
     const cycle = (t % BIRD_PERIOD) / BIRD_PERIOD
     const active = cycle < 0.42
     const k = cycle / 0.42

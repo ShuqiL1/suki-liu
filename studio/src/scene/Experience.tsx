@@ -11,7 +11,7 @@ import { Vegetation } from './env/Vegetation'
 import { Effects } from './fx/Effects'
 import { createGlyphAtlas, IntroEffect } from './fx/IntroEffect'
 import { IntroDirector } from './IntroDirector'
-import { Lighting } from './Lighting'
+import { Lighting, lighting } from './Lighting'
 
 export function Experience() {
   const quality = useStudio((s) => s.quality)
@@ -27,6 +27,7 @@ export function Experience() {
   useEffect(() => {
     ;(window as unknown as { __three: unknown; __intro: unknown }).__three = three
     ;(window as unknown as { __intro: unknown }).__intro = intro
+    ;(window as unknown as { __lighting: unknown }).__lighting = lighting
   }, [three, intro])
   const envCallback = useCallback((g: Group | null) => {
     envRef.current = g

@@ -88,7 +88,8 @@ export function createMaterials() {
   })
   const acrylicFrost = acrylic.clone()
   acrylicFrost.name = 'frosted-acrylic'
-  acrylicFrost.roughness = 0.42
+  acrylicFrost.roughness = 0.32
+  acrylicFrost.transmission = 0.9
   acrylicFrost.color = new Color('#f4f2ec')
 
   const limeAcrylic = new MeshPhysicalMaterial({

@@ -201,7 +201,7 @@ export function buildComputer(m: MaterialLibrary): ComputerParts {
   g.add(at(chin, 0, 0.042, f + 0.006))
 
   // Top vents and side brightness dial.
-  for (let i = 0; i < 7; i++) g.add(at(mesh(rbox(0.22, 0.004, 0.006, 0.002), m.charcoal), 0, H + 0.0005, 0.08 - i * 0.017))
+  for (let i = 0; i < 9; i++) g.add(at(mesh(rbox(0.2, 0.0016, 0.0035, 0.0007), m.charcoal), 0, H + 0.0002, 0.1 - i * 0.012))
   const dial = mesh(cylinder(0.017, 0.017, 0.014, 32).rotateZ(Math.PI / 2), m.orange, 'dial')
   g.add(at(dial, W / 2 + 0.006, 0.1, 0.06))
   g.add(at(mesh(cylinder(0.011, 0.011, 0.004, 24).rotateZ(Math.PI / 2), m.aluminium), W / 2 + 0.014, 0.1, 0.06))
@@ -281,12 +281,24 @@ export function buildKeyboard(m: MaterialLibrary): Group {
 export function buildMouse(m: MaterialLibrary): Group {
   const g = group('mouse')
   g.add(at(mesh(rbox(0.23, 0.003, 0.19, 0.012), m.felt), 0, 0.0015, 0))
-  const shell = new SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2)
-  shell.scale(0.031, 0.026, 0.054)
-  g.add(at(mesh(shell, m.ivory, 'mouse-shell'), 0, 0.004, 0))
-  g.add(at(mesh(rbox(0.06, 0.005, 0.104, 0.0025), m.charcoal), 0, 0.005, 0))
-  g.add(at(mesh(rbox(0.0012, 0.004, 0.04, 0.0006), m.charcoal), 0, 0.029, -0.025))
-  g.add(at(mesh(cylinder(0.0055, 0.0055, 0.004, 20).rotateZ(Math.PI / 2), m.orange), 0, 0.0285, -0.022))
+  const shell = rbox(0.06, 0.034, 0.104, 0.016, 6)
+  const sp = shell.attributes.position
+  for (let i = 0; i < sp.count; i++) {
+    const y = sp.getY(i)
+    const z = sp.getZ(i) / 0.052
+    const x = sp.getX(i) / 0.03
+    if (y > -0.01) {
+      // a low dome that peaks toward the palm and tapers to the buttons
+      const k = (y + 0.01) / 0.027
+      const dome = 1 - 0.42 * Math.pow(Math.max(0, -z + 0.25) / 1.25, 2) - 0.25 * x * x
+      sp.setY(i, -0.01 + k * 0.027 * Math.max(0.35, dome))
+    }
+  }
+  shell.computeVertexNormals()
+  g.add(at(mesh(shell, m.ivory, 'mouse-shell'), 0, 0.02, 0))
+  g.add(at(mesh(rbox(0.056, 0.005, 0.1, 0.0025), m.charcoal), 0, 0.0055, 0))
+  g.add(at(mesh(rbox(0.0012, 0.003, 0.036, 0.0006), m.charcoal), 0, 0.0335, -0.03))
+  g.add(at(mesh(cylinder(0.0055, 0.0055, 0.004, 20).rotateZ(Math.PI / 2), m.orange), 0, 0.0335, -0.024))
   return g
 }
 
@@ -346,7 +358,7 @@ export function buildLamp(m: MaterialLibrary): LampParts {
   bulb.position.y = -0.058
   head.add(bulb)
 
-  const light = new SpotLight('#ffcf94', 9, 3.2, 0.95, 0.75, 2)
+  const light = new SpotLight('#ffcf94', 5.5, 3.2, 0.95, 0.75, 2)
   light.position.set(0, -0.06, 0)
   const target = new Object3D()
   target.position.set(0, -1, 0)
@@ -501,7 +513,6 @@ export function buildResume(m: MaterialLibrary): Group {
   // frosted acrylic folder over the pages with an orange snap
   const sleeve = mesh(rbox(W + 0.012, 0.0016, D + 0.012, 0.0008, 1), m.acrylicFrost, 'folder')
   sleeve.position.y = 0.0028
-  sleeve.material = m.acrylic
   g.add(sleeve)
   g.add(at(mesh(cylinder(0.008, 0.008, 0.004, 24), m.orange), W / 2 - 0.006, 0.004, 0))
   return g

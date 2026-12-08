@@ -21,7 +21,7 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
   const { sun, hemi, target } = useMemo(() => {
     const target = new Object3D()
     target.position.set(0.1, 0.5, -0.1)
-    const sun = new DirectionalLight(SUN_COLOR, 3.9)
+    const sun = new DirectionalLight(SUN_COLOR, 4.8)
     sun.position.copy(target.position).addScaledVector(SUN_DIRECTION, 22)
     sun.target = target
     sun.castShadow = true
@@ -39,7 +39,7 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
     sun.shadow.bias = -0.00025
     sun.shadow.normalBias = 0.012
     sun.shadow.radius = 3.5
-    const hemi = new HemisphereLight('#c7d8ee', '#56603a', 0.35)
+    const hemi = new HemisphereLight('#c7d8ee', '#56603a', 0.2)
     return { sun, hemi, target }
   }, [shadowMapSize])
 
@@ -57,9 +57,9 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
     // slow, natural changes in illumination as thin cloud passes the sun
     const veil = 0.5 + 0.5 * Math.sin(t * 0.045) * Math.sin(t * 0.017 + 1.3)
     const dim = 1 - 0.16 * Math.pow(Math.max(0, veil - 0.55) / 0.45, 1.5)
-    sun.intensity = 3.9 * dim * lighting.sunLevel
-    hemi.intensity = 0.35 * (0.7 + 0.3 * lighting.envLevel)
-    scene.environmentIntensity = 1.05 * lighting.envLevel
+    sun.intensity = 4.8 * dim * lighting.sunLevel
+    hemi.intensity = 0.2 * (0.7 + 0.3 * lighting.envLevel)
+    scene.environmentIntensity = 0.78 * lighting.envLevel
     // occasional gust fronts that roll across the meadow
     const period = 13
     const phase = (t % period) / period

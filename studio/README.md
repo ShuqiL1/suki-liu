@@ -92,6 +92,9 @@ URL overrides for testing:
 | `?debug=scene` | jump to the finished scene (`&cam=overview` keeps the loading camera) |
 | `?debug=ascii&p=0.45` | freeze the loader at a given progress |
 | `?debug=transition&t=2.4` | freeze the opening timeline at t seconds |
+| `&cam=close` / `&cam=sky` | debug camera on the workspace / the sky (with `debug=scene`) |
+| `?birdt=22.75` | pin the bird flyover clock (22.75 puts the bird shadows on the desk) |
+| `?nolag` | let GSAP follow wall-clock time on very slow machines |
 
 ## Deploying to GitHub Pages (later, after testing)
 

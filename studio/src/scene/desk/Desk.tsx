@@ -296,9 +296,9 @@ export function Desk({ rig }: { rig: DeskRig }) {
     const k = 1 - Math.exp(-delta * 7)
     rig.lamp.userData.level = (rig.lamp.userData.level ?? target) + (target - (rig.lamp.userData.level ?? target)) * k
     const level = rig.lamp.userData.level as number
-    rig.lamp.intensity = 9 * level
+    rig.lamp.intensity = 5.5 * level
     rig.lampMaterials.inner.emissiveIntensity = 0.9 * level
-    rig.lampMaterials.bulb.emissiveIntensity = 14 * level
+    rig.lampMaterials.bulb.emissiveIntensity = 10 * level
   })
 
   return <primitive object={rig.root} />

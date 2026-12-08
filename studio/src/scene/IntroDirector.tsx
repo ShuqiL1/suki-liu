@@ -320,6 +320,12 @@ export function IntroDirector({ rig, intro, envRef, onAssetsReady, envMounted }:
     // camera
     const over = st.shortIntro || st.reducedMotion ? seatedPose(aspect) : overviewPose(aspect)
     const seat = seatedPose(aspect)
+    if (DEBUG_CAM === 'close') {
+      seat.target.set(-0.05, 0.86, -0.12)
+      seat.dist = 1.35
+      seat.el = 0.42
+      seat.az = 0.32
+    }
     if (DEBUG_CAM === 'sky') {
       seat.target.y += 1.6
       seat.el = Math.asin((1.22 - seat.target.y) / seat.dist)
