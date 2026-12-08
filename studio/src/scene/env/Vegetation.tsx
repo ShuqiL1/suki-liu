@@ -139,6 +139,9 @@ function createGrassMaterial(): MeshStandardMaterial {
       normal_fragment_begin: '$CHUNK\nnormal = normalize(vNormal);\nnonPerturbedNormal = normal;',
       color_fragment: /* glsl */ `
         float tt = vBladeT;
+        // up close the base sits in the canopy's shade; far away it blends into the sward
+        float farK = smoothstep(12.0, 60.0, length(vAtmoWorld - cameraPosition));
+        tt = mix(tt, 0.55 + 0.45 * tt, farK);
         vec3 baseC = vec3(0.028, 0.045, 0.012);
         vec3 midC = mix(vec3(0.085, 0.15, 0.03), vec3(0.17, 0.18, 0.055), vDry);
         vec3 tipC = mix(vec3(0.25, 0.32, 0.085), vec3(0.46, 0.4, 0.17), vDry);
@@ -149,7 +152,8 @@ function createGrassMaterial(): MeshStandardMaterial {
         diffuseColor.rgb = gc;
       `,
       lights_fragment_end: /* glsl */ `$CHUNK
-        float occl = mix(0.22, 1.0, smoothstep(0.0, 0.75, vBladeT));
+        float farO = smoothstep(12.0, 60.0, length(vAtmoWorld - cameraPosition));
+        float occl = mix(mix(0.22, 1.0, smoothstep(0.0, 0.75, vBladeT)), 1.0, farO * 0.7);
         reflectedLight.indirectDiffuse *= occl;
         reflectedLight.indirectSpecular *= occl;
         reflectedLight.directDiffuse *= mix(0.4, 1.0, smoothstep(0.0, 0.6, vBladeT));

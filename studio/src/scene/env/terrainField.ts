@@ -5,9 +5,9 @@
  */
 
 const SUN = (() => {
-  const x = -0.78
-  const y = 0.4
-  const z = 0.36
+  const x = -0.8
+  const y = 0.36
+  const z = 0.33
   const l = Math.hypot(x, y, z)
   return { x: x / l, y: y / l, z: z / l }
 })()
@@ -136,7 +136,7 @@ export function terrainHeight(x: number, z: number, detail = 1): number {
     const wz = z + 900 * noise(x / 3100 + 5.2, z / 3100, 24)
     const mass = erodedFbm(wx / 4600 + 7.3, wz / 4600 - 2.1, 3 + oct * 2, 21) * 0.5 + 0.5
     const crest = ridged(wx / 2300, wz / 2300, 5 + oct * 3, 41)
-    h += high * lift * (380 * mass + 2050 * Math.pow(crest, 1.35) * (0.45 + 0.75 * mass))
+    h += high * lift * (330 * mass + 1800 * Math.pow(crest, 1.35) * (0.45 + 0.75 * mass))
   }
 
   // Far backdrop so no horizon gaps appear between the ranges.
@@ -263,7 +263,7 @@ export function buildTerrain(
     // Bias towards the visible front half and the nearer forest edge.
     const r = 760 + Math.pow(rand(), 1.45) * 3900
     let a = rand() * Math.PI * 2
-    if (rand() < 0.6) a = -Math.PI / 2 + (rand() - 0.5) * Math.PI * 1.25
+    if (rand() < 0.78) a = -Math.PI / 2 + (rand() - 0.5) * Math.PI * 0.9
     const x = Math.cos(a) * r
     const z = Math.sin(a) * r
     // ragged forest edge and stands separated by glades

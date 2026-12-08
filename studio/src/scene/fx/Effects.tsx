@@ -16,6 +16,7 @@ import {
   VignetteEffect,
 } from 'postprocessing'
 import { useEffect, useMemo } from 'react'
+import { GradeEffect } from './GradeEffect'
 import { HalfFloatType } from 'three'
 import type { QualitySettings } from '../../config'
 import type { IntroEffect } from './IntroEffect'
@@ -59,13 +60,14 @@ export function Effects({ quality, intro }: { quality: QualitySettings; intro: I
     const grade = [
       ...(quality.bloom ? [new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.1, luminanceSmoothing: 0.25, intensity: 0.42, radius: 0.72 })] : []),
       new ToneMappingEffect({ mode: ToneMappingMode.AGX }),
-      new HueSaturationEffect({ saturation: 0.12 }),
+      new GradeEffect(),
+      new HueSaturationEffect({ saturation: 0.16 }),
       new BrightnessContrastEffect({ brightness: 0.0, contrast: 0.06 }),
       new VignetteEffect({ offset: 0.32, darkness: 0.42 }),
       new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false }),
     ]
     const noise = grade[grade.length - 1] as NoiseEffect
-    noise.blendMode.opacity.value = 0.06
+    noise.blendMode.opacity.value = 0.035
     c.addPass(new EffectPass(camera, ...grade))
     const finalPass = new EffectPass(camera, new SMAAEffect({ preset: SMAAPreset.HIGH }))
     c.addPass(finalPass)

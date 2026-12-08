@@ -26,7 +26,7 @@ function overviewPose(aspect: number): Pose {
     target: new Vector3(0.14, 0.42, 0.1),
     az: MathUtils.degToRad(45),
     el: MathUtils.degToRad(36),
-    dist: 6.4 * Math.max(1, 1.3 / aspect),
+    dist: 6.4 * Math.max(1, (aspect < 1 ? 0.95 : 1.3) / aspect),
     fov: 26,
   }
 }
@@ -85,6 +85,8 @@ const DEBUG_ASCII = params.get('debug') === 'ascii'
 const DEBUG_P = parseFloat(params.get('p') ?? '1')
 /** ?debug=transition&t=2.5 freezes the opening timeline at t seconds. */
 const DEBUG_T = params.get('debug') === 'transition' ? parseFloat(params.get('t') ?? '0') : null
+// ?nolag: let GSAP follow wall-clock time even when frames are very slow (automated checks)
+if (params.has('nolag')) gsap.ticker.lagSmoothing(0)
 const DEBUG_CAM = params.get('cam')
 
 interface Props {
@@ -318,6 +320,10 @@ export function IntroDirector({ rig, intro, envRef, onAssetsReady, envMounted }:
     // camera
     const over = st.shortIntro || st.reducedMotion ? seatedPose(aspect) : overviewPose(aspect)
     const seat = seatedPose(aspect)
+    if (DEBUG_CAM === 'sky') {
+      seat.target.y += 1.6
+      seat.el = Math.asin((1.22 - seat.target.y) / seat.dist)
+    }
     const pose = lerpPose(over, seat, s.flight, s.current)
     if (st.phase === 'explore' && !st.reducedMotion && !DEBUG_SCENE) {
       const k = 1 - Math.exp(-delta * 2.2)

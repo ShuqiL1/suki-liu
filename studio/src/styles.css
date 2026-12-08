@@ -223,6 +223,10 @@ canvas {
   .status {
     display: none;
   }
+  .nav a {
+    color: var(--light);
+    text-shadow: 0 1px 10px rgba(20, 26, 18, 0.7);
+  }
   .identity {
     left: 24px;
     top: 22px;

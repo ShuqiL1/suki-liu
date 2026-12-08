@@ -13,9 +13,9 @@ export const shared = {
   uGustAmp: { value: 0 },
   uSunDir: { value: SUN_DIRECTION.clone() },
   uSunColor: { value: SUN_COLOR.clone() },
-  uHazeColor: { value: new Color(0.56, 0.68, 0.84) },
-  uHazeSunColor: { value: new Color(1.0, 0.86, 0.7) },
-  uHazeDensity: { value: 1 / 8000 },
+  uHazeColor: { value: new Color(0.5, 0.63, 0.82) },
+  uHazeSunColor: { value: new Color(1.0, 0.82, 0.62) },
+  uHazeDensity: { value: 1 / 12500 },
   uHazeFalloff: { value: 1 / 1600 },
 }
 

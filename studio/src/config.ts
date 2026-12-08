@@ -37,7 +37,7 @@ export const QUALITY: Record<Quality, QualitySettings> = {
     grassNear: 45000,
     grassFar: 70000,
     grassHorizon: 60000,
-    flowers: 1400,
+    flowers: 2800,
     trees: 18000,
     terrainSegments: [768, 200],
     shadowMapSize: 2048,
@@ -51,7 +51,7 @@ export const QUALITY: Record<Quality, QualitySettings> = {
     grassNear: 90000,
     grassFar: 130000,
     grassHorizon: 110000,
-    flowers: 2600,
+    flowers: 5200,
     trees: 32000,
     terrainSegments: [1024, 256],
     shadowMapSize: 2048,
@@ -94,8 +94,8 @@ export function prefersReducedMotion(): boolean {
 }
 
 /** Late-afternoon sun: low in the west-ish (scene left), slightly towards the viewer. */
-export const SUN_DIRECTION = new Vector3(-0.78, 0.4, 0.36).normalize()
-export const SUN_COLOR = new Color(1.0, 0.83, 0.64)
+export const SUN_DIRECTION = new Vector3(-0.8, 0.36, 0.33).normalize()
+export const SUN_COLOR = new Color(1.0, 0.8, 0.58)
 
 /** Paper / ink of the ASCII loader. sRGB hex — converted to linear where needed. */
 export const PAPER_HEX = '#f1ede4'

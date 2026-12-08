@@ -114,7 +114,7 @@ function createTerrainMaterial() {
         meadow = mix(meadow, s2l(vec3(0.58, 0.55, 0.3)), smoothstep(0.55, 0.78, n1) * 0.55);
         meadow *= 0.85 + 0.3 * n3;
         // beneath the dense blades near the desk the ground is in deep shade
-        meadow = mix(s2l(vec3(0.13, 0.15, 0.06)), meadow, smoothstep(5.0, 34.0, r));
+        meadow = mix(s2l(vec3(0.2, 0.24, 0.09)), meadow, smoothstep(4.0, 14.0, r));
 
         vec3 alpine = mix(s2l(vec3(0.40, 0.43, 0.24)), s2l(vec3(0.50, 0.47, 0.3)), n2);
         vec3 forest = s2l(vec3(0.085, 0.14, 0.075)) * (0.55 + 0.8 * crowns) * (0.85 + 0.3 * n2);

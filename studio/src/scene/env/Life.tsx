@@ -65,7 +65,7 @@ const BIRD_PERIOD = 26
 export function Birds() {
   const { visible, shadow } = useMemo(() => {
     const mat = new MeshStandardMaterial({ color: new Color('#2b2a28'), roughness: 0.9, side: DoubleSide })
-    const visible = makeFlock(mat, 1.1, 5, 4)
+    const visible = makeFlock(mat, 1.5, 6, 3.2)
     const shadowMat = new MeshBasicMaterial({ color: '#000', side: DoubleSide })
     const shadow = makeFlock(shadowMat, 0.34, 3, 0.7)
     shadow.root.traverse((o) => {
@@ -86,8 +86,8 @@ export function Birds() {
     shadow.root.visible = active && ks > 0 && ks < 1
     if (!active) return
     // visible: left-to-right across the range, slightly descending
-    const vx = -170 + k * 340
-    visible.root.position.set(vx, 34 - k * 6 + Math.sin(k * 6) * 2, -150 + Math.sin(k * 3) * 10)
+    const vx = -120 + k * 240
+    visible.root.position.set(vx, 22 - k * 5 + Math.sin(k * 6) * 1.5, -95 + Math.sin(k * 3) * 8)
     visible.root.rotation.set(0, -Math.PI / 2 + 0.15, 0.05)
     // shadow casters: their shadow footprint crosses the desk around k≈0.5
     const L = shared.uSunDir.value

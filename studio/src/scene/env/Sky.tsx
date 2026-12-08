@@ -18,10 +18,10 @@ export function Sky() {
           uTime: shared.uTime,
           uSunDir: shared.uSunDir,
           uSunColor: shared.uSunColor,
-          uZenith: { value: new Color(0.16, 0.33, 0.68) },
-          uHorizon: { value: new Color(0.66, 0.75, 0.86) },
+          uZenith: { value: new Color(0.07, 0.2, 0.56) },
+          uHorizon: { value: new Color(0.5, 0.63, 0.8) },
           uHazeColor: shared.uHazeColor,
-          uCloudCover: { value: 0.56 },
+          uCloudCover: { value: 0.5 },
           uWind: { value: shared.uWindDir.value },
         },
         vertexShader: /* glsl */ `
@@ -43,10 +43,13 @@ export function Sky() {
           uniform vec2 uWind;
           varying vec3 vDir;
           ${noiseGLSL}
+          // fair-weather cumulus: billowy cells with crisp tops and soft, flat bases
           float cloudDensity(vec2 p) {
-            vec2 q = p + vec2(fbm4(p * 0.6 + 3.1), fbm4(p * 0.6 - 1.7)) * 1.4;
-            float n = fbm4(q) * 0.75 + fbm4(q * 3.3 + 7.0) * 0.25;
-            return smoothstep(1.0 - uCloudCover, 1.0 - uCloudCover + 0.32, n);
+            vec2 q = p + vec2(fbm4(p * 0.35 + 3.1), fbm4(p * 0.35 - 1.7)) * 0.55;
+            float cells = fbm4(q * 0.7);
+            float billow = 1.0 - abs(fbm4(q * 2.6 + 7.0) * 2.0 - 1.0);
+            float n = cells * 0.72 + billow * 0.28;
+            return smoothstep(1.0 - uCloudCover, 1.0 - uCloudCover + 0.16, n);
           }
           void main() {
             vec3 rd = normalize(vDir);
@@ -65,9 +68,9 @@ export function Sky() {
               vec2 p = rd.xz * dist * 0.00016 + uWind * uTime * 0.0035;
               float d = cloudDensity(p);
               float dl = cloudDensity(p + uSunDir.xz * 0.06);
-              float lit = clamp(0.55 + (d - dl) * 2.2, 0.15, 1.2);
-              vec3 shadowCol = vec3(0.52, 0.56, 0.64);
-              vec3 litCol = vec3(1.25, 1.12, 0.98) * (0.9 + 0.5 * pow(s, 6.0));
+              float lit = clamp(0.62 + (d - dl) * 2.6, 0.2, 1.25);
+              vec3 shadowCol = vec3(0.46, 0.5, 0.6);
+              vec3 litCol = vec3(1.45, 1.3, 1.12) * (0.9 + 0.5 * pow(s, 6.0));
               vec3 cloud = mix(shadowCol, litCol, lit);
               // silver lining when the cloud edge is between us and the sun
               cloud += uSunColor * pow(s, 12.0) * (1.0 - d) * 1.4;
