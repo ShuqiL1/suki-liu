@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { countRender } from '../../perf/perf'
 import {
   BufferAttribute,
   BufferGeometry,
@@ -174,6 +175,7 @@ function coniferCardGeometry(): BufferGeometry {
 }
 
 export function Terrain() {
+  countRender('Terrain')
   const objects = useMemo(() => {
     const data = terrainData
     if (!data) return null

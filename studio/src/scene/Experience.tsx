@@ -12,8 +12,10 @@ import { Effects } from './fx/Effects'
 import { createGlyphAtlas, IntroEffect } from './fx/IntroEffect'
 import { IntroDirector } from './IntroDirector'
 import { Lighting, lighting } from './Lighting'
+import { countRender } from '../perf/perf'
 
 export function Experience() {
+  countRender('Experience')
   const quality = useStudio((s) => s.quality)
   const settings = QUALITY[quality]
   const rig = useMemo(() => createDesk(), [])

@@ -6,6 +6,8 @@ import { PAPER_HEX, QUALITY } from './config'
 import { Experience } from './scene/Experience'
 import { useStudio } from './state/store'
 import { Overlay } from './ui/Overlay'
+import { PerfHud, PerfProbe } from './perf/PerfProbe'
+import { countRender } from './perf/perf'
 
 function hasWebGL2(): boolean {
   try {
@@ -37,6 +39,7 @@ function Fallback() {
 }
 
 export function App() {
+  countRender('App')
   const quality = useStudio((s) => s.quality)
   const settings = QUALITY[quality]
   const forced = parseFloat(new URLSearchParams(location.search).get('dpr') ?? '')
@@ -63,9 +66,11 @@ export function App() {
             onIncline={() => setDpr((d) => Math.min(settings.dpr[1], d + 0.25))}
           />
           <Experience />
+          <PerfProbe />
         </Canvas>
       </div>
       <Overlay />
+      <PerfHud />
     </>
   )
 }

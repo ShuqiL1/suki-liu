@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { studio, useStudio } from '../state/store'
+import { countRender } from '../perf/perf'
 
 const LEGACY = import.meta.env.VITE_LEGACY_BASE ?? '../'
 
@@ -16,6 +17,7 @@ function pad(n: number) {
 }
 
 export function Overlay() {
+  countRender('Overlay')
   const phase = useStudio((s) => s.phase)
   const display = useStudio((s) => s.displayProgress)
   const current = useStudio((s) => s.currentAsset)

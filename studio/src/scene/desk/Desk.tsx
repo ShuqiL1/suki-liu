@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
+import { countRender } from '../../perf/perf'
 import { useEffect, useMemo } from 'react'
 import {
   Box3,
@@ -257,6 +258,7 @@ export function createDesk(): DeskRig {
 
 /** Mounts the workspace and runs its small ambient animations. */
 export function Desk({ rig }: { rig: DeskRig }) {
+  countRender('Desk')
   const gl = useThree((s) => s.gl)
   useEffect(() => {
     gl.domElement.style.cursor = ''

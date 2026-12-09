@@ -13,6 +13,7 @@ import {
 } from 'three'
 import sizes from 'virtual:asset-sizes'
 import { studio } from '../state/store'
+import { recordAsset } from '../perf/perf'
 
 type Kind = 'font' | 'texture' | 'data' | 'hdr'
 
@@ -187,11 +188,14 @@ export async function preload(tasks: Task[]): Promise<void> {
 
   const fileJobs = MANIFEST.map(async (entry, i) => {
     const expected = fileWeights[i]
+    const tf = performance.now()
     const buffer = await fetchBytes(base + entry.path, (n) => {
       done[i] = Math.min(expected, done[i] + n)
       schedule()
     })
+    const td = performance.now()
     await materialise(entry, buffer)
+    recordAsset(entry.key, buffer.byteLength, td - tf, performance.now() - td)
     done[i] = expected
     finished[i] = true
     schedule()
@@ -199,12 +203,14 @@ export async function preload(tasks: Task[]): Promise<void> {
 
   const taskJobs = tasks.map(async (task, j) => {
     const i = MANIFEST.length + j
+    const tt = performance.now()
     await task.run((f) => {
       done[i] = task.weight * Math.min(1, Math.max(0, f))
       schedule()
     })
     done[i] = task.weight
     finished[i] = true
+    recordAsset(task.label, 0, performance.now() - tt, 0)
     schedule()
   })
 

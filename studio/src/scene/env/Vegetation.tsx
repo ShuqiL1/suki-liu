@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { countRender } from '../../perf/perf'
 import {
   BufferGeometry,
   Color,
@@ -321,6 +322,7 @@ function scatterFlowers(count: number, radius: number): InstancedBufferGeometry 
 }
 
 export function Vegetation({ near, far, horizon, flowers }: { near: number; far: number; horizon: number; flowers: number }) {
+  countRender('Vegetation')
   const meshes = useMemo(() => {
     const grassMat = createGrassMaterial()
     const nearGeo = scatter({ count: near, rMin: 0, rMax: 7.5, heightRange: [0.32, 0.78], width: [0.007, 0.014] }, 1, 6)

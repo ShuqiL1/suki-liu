@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
+import { countRender } from '../../perf/perf'
 import { N8AOPostPass } from 'n8ao'
 import {
   BloomEffect,
@@ -36,6 +37,7 @@ export const fx = {
 }
 
 export function Effects({ quality, intro }: { quality: QualitySettings; intro: IntroEffect }) {
+  countRender('Effects')
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)

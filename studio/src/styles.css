@@ -246,3 +246,19 @@ canvas {
     transition-delay: 0s;
   }
 }
+
+/* ── ?perf HUD ─────────────────────────────────────────── */
+.perf-hud {
+  position: fixed;
+  right: 12px;
+  bottom: 60px;
+  margin: 0;
+  padding: 8px 10px;
+  font: 11px/1.5 var(--mono);
+  color: #e9f3d6;
+  background: rgba(20, 22, 20, 0.72);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 10;
+  white-space: pre;
+}

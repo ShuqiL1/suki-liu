@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
+import { countRender, mark, PROFILE, recordPass } from '../perf/perf'
 import gsap from 'gsap'
 import { useEffect, useRef } from 'react'
 import { DepthTexture, MathUtils, MeshBasicMaterial, PerspectiveCamera, Vector2, Vector3, WebGLRenderTarget, type Group } from 'three'
@@ -105,6 +106,7 @@ interface Props {
  *   explore      rest state with gentle pointer parallax
  */
 export function IntroDirector({ rig, intro, envRef, onAssetsReady, envMounted }: Props) {
+  countRender('IntroDirector')
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
@@ -151,6 +153,7 @@ export function IntroDirector({ rig, intro, envRef, onAssetsReady, envMounted }:
     s.pose = short ? seatedPose(aspect) : overviewPose(aspect)
     preload([terrainTask(q.terrainSegments[0], q.terrainSegments[1], q.trees)])
       .then(() => {
+        mark('assets-ready')
         rig.onTextures()
         if (assets.hdri) {
           scene.environment = assets.hdri
@@ -167,6 +170,7 @@ export function IntroDirector({ rig, intro, envRef, onAssetsReady, envMounted }:
     if (!envMounted || s.compiling) return
     s.compiling = true
     const run = async () => {
+      mark('compile-start')
       try {
         await gl.compileAsync(scene, camera)
         await gl.compileAsync(rig.warmup, camera, scene)
@@ -174,6 +178,7 @@ export function IntroDirector({ rig, intro, envRef, onAssetsReady, envMounted }:
         /* compile is an optimisation only */
       }
       s.compiled = true
+      mark('compile-end')
     }
     // let React commit the environment first
     requestAnimationFrame(() => void run())
@@ -202,6 +207,7 @@ export function IntroDirector({ rig, intro, envRef, onAssetsReady, envMounted }:
   }, [])
 
   const startSequence = () => {
+    mark('reveal-start')
     const s = state.current
     const st = studio.get()
     const short = st.shortIntro || st.reducedMotion || st.skipRequested
@@ -353,7 +359,14 @@ export function IntroDirector({ rig, intro, envRef, onAssetsReady, envMounted }:
       camera.layers.set(DESK_LAYER)
       gl.setRenderTarget(mk.rt)
       gl.clear(true, true, false)
+      const ctx = PROFILE ? gl.getContext() : null
+      ctx?.finish()
+      const tm = performance.now()
       gl.render(scene, camera)
+      if (ctx) {
+        ctx.finish()
+        recordPass('desk-mask', performance.now() - tm)
+      }
       gl.setRenderTarget(prevTarget)
       camera.layers.set(0)
       scene.overrideMaterial = prevOverride
