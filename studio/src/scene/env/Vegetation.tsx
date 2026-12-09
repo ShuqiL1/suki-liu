@@ -5,15 +5,11 @@ import {
   Color,
   DoubleSide,
   Float32BufferAttribute,
-  InstancedBufferAttribute,
-  InstancedBufferGeometry,
   Mesh,
   MeshStandardMaterial,
-  Sphere,
-  Vector3,
 } from 'three'
 import { extendMaterial } from '../shaders/extend'
-import { noise, terrainHeight } from './terrainField'
+import { chunkGeometries, worldData } from './world'
 
 /** A tapered blade, y in 0..1, taper baked into x. */
 function bladeGeometry(segments: number): BufferGeometry {
@@ -209,140 +205,41 @@ function createFlowerMaterial(): MeshStandardMaterial {
   })
 }
 
-interface Ring {
-  count: number
-  rMin: number
-  rMax: number
-  heightRange: [number, number]
-  width: [number, number]
-}
-
-function scatter(ring: Ring, seed: number, segments: number): InstancedBufferGeometry {
-  const base = bladeGeometry(segments)
-  const g = new InstancedBufferGeometry()
-  g.index = base.index
-  g.setAttribute('position', base.attributes.position)
-  g.setAttribute('normal', base.attributes.normal)
-  const offset = new Float32Array(ring.count * 4)
-  const shape = new Float32Array(ring.count * 4)
-  const tint = new Float32Array(ring.count * 2)
-  let s = seed
-  const rand = () => {
-    s = (Math.imul(s, 1664525) + 1013904223) | 0
-    return (s >>> 0) / 4294967296
-  }
-  let n = 0
-  let guard = 0
-  while (n < ring.count && guard < ring.count * 6) {
-    guard++
-    // uniform in area across the annulus
-    const r = Math.sqrt(ring.rMin * ring.rMin + rand() * (ring.rMax * ring.rMax - ring.rMin * ring.rMin))
-    const a = rand() * Math.PI * 2
-    const x = Math.cos(a) * r
-    const z = Math.sin(a) * r
-    // clumping + bare patches, so the meadow never reads as a carpet
-    const clump = noise(x * 0.35, z * 0.35, 201) * 0.6 + noise(x * 1.7, z * 1.7, 202) * 0.4
-    if (clump < -0.55 + rand() * 0.3) continue
-    const tall = noise(x * 0.09, z * 0.09, 203) * 0.5 + 0.5
-    const dry = Math.min(1, Math.max(0, noise(x * 0.06 + 4, z * 0.06, 204) * 0.8 + 0.25 + (rand() - 0.5) * 0.35))
-    const h = ring.heightRange[0] + (ring.heightRange[1] - ring.heightRange[0]) * (0.35 + 0.65 * tall) * (0.55 + 0.6 * rand())
-    offset[n * 4] = x
-    offset[n * 4 + 1] = terrainHeight(x, z) - 0.02
-    offset[n * 4 + 2] = z
-    offset[n * 4 + 3] = rand()
-    shape[n * 4] = rand() * Math.PI * 2
-    shape[n * 4 + 1] = h
-    shape[n * 4 + 2] = ring.width[0] + (ring.width[1] - ring.width[0]) * rand()
-    shape[n * 4 + 3] = 0.15 + rand() * 0.45
-    tint[n * 2] = dry
-    tint[n * 2 + 1] = rand()
-    n++
-  }
-  g.setAttribute('aOffset', new InstancedBufferAttribute(offset.subarray(0, n * 4), 4))
-  g.setAttribute('aShape', new InstancedBufferAttribute(shape.subarray(0, n * 4), 4))
-  g.setAttribute('aTint', new InstancedBufferAttribute(tint.subarray(0, n * 2), 2))
-  g.instanceCount = n
-  g.boundingSphere = new Sphere(new Vector3(0, 0.3, 0), ring.rMax + 1)
-  return g
-}
-
-function scatterFlowers(count: number, radius: number): InstancedBufferGeometry {
-  const base = flowerGeometry()
-  const g = new InstancedBufferGeometry()
-  g.index = base.index
-  g.setAttribute('position', base.attributes.position)
-  g.setAttribute('normal', base.attributes.normal)
-  g.setAttribute('aPart', base.attributes.aPart)
-  const palette = [
-    new Color('#f4f1e6'),
-    new Color('#f2e9b0'),
-    new Color('#c9b8e0'),
-    new Color('#f0c24a'),
-    new Color('#e7e3f2'),
-    new Color('#d98a52'),
-  ].map((c) => c.convertSRGBToLinear())
-  const offset = new Float32Array(count * 4)
-  const shape = new Float32Array(count * 4)
-  const color = new Float32Array(count * 3)
-  let s = 77
-  const rand = () => {
-    s = (Math.imul(s, 1664525) + 1013904223) | 0
-    return (s >>> 0) / 4294967296
-  }
-  let n = 0
-  let guard = 0
-  while (n < count && guard < count * 20) {
-    guard++
-    const r = 1.2 + Math.pow(rand(), 0.7) * radius
-    const a = rand() * Math.PI * 2
-    const x = Math.cos(a) * r
-    const z = Math.sin(a) * r
-    // wildflowers grow in loose drifts
-    if (noise(x * 0.12, z * 0.12, 301) < 0.1 - rand() * 0.25) continue
-    offset[n * 4] = x
-    offset[n * 4 + 1] = terrainHeight(x, z) - 0.01
-    offset[n * 4 + 2] = z
-    offset[n * 4 + 3] = rand()
-    shape[n * 4] = rand() * Math.PI * 2
-    shape[n * 4 + 1] = 0.32 + rand() * 0.42
-    shape[n * 4 + 2] = 1
-    shape[n * 4 + 3] = 0.05 + rand() * 0.2
-    const c = palette[Math.floor(rand() * palette.length)]
-    color[n * 3] = c.r
-    color[n * 3 + 1] = c.g
-    color[n * 3 + 2] = c.b
-    n++
-  }
-  g.setAttribute('aOffset', new InstancedBufferAttribute(offset.subarray(0, n * 4), 4))
-  g.setAttribute('aShape', new InstancedBufferAttribute(shape.subarray(0, n * 4), 4))
-  g.setAttribute('aColor', new InstancedBufferAttribute(color.subarray(0, n * 3), 3))
-  g.instanceCount = n
-  g.boundingSphere = new Sphere(new Vector3(0, 0.3, 0), radius + 2)
-  return g
-}
-
-export function Vegetation({ near, far, horizon, flowers }: { near: number; far: number; horizon: number; flowers: number }) {
+export function Vegetation() {
   countRender('Vegetation')
   const meshes = useMemo(() => {
+    const world = worldData.current
+    if (!world) return []
     const grassMat = createGrassMaterial()
-    const nearGeo = scatter({ count: near, rMin: 0, rMax: 7.5, heightRange: [0.32, 0.78], width: [0.007, 0.014] }, 1, 6)
-    const farGeo = scatter({ count: far, rMin: 7.2, rMax: 42, heightRange: [0.42, 0.9], width: [0.016, 0.034] }, 2, 3)
-    // wide clumps out to the middle distance keep the meadow reading as tall grass at grazing angles
-    const horizonGeo = scatter({ count: horizon, rMin: 40, rMax: 140, heightRange: [0.55, 1.05], width: [0.06, 0.14] }, 3, 2)
-    const flowerGeo = scatterFlowers(flowers, 26)
-    const out: Mesh[] = [
-      new Mesh(nearGeo, grassMat),
-      new Mesh(farGeo, grassMat),
-      new Mesh(horizonGeo, grassMat),
-      new Mesh(flowerGeo, createFlowerMaterial()),
+    const flowerMat = createFlowerMaterial()
+    const out: Mesh[] = []
+    // three LOD rings: detailed blades near the desk, simpler and wider ones further out
+    const rings: Array<[typeof world.near, number, boolean]> = [
+      [world.near, 6, true],
+      [world.far, 3, false],
+      [world.horizon, 2, false],
     ]
-    for (const m of out) {
+    for (const [data, segments, shadows] of rings) {
+      for (const g of chunkGeometries(bladeGeometry(segments), data)) {
+        const m = new Mesh(g, grassMat)
+        // the sun's shadow frustum only spans the workspace: beyond the near ring, skip the lookups
+        m.receiveShadow = shadows
+        out.push(m)
+      }
+    }
+    for (const g of chunkGeometries(flowerGeometry(), world.flowers)) {
+      const m = new Mesh(g, flowerMat)
       m.receiveShadow = true
+      out.push(m)
+    }
+    for (const m of out) {
       m.castShadow = false
-      m.frustumCulled = false
+      m.frustumCulled = true
+      m.matrixAutoUpdate = false
+      m.updateMatrix()
     }
     return out
-  }, [near, far, horizon, flowers])
+  }, [])
 
   return (
     <group>

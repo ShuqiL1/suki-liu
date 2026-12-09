@@ -1,8 +1,14 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { countRender } from '../../perf/perf'
-import { useEffect, useMemo } from 'react'
+import { useEffect } from 'react'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {
   Box3,
+  BufferGeometry,
+  Float32BufferAttribute,
+  InstancedMesh,
+  Light,
+  Matrix4,
   Color,
   Group,
   Material,
@@ -16,7 +22,6 @@ import {
 import { DESK } from '../../config'
 import { assets } from '../../loading/assets'
 import { studio } from '../../state/store'
-import { shared } from '../shaders/common'
 import { drawScreen } from './artwork'
 import { applyTextureMaps, createMaterials } from './materials'
 import {
@@ -60,15 +65,61 @@ export interface DeskRig {
   items: RevealItem[]
   lamp: SpotLight
   lampMaterials: { inner: MeshStandardMaterial; bulb: MeshStandardMaterial }
-  leaves: Group[]
-  sketch: Mesh
-  sketchBase: Float32Array
   screen: { canvas: HTMLCanvasElement; texture: { needsUpdate: boolean } }
   /** Swap every mesh between its clay (ASCII) and finished material. */
   setClay: (on: boolean) => void
   /** Scene holding real-material clones, used to pre-compile shaders. */
   warmup: Scene
   onTextures: () => void
+}
+
+const KEEP_ATTRS = ['position', 'normal', 'uv']
+
+/**
+ * Bake every static mesh under `root` into one mesh per material (and shadow
+ * flags), in root-local space. Instanced meshes and lights are kept as they are.
+ * Takes the workspace from ~250 draw calls per pass to a few dozen.
+ */
+function mergeStatic(root: Object3D) {
+  root.updateMatrixWorld(true)
+  const inv = new Matrix4().copy(root.matrixWorld).invert()
+  const buckets = new Map<string, { material: Material; cast: boolean; receive: boolean; name: string; geos: BufferGeometry[] }>()
+  const keep: Object3D[] = []
+  const rel = new Matrix4()
+  root.traverse((o) => {
+    if (o === root) return
+    if ((o as InstancedMesh).isInstancedMesh || (o as Light).isLight || (!(o as Mesh).isMesh && o.children.length === 0 && o.parent !== root && (o as Object3D).type === 'Object3D')) {
+      keep.push(o)
+      return
+    }
+    const mesh = o as Mesh
+    if (!mesh.isMesh || (mesh.parent && (mesh.parent as InstancedMesh).isInstancedMesh)) return
+    const material = mesh.material as Material
+    const key = `${material.uuid}|${mesh.castShadow}|${mesh.receiveShadow}`
+    let g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
+    for (const name of Object.keys(g.attributes)) if (!KEEP_ATTRS.includes(name)) g.deleteAttribute(name)
+    if (!g.attributes.uv) g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2))
+    if (!g.attributes.normal) g.computeVertexNormals()
+    rel.multiplyMatrices(inv, mesh.matrixWorld)
+    g = g.applyMatrix4(rel)
+    const b = buckets.get(key) ?? { material, cast: mesh.castShadow, receive: mesh.receiveShadow, name: mesh.name, geos: [] }
+    if (!b.name && mesh.name) b.name = mesh.name
+    b.geos.push(g)
+    buckets.set(key, b)
+  })
+  // keep lights, light targets and instanced meshes, preserving their world transforms
+  for (const o of keep) root.attach(o)
+  for (const child of [...root.children]) if (!keep.includes(child)) root.remove(child)
+  for (const b of buckets.values()) {
+    const merged = b.geos.length === 1 ? b.geos[0] : mergeGeometries(b.geos)
+    if (!merged) continue
+    const mesh = new Mesh(merged, b.material)
+    mesh.name = b.name
+    mesh.castShadow = b.cast
+    mesh.receiveShadow = b.receive
+    if ((b.material as MeshStandardMaterial).transparent) mesh.renderOrder = 1
+    root.add(mesh)
+  }
 }
 
 function makeClay(cut: { value: number }): MeshStandardMaterial {
@@ -194,8 +245,11 @@ export function createDesk(): DeskRig {
   const items: RevealItem[] = order.map(([object, at, duration]) => {
     const box = new Box3().setFromObject(object)
     const cut = { value: -10 }
+    // one draw call per material per object, instead of one per part
+    mergeStatic(object)
     return { object, at, duration, started: null, minY: box.min.y - 0.002, maxY: box.max.y + 0.01, clay: makeClay(cut), cut }
   })
+  root.updateMatrixWorld(true)
 
   // Remember finished materials; build the warm-up scene for shader pre-compilation.
   const warmup = new Scene()
@@ -231,9 +285,21 @@ export function createDesk(): DeskRig {
     computer.screenTexture.needsUpdate = true
     // Real-material clones (shared geometry) so compileAsync can build every program up front.
     warmup.clear()
+    // Built directly rather than with mesh.clone(): clone() deep-copies userData through
+    // JSON, which serialises the stored material and every texture image it references.
     owners.forEach((_, mesh) => {
-      const clone = mesh.clone(false)
-      clone.material = mesh.userData.finalMaterial as Material
+      const material = mesh.userData.finalMaterial as Material
+      const src = mesh as InstancedMesh
+      let clone: Mesh
+      if (src.isInstancedMesh) {
+        const inst = new InstancedMesh(src.geometry, material, src.count)
+        inst.instanceMatrix = src.instanceMatrix
+        if (src.instanceColor) inst.instanceColor = src.instanceColor
+        clone = inst
+      } else clone = new Mesh(mesh.geometry, material)
+      clone.castShadow = mesh.castShadow
+      clone.receiveShadow = mesh.receiveShadow
+      clone.frustumCulled = false
       mesh.updateWorldMatrix(true, false)
       clone.matrixAutoUpdate = false
       clone.matrix.copy(mesh.matrixWorld)
@@ -246,9 +312,6 @@ export function createDesk(): DeskRig {
     items,
     lamp: lamp.light,
     lampMaterials: { inner: m.lampInner, bulb: m.bulb },
-    leaves: plant.leaves,
-    sketch: sketch.sheet,
-    sketchBase: Float32Array.from(sketch.sheet.geometry.attributes.position.array as Float32Array),
     screen: { canvas: computer.screenCanvas, texture: computer.screenTexture },
     setClay,
     warmup,
@@ -262,42 +325,19 @@ export function Desk({ rig }: { rig: DeskRig }) {
   const gl = useThree((s) => s.gl)
   useEffect(() => {
     gl.domElement.style.cursor = ''
-  }, [gl])
+    // the lamp's shadow only changes when the lamp or the desk does: re-rendered on demand
+    rig.lamp.shadow.autoUpdate = false
+    rig.lamp.shadow.needsUpdate = true
+  }, [gl, rig])
 
-  const stemBase = useMemo(() => rig.leaves.map((l) => l.rotation.clone()), [rig])
-
-  useFrame((state, delta) => {
-    const t = state.clock.elapsedTime
-    const gust = shared.uGustAmp.value
-    // plant leaves: slow sway plus a shiver when a gust passes
-    rig.leaves.forEach((stem, i) => {
-      const base = stemBase[i]
-      const sway = Math.sin(t * 0.9 + i * 1.7) * 0.02 + Math.sin(t * 2.3 + i) * 0.01 * (1 + gust * 3)
-      stem.rotation.x = base.x + sway
-      stem.rotation.z = base.z + Math.sin(t * 1.3 + i * 0.6) * 0.015 * (1 + gust * 2)
-    })
-    // loose sketch: the far corner lifts and settles with the wind
-    const pos = rig.sketch.geometry.attributes.position
-    const base = rig.sketchBase
-    const lift = 0.006 + 0.004 * Math.sin(t * 1.4) + gust * 0.03 * (0.6 + 0.4 * Math.sin(t * 7.0))
-    for (let i = 0; i < pos.count; i++) {
-      const x = base[i * 3]
-      const z = base[i * 3 + 2]
-      const u = (x / 0.21 + 0.5)
-      const v = (z / 0.297 + 0.5)
-      const corner = Math.max(0, u - 0.45) * Math.max(0, 0.55 - v) * 4.5
-      const k = corner * corner
-      pos.setY(i, base[i * 3 + 1] + k * lift * (1 + 0.15 * Math.sin(t * 5 + x * 30)))
-    }
-    pos.needsUpdate = true
-    rig.sketch.geometry.computeVertexNormals()
-
-    // lamp
-    const on = studio.get().lampOn
-    const target = on ? 1 : 0
-    const k = 1 - Math.exp(-delta * 7)
-    rig.lamp.userData.level = (rig.lamp.userData.level ?? target) + (target - (rig.lamp.userData.level ?? target)) * k
-    const level = rig.lamp.userData.level as number
+  // leaves and the loose sketch move in their vertex shaders; only the lamp fade runs here
+  useFrame((_, delta) => {
+    const target = studio.get().lampOn ? 1 : 0
+    const prev = (rig.lamp.userData.level as number | undefined) ?? target
+    const level = prev + (target - prev) * (1 - Math.exp(-delta * 7))
+    if (level === prev && rig.lamp.userData.level !== undefined) return
+    if (Math.abs(level - prev) > 1e-4) rig.lamp.shadow.needsUpdate = true
+    rig.lamp.userData.level = level
     rig.lamp.intensity = 5.5 * level
     rig.lampMaterials.inner.emissiveIntensity = 0.9 * level
     rig.lampMaterials.bulb.emissiveIntensity = 10 * level

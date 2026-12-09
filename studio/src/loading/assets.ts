@@ -1,13 +1,6 @@
 import {
-  DataTexture,
-  DataUtils,
-  EquirectangularReflectionMapping,
-  HalfFloatType,
-  LinearFilter,
-  LinearSRGBColorSpace,
   NoColorSpace,
   RepeatWrapping,
-  RGBAFormat,
   SRGBColorSpace,
   Texture,
 } from 'three'
@@ -60,7 +53,23 @@ export interface Task {
 
 export const assets = {
   textures: {} as Record<string, Texture>,
-  hdri: null as DataTexture | null,
+  hdriBitmap: null as ImageBitmap | null,
+}
+
+/**
+ * The loading percentage covers downloads, the world worker and GPU preparation
+ * (shader compilation, uploads, environment pre-filtering), so 100% really means
+ * the reveal can start without a hitch.
+ */
+const PREP_WEIGHT = 900_000
+const load = { done: 0, total: 1, prep: 0 }
+function publishProgress(currentAsset?: string) {
+  const p = (load.done + load.prep * PREP_WEIGHT) / (load.total + PREP_WEIGHT)
+  studio.set(currentAsset ? { progress: Math.min(1, p), currentAsset } : { progress: Math.min(1, p) })
+}
+export function setPrepProgress(f: number, label: string) {
+  load.prep = Math.min(1, Math.max(load.prep, f))
+  publishProgress(label)
 }
 
 const base = import.meta.env.BASE_URL
@@ -92,19 +101,6 @@ async function fetchBytes(url: string, onBytes: (n: number) => void): Promise<Ar
   return out.buffer
 }
 
-function decodeImage(buffer: ArrayBuffer, mime: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(new Blob([buffer], { type: mime }))
-    const img = new Image()
-    img.onload = () => {
-      URL.revokeObjectURL(url)
-      resolve(img)
-    }
-    img.onerror = () => reject(new Error('decode failed'))
-    img.src = url
-  })
-}
-
 async function materialise(entry: Entry, buffer: ArrayBuffer): Promise<void> {
   switch (entry.kind) {
     case 'font': {
@@ -114,9 +110,12 @@ async function materialise(entry: Entry, buffer: ArrayBuffer): Promise<void> {
       return
     }
     case 'texture': {
+      // createImageBitmap decodes off the main thread and hands WebGL a ready bitmap,
+      // so the first upload never stalls on a lazy image decode
       const mime = entry.path.endsWith('.jpg') ? 'image/jpeg' : 'image/webp'
-      const img = await decodeImage(buffer, mime)
-      const tex = new Texture(img)
+      const bitmap = await createImageBitmap(new Blob([buffer], { type: mime }), { imageOrientation: 'flipY' })
+      const tex = new Texture(bitmap)
+      tex.flipY = false
       tex.colorSpace = entry.srgb ? SRGBColorSpace : NoColorSpace
       tex.wrapS = tex.wrapT = RepeatWrapping
       tex.anisotropy = 8
@@ -125,37 +124,13 @@ async function materialise(entry: Entry, buffer: ArrayBuffer): Promise<void> {
       return
     }
     case 'hdr': {
-      // HDR radiance stored log-encoded in a lossless WebP (0..6 range, ~0.7% mean error):
-      // a third of the .hdr's size, and a file type every static host serves.
-      const bitmap = await createImageBitmap(new Blob([buffer], { type: 'image/webp' }), {
+      // HDR radiance stored log-encoded in a lossless WebP (0..6 range, ~0.7% mean error).
+      // Decoded on the GPU during the loading stage (see environment.ts): no per-pixel JS loop.
+      assets.hdriBitmap = await createImageBitmap(new Blob([buffer], { type: 'image/webp' }), {
         colorSpaceConversion: 'none',
         premultiplyAlpha: 'none',
+        imageOrientation: 'flipY',
       })
-      const c = document.createElement('canvas')
-      c.width = bitmap.width
-      c.height = bitmap.height
-      const g = c.getContext('2d', { willReadFrequently: true })!
-      g.drawImage(bitmap, 0, 0)
-      const px = g.getImageData(0, 0, c.width, c.height).data
-      const K = 16
-      const range = Math.log2(1 + 6 * K)
-      const lut = new Float32Array(256)
-      for (let i = 0; i < 256; i++) lut[i] = (Math.pow(2, (i / 255) * range) - 1) / K
-      const half = new Uint16Array(c.width * c.height * 4)
-      for (let i = 0, n = c.width * c.height; i < n; i++) {
-        half[i * 4] = DataUtils.toHalfFloat(lut[px[i * 4]])
-        half[i * 4 + 1] = DataUtils.toHalfFloat(lut[px[i * 4 + 1]])
-        half[i * 4 + 2] = DataUtils.toHalfFloat(lut[px[i * 4 + 2]])
-        half[i * 4 + 3] = DataUtils.toHalfFloat(1)
-      }
-      const tex = new DataTexture(half, c.width, c.height, RGBAFormat, HalfFloatType)
-      tex.colorSpace = LinearSRGBColorSpace
-      tex.mapping = EquirectangularReflectionMapping
-      tex.minFilter = tex.magFilter = LinearFilter
-      tex.generateMipmaps = false
-      tex.flipY = true // rows arrive top-first, like the Radiance file it came from
-      tex.needsUpdate = true
-      assets.hdri = tex
       return
     }
     default:
@@ -175,12 +150,12 @@ export async function preload(tasks: Task[]): Promise<void> {
   const finished = new Array(MANIFEST.length + tasks.length).fill(false)
   const labels = [...MANIFEST.map((e) => e.label), ...tasks.map((t) => t.label)]
 
+  load.total = total
   let raf = 0
   const publish = () => {
     raf = 0
-    const sum = done.reduce((a, b) => a + b, 0)
-    const pending = labels.find((_, i) => !finished[i]) ?? 'scene/compile'
-    studio.set({ progress: Math.min(1, sum / total), currentAsset: pending })
+    load.done = done.reduce((a, b) => a + b, 0)
+    publishProgress(labels.find((_, i) => !finished[i]) ?? 'gpu/prepare')
   }
   const schedule = () => {
     if (!raf) raf = requestAnimationFrame(publish)
@@ -217,5 +192,5 @@ export async function preload(tasks: Task[]): Promise<void> {
   await Promise.all([...fileJobs, ...taskJobs])
   cancelAnimationFrame(raf)
   publish()
-  studio.set({ progress: 1, assetsReady: true, currentAsset: 'scene/ready' })
+  studio.set({ assetsReady: true })
 }

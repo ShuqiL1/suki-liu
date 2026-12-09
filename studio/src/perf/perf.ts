@@ -30,6 +30,8 @@ export const perfData = {
   t0: performance.now(),
   marks: {} as Record<string, number>,
   longTasks: [] as LongTask[],
+  /** Named values captured at a moment (e.g. compiled program count when preparation ends). */
+  snapshots: {} as Record<string, number>,
   renders: {} as Record<string, number>,
   passes: {} as Record<string, { total: number; n: number; max: number }>,
   assets: [] as Array<{ key: string; bytes: number; fetchMs: number; decodeMs: number }>,
@@ -150,6 +152,10 @@ export function recentFrames(n: number): number[] {
   return out
 }
 
+export function snapshot(name: string, value: number) {
+  if (PERF) perfData.snapshots[name] = value
+}
+
 export function report() {
   const phases = ['loading', 'materialize', 'approach', 'explore']
   const lt = (ph: string) => {
@@ -162,6 +168,11 @@ export function report() {
     marks: Object.fromEntries(Object.entries(perfData.marks).map(([k, v]) => [k, Math.round(v)])),
     frames: Object.fromEntries(phases.map((p) => [p, frameStats(p)])),
     longTasks: Object.fromEntries(phases.map((p) => [p, lt(p)])),
+    worstLongTasks: [...perfData.longTasks]
+      .sort((a, b) => b.duration - a.duration)
+      .slice(0, 6)
+      .map((t) => ({ at: Math.round(t.start), ms: Math.round(t.duration), phase: t.phase })),
+    snapshots: perfData.snapshots,
     renders: perfData.renders,
     frameInfo: perfData.frameInfo,
     memory: perfData.memory,

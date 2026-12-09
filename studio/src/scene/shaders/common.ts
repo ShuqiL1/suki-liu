@@ -1,4 +1,4 @@
-import { Color, Vector2 } from 'three'
+import { Color, Vector2, type Texture } from 'three'
 import { SUN_COLOR, SUN_DIRECTION } from '../../config'
 
 /**
@@ -17,6 +17,8 @@ export const shared = {
   uHazeSunColor: { value: new Color(1.0, 0.82, 0.62) },
   uHazeDensity: { value: 1 / 12500 },
   uHazeFalloff: { value: 1 / 1600 },
+  /** lattice of hash12() values — see hashTexture.ts */
+  uHashTex: { value: null as Texture | null },
 }
 
 export const noiseGLSL = /* glsl */ `
@@ -25,6 +27,8 @@ float hash12(vec2 p) {
   p3 += dot(p3, p3.yzx + 33.33);
   return fract((p3.x + p3.y) * p3.z);
 }
+#ifdef NOISE_ALU
+// exact, non-repeating field: used where one specific layout is on show (the sky's clouds)
 float vnoise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
@@ -35,6 +39,18 @@ float vnoise(vec2 p) {
   float d = hash12(i + vec2(1.0, 1.0));
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
+#else
+uniform sampler2D uHashTex;
+// value noise: the bilinear fetch between lattice texels, steered by the smoothstep weights,
+// is mix(mix(a,b,u.x), mix(c,d,u.x), u.y) of four hashed corners on a 256-periodic lattice —
+// statistically the same field at a quarter of the cost (wind, terrain grain)
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return textureLod(uHashTex, (i + 0.5 + u) / 256.0, 0.0).r;
+}
+#endif
 float fbm4(vec2 p) {
   float s = 0.0, a = 0.5;
   for (int i = 0; i < 4; i++) { s += a * vnoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; }

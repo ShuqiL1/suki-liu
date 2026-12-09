@@ -59,6 +59,10 @@ function makeFlock(material: MeshStandardMaterial | MeshBasicMaterial, span: num
 }
 
 const BIRD_PERIOD = 26
+
+/** True while the birds' shadows are crossing the workspace: the only time the sun's shadow map must re-render. */
+export const birdShadow = { active: false }
+const ground = new Vector3()
 /** ?birdt=<seconds> pins the flock's clock for visual checks (22.7 puts the shadow on the desk). */
 const BIRD_T = parseFloat(new URLSearchParams(location.search).get('birdt') ?? '')
 
@@ -89,6 +93,8 @@ export function Birds() {
     // the shadow sweep is brief: birds move ~4 m/s at desk scale
     const ks = (k - 0.44) / 0.16
     shadow.root.visible = active && ks > 0 && ks < 1
+    // keep re-rendering for a beat after they leave so the last shadow clears
+    birdShadow.active = active && ks > -0.05 && ks < 1.1
     if (!active) return
     // visible: left-to-right across the range, slightly descending
     const vx = -120 + k * 240
@@ -98,7 +104,7 @@ export function Birds() {
     const L = shared.uSunDir.value
     const h = 5.5
     const sx = -3.2 + Math.min(1, Math.max(0, ks)) * 6.4
-    const ground = new Vector3(sx, DESK.height, 0.5 - ks * 0.9)
+    ground.set(sx, DESK.height, 0.5 - ks * 0.9)
     shadow.root.position.copy(ground).addScaledVector(L, h / L.y)
     shadow.root.rotation.set(0, -Math.PI / 2 + 0.3, 0)
     for (const f of [visible, shadow]) {

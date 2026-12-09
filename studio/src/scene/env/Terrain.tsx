@@ -8,40 +8,13 @@ import {
   Float32BufferAttribute,
   InstancedBufferAttribute,
   InstancedMesh,
-  Matrix4,
   MeshStandardMaterial,
-  Quaternion,
   Sphere,
   Vector3,
 } from 'three'
-import { createConiferAtlas } from './forestCards'
-import type { Task } from '../../loading/assets'
+import { atlasFromBitmap, createConiferAtlas } from './forestCards'
+import { chunkGeometries, worldData } from './world'
 import { extendMaterial } from '../shaders/extend'
-import type { TerrainBuild } from './terrainField'
-
-let terrainData: TerrainBuild | null = null
-
-/** Preload task: builds the valley mesh off the main thread. */
-export function terrainTask(angular: number, radial: number, trees: number): Task {
-  return {
-    label: 'world/valley.heightfield',
-    weight: 900_000,
-    run: (report) =>
-      new Promise((resolve, reject) => {
-        const worker = new Worker(new URL('./terrain.worker.ts', import.meta.url), { type: 'module' })
-        worker.onmessage = (e) => {
-          if (e.data.type === 'progress') report(e.data.f)
-          else {
-            terrainData = e.data.out as TerrainBuild
-            worker.terminate()
-            resolve()
-          }
-        }
-        worker.onerror = (err) => reject(err)
-        worker.postMessage({ angular, radial, trees })
-      }),
-  }
-}
 
 const terrainFragmentHeader = /* glsl */ `
 varying float vSunVis;
@@ -177,8 +150,9 @@ function coniferCardGeometry(): BufferGeometry {
 export function Terrain() {
   countRender('Terrain')
   const objects = useMemo(() => {
-    const data = terrainData
-    if (!data) return null
+    const world = worldData.current
+    if (!world) return null
+    const data = world.terrain
     const geo = new BufferGeometry()
     geo.setAttribute('position', new BufferAttribute(data.positions, 3))
     geo.setAttribute('normal', new BufferAttribute(data.normals, 3))
@@ -187,8 +161,7 @@ export function Terrain() {
     geo.boundingSphere = new Sphere(new Vector3(0, 0, 0), 17000)
     const material = createTerrainMaterial()
 
-    const count = data.trees.length / 6
-    const atlas = createConiferAtlas()
+    const atlas = world.atlas ? atlasFromBitmap(world.atlas) : createConiferAtlas()
     const treeMat = extendMaterial(
       new MeshStandardMaterial({ map: atlas, alphaTest: 0.42, side: DoubleSide, roughness: 0.92, color: new Color('#ffffff') }),
       {
@@ -206,32 +179,20 @@ export function Terrain() {
         },
       },
     )
-    const cardGeo = coniferCardGeometry()
-    const vis = new Float32Array(count)
-    const variant = new Float32Array(count)
-    const trees = new InstancedMesh(cardGeo, treeMat, Math.max(1, count))
-    const m = new Matrix4()
-    const q = new Quaternion()
-    const up = new Vector3(0, 1, 0)
-    const tint = new Color()
-    for (let i = 0; i < count; i++) {
-      const x = data.trees[i * 6]
-      const y = data.trees[i * 6 + 1]
-      const z = data.trees[i * 6 + 2]
-      const sc = data.trees[i * 6 + 3] * 26
-      q.setFromAxisAngle(up, data.trees[i * 6 + 4])
-      m.compose(new Vector3(x, y, z), q, new Vector3(sc * (0.85 + 0.3 * Math.sin(i * 1.7)), sc, sc))
-      trees.setMatrixAt(i, m)
-      const v = Math.sin(i * 12.9898) * 43758.5453
-      const f = v - Math.floor(v)
-      tint.setRGB(0.8 + f * 0.35, 0.84 + f * 0.26, 0.82 + (1 - f) * 0.2)
-      trees.setColorAt(i, tint)
-      vis[i] = data.trees[i * 6 + 5]
-      variant[i] = Math.floor(f * 4) % 4
-    }
-    cardGeo.setAttribute('aSunVis', new InstancedBufferAttribute(vis, 1))
-    cardGeo.setAttribute('aVariant', new InstancedBufferAttribute(variant, 1))
-    trees.computeBoundingSphere()
+    // forest chunks (800 m cells, instance data from the worker) so stands out of view are culled
+    const card = coniferCardGeometry()
+    const forest = world.forest
+    const trees = chunkGeometries(card, forest, ['instanceMatrix', 'instanceColor']).map((g, k) => {
+      const start = forest.chunks[k * 6]
+      const count = forest.chunks[k * 6 + 1]
+      const mesh = new InstancedMesh(g, treeMat, count)
+      const mat = forest.attributes.instanceMatrix.array.subarray(start * 16, (start + count) * 16)
+      mesh.instanceMatrix = new InstancedBufferAttribute(mat, 16)
+      const col = forest.attributes.instanceColor.array.subarray(start * 3, (start + count) * 3)
+      mesh.instanceColor = new InstancedBufferAttribute(col, 3)
+      mesh.boundingSphere = g.boundingSphere!.clone()
+      return mesh
+    })
     return { geo, material, trees }
   }, [])
 
@@ -239,7 +200,9 @@ export function Terrain() {
   return (
     <group>
       <mesh geometry={objects.geo} material={objects.material} receiveShadow frustumCulled={false} />
-      <primitive object={objects.trees} />
+      {objects.trees.map((t, i) => (
+        <primitive key={i} object={t} />
+      ))}
     </group>
   )
 }

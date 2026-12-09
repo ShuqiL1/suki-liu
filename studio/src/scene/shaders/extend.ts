@@ -44,6 +44,7 @@ export function extendMaterial<T extends Material>(material: T, ext: Extension):
     if (ext.wind) {
       for (const k of ['uTime', 'uWindDir', 'uWindStrength', 'uGustFront', 'uGustAmp'] as const) sharedUniforms[k] = shared[k]
     }
+    if (ext.wind || ext.atmosphere) sharedUniforms.uHashTex = shared.uHashTex
     Object.assign(shader.uniforms, sharedUniforms)
 
     let vHead = ''

@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { studio, useStudio } from '../state/store'
+import { useEffect, useRef } from 'react'
+import { progressView, studio, useStudio } from '../state/store'
 import { countRender } from '../perf/perf'
 
 const LEGACY = import.meta.env.VITE_LEGACY_BASE ?? '../'
@@ -12,17 +12,17 @@ const NAV = [
   { label: 'Contact', href: `${LEGACY}index.html#home-contact` },
 ]
 
-function pad(n: number) {
-  return String(Math.round(n * 100)).padStart(3, '0')
-}
-
 export function Overlay() {
   countRender('Overlay')
   const phase = useStudio((s) => s.phase)
-  const display = useStudio((s) => s.displayProgress)
-  const current = useStudio((s) => s.currentAsset)
   const error = useStudio((s) => s.error)
   const skipped = useStudio((s) => s.skipRequested)
+  const pct = useRef<HTMLSpanElement>(null)
+  const bar = useRef<HTMLSpanElement>(null)
+  const rest = useRef<HTMLSpanElement>(null)
+  const label = useRef<HTMLSpanElement>(null)
+  const asset = useRef<HTMLSpanElement>(null)
+  const status = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -32,24 +32,53 @@ export function Overlay() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // loader text: written straight into the DOM, and only when a visible character changes
+  useEffect(() => {
+    if (phase !== 'loading') return
+    const bars = 24
+    let shown = -1
+    let shownAsset = ''
+    let raf = 0
+    const tick = () => {
+      const p = Math.round(progressView.display * 100)
+      if (p !== shown) {
+        shown = p
+        const filled = Math.round((p / 100) * bars)
+        if (pct.current) pct.current.textContent = `${String(p).padStart(3, '0')}%`
+        if (bar.current) bar.current.textContent = '▪'.repeat(filled)
+        if (rest.current) rest.current.textContent = '·'.repeat(bars - filled)
+        if (label.current) label.current.textContent = p < 100 ? 'assembling workspace' : 'workspace ready'
+        status.current?.setAttribute('aria-label', `Loading studio, ${p} percent`)
+      }
+      const a = studio.get().currentAsset
+      if (a !== shownAsset && asset.current) {
+        shownAsset = a
+        asset.current.textContent = a
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [phase])
+
   const loading = phase === 'loading'
   const intro = phase !== 'explore'
-  const bars = 24
-  const filled = Math.round(display * bars)
 
   return (
     <div className="overlay">
-      <div className={`loader ${loading ? 'is-visible' : ''}`} role="status" aria-live="polite" aria-label={`Loading studio, ${Math.round(display * 100)} percent`}>
+      <div ref={status} className={`loader ${loading ? 'is-visible' : ''}`} role="status" aria-live="polite" aria-label="Loading studio">
         <div className="loader-line loader-title">SHUQI LIU — STUDIO</div>
         <div className="loader-line">
-          <span className="loader-label">{display < 1 ? 'assembling workspace' : 'workspace ready'}</span>
+          <span ref={label} className="loader-label">assembling workspace</span>
           <span className="loader-bar" aria-hidden="true">
-            {'▪'.repeat(filled)}
-            <span className="dim">{'·'.repeat(bars - filled)}</span>
+            <span ref={bar} />
+            <span ref={rest} className="dim">{'·'.repeat(24)}</span>
           </span>
-          <span className="loader-pct">{pad(display)}%</span>
+          <span ref={pct} className="loader-pct">000%</span>
         </div>
-        <div className="loader-line dim">&gt; {error ? `error: ${error}` : current}</div>
+        <div className="loader-line dim">
+          &gt; {error ? `error: ${error}` : <span ref={asset}>initialising</span>}
+        </div>
       </div>
 
       {intro && !skipped && (

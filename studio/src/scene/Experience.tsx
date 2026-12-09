@@ -2,6 +2,7 @@ import { useThree } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Color, type Group } from 'three'
 import { INK_HEX, PAPER_HEX, QUALITY } from '../config'
+import { countRender } from '../perf/perf'
 import { studio, useStudio } from '../state/store'
 import { createDesk, Desk } from './desk/Desk'
 import { Birds, Pollen } from './env/Life'
@@ -9,28 +10,40 @@ import { Sky } from './env/Sky'
 import { Terrain } from './env/Terrain'
 import { Vegetation } from './env/Vegetation'
 import { Effects } from './fx/Effects'
-import { createGlyphAtlas, IntroEffect } from './fx/IntroEffect'
+import { AsciiCells, AsciiLoader, createGlyphAtlas, IntroEffect } from './fx/IntroEffect'
 import { IntroDirector } from './IntroDirector'
 import { Lighting, lighting } from './Lighting'
-import { countRender } from '../perf/perf'
+import { shared } from './shaders/common'
+import { createHashTexture } from './shaders/hashTexture'
 
 export function Experience() {
   countRender('Experience')
   const quality = useStudio((s) => s.quality)
   const settings = QUALITY[quality]
+  // narrow selectors: this component must not re-render when R3F's size or clock change
+  const gl = useThree((s) => s.gl)
   const rig = useMemo(() => createDesk(), [])
-  const intro = useMemo(() => new IntroEffect(createGlyphAtlas(), new Color(PAPER_HEX), new Color(INK_HEX)), [])
+  const glyphs = useMemo(() => createGlyphAtlas(), [])
+  const cells = useMemo(() => new AsciiCells(), [])
+  const loader = useMemo(() => new AsciiLoader(cells, glyphs, PAPER_HEX, INK_HEX), [cells, glyphs])
+  const intro = useMemo(() => new IntroEffect(glyphs, cells, new Color(PAPER_HEX), new Color(INK_HEX)), [glyphs, cells])
+  useMemo(() => {
+    // one lattice texture replaces the per-pixel hash arithmetic in every noise call
+    if (!shared.uHashTex.value) shared.uHashTex.value = createHashTexture(gl)
+  }, [gl])
   const envRef = useRef<Group>(null)
   const [envReady, setEnvReady] = useState(false)
   const [envMounted, setEnvMounted] = useState(false)
 
   const onAssetsReady = useCallback(() => setEnvReady(true), [])
-  const three = useThree()
+  const get = useThree((s) => s.get)
   useEffect(() => {
-    ;(window as unknown as { __three: unknown; __intro: unknown }).__three = three
-    ;(window as unknown as { __intro: unknown }).__intro = intro
-    ;(window as unknown as { __lighting: unknown }).__lighting = lighting
-  }, [three, intro])
+    // debugging handles (inspection only; nothing reads these in production paths)
+    const w = window as unknown as Record<string, unknown>
+    w.__three = get()
+    w.__intro = intro
+    w.__lighting = lighting
+  }, [get, intro])
   const envCallback = useCallback((g: Group | null) => {
     envRef.current = g
     if (g) {
@@ -47,13 +60,13 @@ export function Experience() {
         <group ref={envCallback}>
           <Sky />
           <Terrain />
-          <Vegetation near={settings.grassNear} far={settings.grassFar} horizon={settings.grassHorizon} flowers={settings.flowers} />
+          <Vegetation />
           <Birds />
           <Pollen count={settings.pollen} />
         </group>
       )}
-      <IntroDirector rig={rig} intro={intro} envRef={envRef} onAssetsReady={onAssetsReady} envMounted={envMounted} />
-      <Effects quality={settings} intro={intro} />
+      <IntroDirector rig={rig} intro={intro} cells={cells} envRef={envRef} onAssetsReady={onAssetsReady} envMounted={envMounted} />
+      <Effects quality={settings} intro={intro} cells={cells} loader={loader} />
     </>
   )
 }

@@ -3,6 +3,7 @@ import { Color, Vector3 } from 'three'
 export type Quality = 'low' | 'medium' | 'high'
 
 export interface QualitySettings {
+  /** [starting pixel ratio, ceiling the adaptive controller may climb to] */
   dpr: [number, number]
   grassNear: number
   grassFar: number
@@ -33,7 +34,7 @@ export const QUALITY: Record<Quality, QualitySettings> = {
     pollen: 60,
   },
   medium: {
-    dpr: [1, 1.5],
+    dpr: [1.25, 1.5],
     grassNear: 45000,
     grassFar: 70000,
     grassHorizon: 60000,
@@ -47,7 +48,7 @@ export const QUALITY: Record<Quality, QualitySettings> = {
     pollen: 140,
   },
   high: {
-    dpr: [1, 2],
+    dpr: [1.5, 2],
     grassNear: 90000,
     grassFar: 130000,
     grassHorizon: 110000,

@@ -9,6 +9,7 @@ import {
   Vector2,
 } from 'three'
 import { assets } from '../../loading/assets'
+import { extendMaterial } from '../shaders/extend'
 
 /**
  * The restrained desk palette from the brief: warm ivory plastic, brushed
@@ -76,31 +77,39 @@ export function createMaterials() {
     roughness: 0.3,
   })
 
+  // Acrylics are alpha-blended with strong clearcoat reflections rather than using
+  // `transmission`: any visible transmissive material makes three.js re-render every
+  // opaque object (including the whole meadow) into a refraction buffer each frame.
   const acrylic = new MeshPhysicalMaterial({
     name: 'clear-acrylic',
     color: new Color('#f3f6f4'),
-    roughness: 0.14,
+    roughness: 0.1,
     metalness: 0,
-    transmission: 1,
-    thickness: 0.004,
-    ior: 1.49,
+    transparent: true,
+    opacity: 0.24,
+    depthWrite: false,
+    clearcoat: 1,
+    clearcoatRoughness: 0.06,
     specularIntensity: 1,
   })
   const acrylicFrost = acrylic.clone()
   acrylicFrost.name = 'frosted-acrylic'
-  acrylicFrost.roughness = 0.32
-  acrylicFrost.transmission = 0.9
-  acrylicFrost.color = new Color('#f4f2ec')
+  acrylicFrost.roughness = 0.36
+  acrylicFrost.opacity = 0.46
+  acrylicFrost.clearcoatRoughness = 0.3
+  acrylicFrost.color = new Color('#f6f4ee')
 
   const limeAcrylic = new MeshPhysicalMaterial({
     name: 'lime-acrylic',
-    color: new Color('#d4ec5a'),
-    roughness: 0.2,
-    transmission: 0.92,
-    thickness: 0.012,
-    ior: 1.49,
-    attenuationColor: new Color('#a8d12a'),
-    attenuationDistance: 0.03,
+    color: new Color('#cde65a'),
+    roughness: 0.16,
+    transparent: true,
+    opacity: 0.58,
+    depthWrite: false,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.08,
+    emissive: new Color('#5d7a12'),
+    emissiveIntensity: 0.18,
   })
 
   const paper = new MeshPhysicalMaterial({
@@ -140,6 +149,21 @@ export function createMaterials() {
     sheen: 0.3,
     sheenColor: new Color('#cfe8a2'),
     side: DoubleSide,
+  })
+  // leaves sway in the vertex shader, driven by the meadow's shared wind uniforms
+  extendMaterial(leaf, {
+    key: 'leaf-sway',
+    wind: true,
+    vertex: {
+      begin_vertex: /* glsl */ `$CHUNK
+        {
+          float h = max(0.0, transformed.y - 0.07);
+          float ph = atan(transformed.z, transformed.x) * 3.0 + transformed.y * 25.0;
+          float k = pow(h, 1.3) * (1.0 + uGustAmp * 2.5);
+          transformed.x += (sin(uTime * 0.9 + ph) * 0.6 + sin(uTime * 2.3 + ph * 1.7) * 0.4) * 0.09 * k;
+          transformed.z += cos(uTime * 1.3 + ph * 0.6) * 0.06 * k;
+        }`,
+    },
   })
   const terracotta = new MeshStandardMaterial({ name: 'terracotta', color: new Color('#b06a49'), roughness: 0.92 })
   const soil = new MeshStandardMaterial({ name: 'soil', color: new Color('#3a2d22'), roughness: 1 })

@@ -4,6 +4,12 @@ import { DirectionalLight, HemisphereLight, Object3D, Vector3 } from 'three'
 import { SUN_COLOR, SUN_DIRECTION } from '../config'
 import { shared } from './shaders/common'
 
+/** ?freeze=<seconds> pins wind, gusts and cloud drift for like-for-like screenshots. */
+const FREEZE_T = (() => {
+  const v = parseFloat(new URLSearchParams(location.search).get('freeze') ?? '')
+  return Number.isFinite(v) ? v : null
+})()
+
 export const lighting = {
   sun: null as DirectionalLight | null,
   hemi: null as HemisphereLight | null,
@@ -36,6 +42,9 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
     cam.updateProjectionMatrix()
     // layer 1 carries the invisible bird shadow casters
     cam.layers.enable(1)
+    // static scene: the director requests a re-render only when something that casts changes
+    sun.shadow.autoUpdate = false
+    sun.shadow.needsUpdate = true
     sun.shadow.bias = -0.00025
     sun.shadow.normalBias = 0.012
     sun.shadow.radius = 3.5
@@ -53,7 +62,7 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
   }, [scene, sun, hemi, target])
 
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime
+    const t = FREEZE_T ?? clock.elapsedTime
     // slow, natural changes in illumination as thin cloud passes the sun
     const veil = 0.5 + 0.5 * Math.sin(t * 0.045) * Math.sin(t * 0.017 + 1.3)
     const dim = 1 - 0.16 * Math.pow(Math.max(0, veil - 0.55) / 0.45, 1.5)

@@ -80,7 +80,11 @@ tools/generate_textures.py  procedural PBR maps
 Mobile and software GPUs also get `low`. Integrated Intel graphics get
 `medium`, and everything else gets `high`. The tier sets grass counts (three
 LOD rings), tree count, terrain resolution, shadow map size, AO and bloom.
-Drei's `PerformanceMonitor` lowers the pixel ratio if the frame rate drops.
+The pixel ratio starts at the tier's comfortable value, so the opening sequence
+never pays for a canvas resize. Once the scene is at rest, `AdaptiveResolution`
+reads frame times and steps it up (to the old ceiling) or down, with hysteresis so
+it never flip-flops. See `PERFORMANCE.md` for the render architecture, budgets
+and the before/after measurements.
 
 URL overrides for testing:
 
@@ -94,7 +98,10 @@ URL overrides for testing:
 | `?debug=transition&t=2.4` | freeze the opening timeline at t seconds |
 | `&cam=close` / `&cam=sky` | debug camera on the workspace / the sky (with `debug=scene`) |
 | `?birdt=22.75` | pin the bird flyover clock (22.75 puts the bird shadows on the desk) |
-| `?nolag` | let GSAP follow wall-clock time on very slow machines |
+| `?nolag` | follow wall-clock time even on very slow (software GL) machines, for automated checks |
+| `?freeze=20` | pin wind, gusts and cloud drift at t seconds, for like-for-like screenshots |
+| `?perf` | frame-time / draw-call HUD; `window.__perf.report()` returns the full report |
+| `?perf&profile` | adds per-pass GPU timing (inserts `gl.finish`, so only for diagnosis) |
 
 ## Deploying to GitHub Pages (later, after testing)
 

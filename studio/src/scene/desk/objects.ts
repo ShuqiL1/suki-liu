@@ -36,6 +36,7 @@ import {
 } from './artwork'
 import { at, cableGeometry, cylinder, extrude, group, lathe, mesh, rbox, roundedRectShape, sheetGeometry } from './geometry'
 import { fabricMaterial, printedMaterial, type MaterialLibrary } from './materials'
+import { extendMaterial } from '../shaders/extend'
 
 const TOP = DESK.height
 
@@ -710,6 +711,29 @@ export function buildSketch(m: MaterialLibrary): { group: Group; sheet: Mesh } {
   const geo = sheetGeometry(0.21, 0.297, 18, 24, 0.0)
   const mat = printedMaterial(m, drawSketch())
   mat.side = 2
+  // the far corner lifts and settles with the gusts — in the vertex shader, normals included
+  extendMaterial(mat, {
+    key: 'sketch-flutter',
+    wind: true,
+    vertexHeader: /* glsl */ `
+      float sketchLift(vec3 p) {
+        float u = p.x / 0.21 + 0.5;
+        float v = p.z / 0.297 + 0.5;
+        float c = max(0.0, u - 0.45) * max(0.0, 0.55 - v) * 4.5;
+        float lift = 0.006 + 0.004 * sin(uTime * 1.4) + uGustAmp * 0.03 * (0.6 + 0.4 * sin(uTime * 7.0));
+        return c * c * lift * (1.0 + 0.15 * sin(uTime * 5.0 + p.x * 30.0));
+      }
+    `,
+    vertex: {
+      beginnormal_vertex: /* glsl */ `$CHUNK
+        {
+          float e = 0.004;
+          float y0 = sketchLift(position);
+          objectNormal = normalize(vec3(-(sketchLift(position + vec3(e, 0.0, 0.0)) - y0) / e, 1.0, -(sketchLift(position + vec3(0.0, 0.0, e)) - y0) / e));
+        }`,
+      begin_vertex: '$CHUNK\ntransformed.y += sketchLift(position);',
+    },
+  })
   const sheet = mesh(geo, mat, 'sketch-sheet')
   sheet.position.y = 0.0007
   g.add(sheet)

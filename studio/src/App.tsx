@@ -1,9 +1,9 @@
 import { Canvas } from '@react-three/fiber'
-import { PerformanceMonitor } from '@react-three/drei'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { PCFShadowMap } from 'three'
 import { PAPER_HEX, QUALITY } from './config'
 import { Experience } from './scene/Experience'
+import { AdaptiveResolution } from './scene/AdaptiveResolution'
 import { useStudio } from './state/store'
 import { Overlay } from './ui/Overlay'
 import { PerfHud, PerfProbe } from './perf/PerfProbe'
@@ -43,7 +43,8 @@ export function App() {
   const quality = useStudio((s) => s.quality)
   const settings = QUALITY[quality]
   const forced = parseFloat(new URLSearchParams(location.search).get('dpr') ?? '')
-  const [dpr, setDpr] = useState(Number.isFinite(forced) ? forced : settings.dpr[1])
+  // start at the tier's comfortable ratio; AdaptiveResolution may raise it once the scene is at rest
+  const dpr = Number.isFinite(forced) ? forced : Math.min(window.devicePixelRatio || 1, settings.dpr[0])
   const webgl = useMemo(hasWebGL2, [])
   if (!webgl) return <Fallback />
 
@@ -60,11 +61,7 @@ export function App() {
             gl.setClearColor(PAPER_HEX, 1)
           }}
         >
-          <PerformanceMonitor
-            bounds={() => [40, 58]}
-            onDecline={() => setDpr((d) => Math.max(settings.dpr[0], d - 0.25))}
-            onIncline={() => setDpr((d) => Math.min(settings.dpr[1], d + 0.25))}
-          />
+          <AdaptiveResolution min={Math.min(1, settings.dpr[0])} max={Math.min(window.devicePixelRatio || 1, settings.dpr[1])} />
           <Experience />
           <PerfProbe />
         </Canvas>

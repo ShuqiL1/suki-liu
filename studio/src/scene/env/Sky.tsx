@@ -14,6 +14,7 @@ export function Sky() {
       new ShaderMaterial({
         side: BackSide,
         depthWrite: false,
+        defines: { NOISE_ALU: '' },
         uniforms: {
           uTime: shared.uTime,
           uSunDir: shared.uSunDir,
@@ -91,5 +92,6 @@ export function Sky() {
     ref.current?.position.copy(camera.position)
   })
 
-  return <mesh ref={ref} geometry={geometry} material={material} frustumCulled={false} renderOrder={-1} />
+  // drawn after every opaque object at the far plane, so the cloud shader only runs on visible sky
+  return <mesh ref={ref} geometry={geometry} material={material} frustumCulled={false} renderOrder={10000} />
 }

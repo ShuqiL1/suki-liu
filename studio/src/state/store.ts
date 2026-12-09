@@ -14,8 +14,6 @@ export interface StudioState {
   reducedMotion: boolean
   /** True bytes-loaded fraction across every critical asset (0..1). */
   progress: number
-  /** What the visitor sees: never ahead of `progress`, eased so fast loads still read. */
-  displayProgress: number
   /** Label of the asset currently streaming, for the system text. */
   currentAsset: string
   assetsReady: boolean
@@ -76,7 +74,6 @@ export const studio = createStore<StudioState>({
   quality: 'high',
   reducedMotion: false,
   progress: 0,
-  displayProgress: 0,
   currentAsset: 'initialising',
   assetsReady: false,
   phase: 'loading',
@@ -85,6 +82,13 @@ export const studio = createStore<StudioState>({
   lampOn: true,
   error: null,
 })
+
+/**
+ * What the visitor sees of the loading progress: never ahead of `progress`, eased so
+ * fast loads still read. Updated every frame by the director, so it lives outside the
+ * store — the loader text reads it directly instead of re-rendering React each frame.
+ */
+export const progressView = { display: 0 }
 
 export function useStudio<S>(selector: (s: StudioState) => S): S {
   return useSyncExternalStore(studio.subscribe, () => selector(studio.get()))
