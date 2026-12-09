@@ -5,13 +5,15 @@
  *             browser exposes timer queries) plus window.__perf.report() for automated runs
  *   ?profile  additionally times every render pass with gl.finish() — accurate per-pass cost, but
  *             it serialises CPU and GPU, so never read FPS from a profile run
+ *   #perf     same as ?perf; set by Shift+P, which works where the URL can't be edited
+ *             (e.g. inside the Claude artifact preview)
  *
  * With neither flag the hooks below are near-free counter increments.
  */
 import { studio } from '../state/store'
 
 const params = new URLSearchParams(location.search)
-export const PERF = params.has('perf') || params.has('profile')
+export const PERF = params.has('perf') || params.has('profile') || location.hash === '#perf'
 export const PROFILE = params.has('profile')
 
 interface LongTask {

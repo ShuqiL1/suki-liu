@@ -2,7 +2,8 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Vector2, type Material, type Object3D, type Texture, type WebGLRenderer } from 'three'
 import { fx } from '../scene/fx/Effects'
-import { countRender, mark, perfData, PERF, PROFILE, recentFrames, recordPass } from './perf'
+import { studio } from '../state/store'
+import { countRender, frameStats, mark, perfData, PERF, PROFILE, recentFrames, recordPass } from './perf'
 
 const TEX_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'bumpMap', 'clearcoatNormalMap', 'sheenColorMap']
 
@@ -169,11 +170,16 @@ export function PerfHud() {
       const g = perfData.gpuMs.slice(-60)
       const gpu = g.length ? (g.reduce((a, b) => a + b, 0) / g.length).toFixed(1) + ' ms' : 'n/a'
       const i = perfData.frameInfo
+      // frames that missed two vsyncs in the current phase: the number to watch for stutter
+      const phase = studio.get().phase
+      const ph = frameStats(phase)
       ref.current.textContent =
         `${(1000 / mean).toFixed(0)} fps  ${mean.toFixed(1)} ms  p95 ${p95.toFixed(1)}\n` +
         `gpu ${gpu}  dpr ${perfData.dpr.toFixed(2)}\n` +
         `calls ${i.calls}  tris ${(i.triangles / 1e6).toFixed(2)}M\n` +
-        `tex ${perfData.memory.textureMB} MB  prog ${perfData.memory.programs}`
+        `tex ${perfData.memory.textureMB} MB  prog ${perfData.memory.programs}\n` +
+        `${phase}: ${ph ? ph.over33 : 0} frames >33 ms\n` +
+        `Shift+P hides`
     }, 250)
     return () => clearInterval(id)
   }, [])

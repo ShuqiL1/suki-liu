@@ -52,7 +52,7 @@ function createStore<T extends object>(initial: T) {
   }
 }
 
-const SESSION_KEY = 'studio.introSeen'
+export const SESSION_KEY = 'studio.introSeen'
 
 function readIntroSeen(): boolean {
   try {

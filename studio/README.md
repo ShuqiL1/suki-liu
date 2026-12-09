@@ -101,6 +101,7 @@ URL overrides for testing:
 | `?nolag` | follow wall-clock time even on very slow (software GL) machines, for automated checks |
 | `?freeze=20` | pin wind, gusts and cloud drift at t seconds, for like-for-like screenshots |
 | `?perf` | frame-time / draw-call HUD; `window.__perf.report()` returns the full report |
+| `Shift+P` | toggle the same HUD where the URL can't be edited (e.g. the Claude preview); replays the full intro |
 | `?perf&profile` | adds per-pass GPU timing (inserts `gl.finish`, so only for diagnosis) |
 
 ## Deploying to GitHub Pages (later, after testing)

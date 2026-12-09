@@ -14,7 +14,8 @@ scene is rendered, what was measured, and the budgets Phase 2 should keep.
 - The automated runs used headless Chrome with **SwiftShader, which is
   software WebGL**. Absolute frame rates there are 10–50× slower than on any
   real GPU. Compare the ratios, draw calls, triangles and stalls, not the fps.
-  Check real hardware with the `?perf` HUD.
+  Check real hardware with the `?perf` HUD, or press **Shift+P** inside the
+  Claude preview, where the URL can't be edited.
 - Both builds were production builds measured with the same harness:
   `perfrun.mjs` (full flow plus 8 s of mouse movement) and `profrun.mjs`
   (finished scene, per-pass). Visual parity was checked with `?freeze=20` so
@@ -121,5 +122,8 @@ High tier, finished scene (`?debug=scene`, frozen time):
 Long tasks that remain in software GL are almost entirely the GPU process
 catching up on rasterisation; the JavaScript in them is under 10 ms. On a
 real GPU they are frame-sized. Frame pacing and input feel still need a check
-on real hardware: open the page with `?perf` and watch the HUD's p95 while
-moving the mouse.
+on real hardware: open the page with `?perf` (or press Shift+P in the preview)
+and watch the HUD's p95 and "frames >33 ms" while moving the mouse.
+
+The artifact viewer check runs with WebGL disabled, so it could only confirm
+the no-WebGL fallback page, which renders cleanly there.
