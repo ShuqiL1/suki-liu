@@ -7,6 +7,7 @@ import {
   Float32BufferAttribute,
   Group,
   InstancedMesh,
+  MathUtils,
   Matrix4,
   Mesh,
   MeshPhysicalMaterial,
@@ -30,7 +31,6 @@ import {
   drawNotebookCover,
   drawReceipt,
   drawResumeCover,
-  drawScreen,
   drawSketch,
   drawSpine,
 } from './artwork'
@@ -112,105 +112,101 @@ export function buildRiser(m: MaterialLibrary): Group {
 }
 
 // ---------------------------------------------------------------------------
-// Retro computer — Selected Work
+// All-in-one desktop — the entrance to the work gallery
 // ---------------------------------------------------------------------------
+
+/** Physical size of the display (16:9), metres. The gallery screen texture uses the same aspect. */
+export const DISPLAY = { width: 0.5225, height: 0.2939 }
 
 export interface ComputerParts {
   group: Group
-  screenCanvas: HTMLCanvasElement
-  screenTexture: CanvasTexture
+  /** Emissive display surface; its map is swapped between the live and the hand-off texture. */
   screenMaterial: MeshStandardMaterial
+  /** Display mesh, kept out of static merging so its transform stays addressable. */
+  display: Mesh
 }
 
-export function buildComputer(m: MaterialLibrary): ComputerParts {
+/** Rectangle with only its two top corners rounded (the glass front above the chin). */
+function topRoundedRect(w: number, h: number, r: number): Shape {
+  const s = new Shape()
+  const x = -w / 2
+  const y = -h / 2
+  s.moveTo(x, y)
+  s.lineTo(x + w, y)
+  s.lineTo(x + w, y + h - r)
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
+  s.lineTo(x + r, y + h)
+  s.quadraticCurveTo(x, y + h, x, y + h - r)
+  s.lineTo(x, y)
+  return s
+}
+
+/**
+ * A slim, white all-in-one: aluminium body 11.5 mm deep, a white glass front with thin
+ * bezels around a 16:9 display, a silver chin, and a bent aluminium stand on a flat base.
+ * Proportions follow a 24-inch class machine (54.7 cm wide).
+ */
+export function buildDesktop(m: MaterialLibrary, screenTexture: CanvasTexture): ComputerParts {
   const g = group('computer')
-  const W = 0.4
-  const H = 0.34
-  const D = 0.3
+  const W = 0.547
+  const H = 0.368
+  const T = 0.0115
+  const R = 0.016
+  const bezelTop = 0.012
+  const displayBottom = H - bezelTop - DISPLAY.height
+  const chinTop = displayBottom - 0.012
+  const tilt = MathUtils.degToRad(5)
 
-  // Side profile (shape x = depth towards the viewer, y = height), extruded across the width.
-  const p = new Shape()
-  const f = D / 2
-  const b = -D / 2
-  const r = 0.03
-  p.moveTo(b + r, 0)
-  p.lineTo(f - r, 0)
-  p.quadraticCurveTo(f, 0, f, r)
-  p.lineTo(f, H - r)
-  p.quadraticCurveTo(f, H, f - r, H)
-  p.lineTo(-0.02, H)
-  p.quadraticCurveTo(-0.06, H, -0.08, H - 0.03)
-  p.lineTo(b + 0.01, 0.2)
-  p.quadraticCurveTo(b, 0.18, b, 0.16)
-  p.lineTo(b, r)
-  p.quadraticCurveTo(b, 0, b + r, 0)
-  const shellGeo = extrude(p, W, 0.014, 4, 18)
-  shellGeo.rotateY(-Math.PI / 2)
-  g.add(mesh(shellGeo, m.ivory, 'computer-shell'))
-
-  // Front bezel: darker ivory frame with a deep screen recess.
-  const bezelW = 0.355
-  const bezelH = 0.27
-  const bezel = roundedRectShape(bezelW, bezelH, 0.022)
-  const hole = roundedRectShape(0.31, 0.232, 0.018)
-  bezel.holes.push(hole)
-  const bezelGeo = extrude(bezel, 0.016, 0.004, 3, 12)
-  g.add(at(mesh(bezelGeo, m.ivoryDark, 'bezel'), 0, 0.2, f + 0.008))
-  // recess walls
-  const tunnel = roundedRectShape(0.31, 0.232, 0.018)
-  const tunnelInner = roundedRectShape(0.296, 0.218, 0.014)
-  tunnel.holes.push(tunnelInner)
-  g.add(at(mesh(extrude(tunnel, 0.014, 0.0, 1, 12), m.charcoal), 0, 0.2, f + 0.007))
-
-  // Curved CRT-like screen with the Selected Work interface.
-  const screenCanvas = drawScreen()
-  const screenTexture = new CanvasTexture(screenCanvas)
+  const panel = group('panel')
+  // body: aluminium back, sides and chin face
+  panel.add(at(mesh(extrude(roundedRectShape(W, H, R), T, 0.0014, 3, 16), m.silver, 'computer-body'), 0, H / 2, -T / 2))
+  // white glass front over bezel and display
+  const frontH = H - chinTop - 0.0004
+  const front = mesh(extrude(topRoundedRect(W - 0.0008, frontH, R - 0.0004), 0.0012, 0.0003, 2, 16), m.bezelWhite, 'computer-front')
+  panel.add(at(front, 0, chinTop + frontH / 2, 0.0006))
+  // the display itself
   screenTexture.colorSpace = SRGBColorSpace
   screenTexture.anisotropy = 8
-  const screenGeo = new PlaneGeometry(0.296, 0.222, 24, 18)
-  const sp = screenGeo.attributes.position
-  for (let i = 0; i < sp.count; i++) {
-    const x = sp.getX(i) / 0.148
-    const y = sp.getY(i) / 0.111
-    sp.setZ(i, 0.007 * (1 - 0.5 * (x * x + y * y)))
-  }
-  screenGeo.computeVertexNormals()
   const screenMaterial = new MeshStandardMaterial({
-    name: 'screen',
-    color: new Color('#0b0b0a'),
+    name: 'display',
+    color: new Color('#050505'),
     emissive: new Color('#ffffff'),
     emissiveMap: screenTexture,
-    emissiveIntensity: 1.35,
-    roughness: 0.32,
+    emissiveIntensity: 0.8,
+    roughness: 0.22,
     metalness: 0,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -4,
   })
-  const screen = mesh(screenGeo, screenMaterial, 'screen')
-  screen.castShadow = false
-  g.add(at(screen, 0, 0.2, f + 0.002))
-  const glassGeo = screenGeo.clone()
-  const glass = new Mesh(glassGeo, m.glass)
-  glass.name = 'screen-glass'
-  g.add(at(glass, 0, 0.2, f + 0.005))
+  const display = mesh(new PlaneGeometry(DISPLAY.width, DISPLAY.height), screenMaterial, 'display')
+  display.castShadow = false
+  display.userData.keepSeparate = true
+  panel.add(at(display, 0, displayBottom + DISPLAY.height / 2, 0.0013))
 
-  // Chin: brushed aluminium strip with floppy slot, eject key and status LED.
-  const chin = group('chin')
-  chin.add(at(mesh(rbox(0.34, 0.036, 0.012, 0.004), m.aluminium), 0, 0, 0))
-  chin.add(at(mesh(rbox(0.11, 0.006, 0.014, 0.002), m.charcoal), 0.08, 0.002, 0.001))
-  chin.add(at(mesh(rbox(0.018, 0.012, 0.012, 0.003), m.orange), 0.15, 0.0, 0.004))
-  chin.add(at(mesh(cylinder(0.003, 0.003, 0.006, 16).rotateX(Math.PI / 2), m.limeGlow), -0.15, 0.002, 0.006))
-  for (let i = 0; i < 9; i++) chin.add(at(mesh(rbox(0.0025, 0.022, 0.004, 0.001), m.charcoal), -0.12 + i * 0.008, 0, 0.005))
-  g.add(at(chin, 0, 0.042, f + 0.006))
+  // stand: flat base, an upright plate leaning forward to a hinge on the panel's back
+  const stand = group('stand')
+  const sw = 0.13
+  const baseD = 0.145
+  stand.add(at(mesh(rbox(sw, 0.005, baseD, 0.002, 3), m.silver, 'stand-base'), 0, 0.0025, 0))
+  const bottom = new Vector3(0, 0.004, -baseD / 2 + 0.006)
+  const hinge = new Vector3(0, 0.218, -0.006)
+  const len = bottom.distanceTo(hinge)
+  const upright = mesh(rbox(sw, len, 0.005, 0.002, 3), m.silver, 'stand-upright')
+  upright.position.copy(bottom).add(hinge).multiplyScalar(0.5)
+  upright.rotation.x = Math.atan2(hinge.z - bottom.z, hinge.y - bottom.y)
+  stand.add(upright)
+  // the bend at the back of the base and the hinge barrel
+  stand.add(at(mesh(cylinder(0.004, 0.004, sw, 20).rotateZ(Math.PI / 2), m.silver), 0, 0.004, -baseD / 2 + 0.004))
+  stand.add(at(mesh(cylinder(0.0055, 0.0055, sw - 0.004, 20).rotateZ(Math.PI / 2), m.silver), 0, hinge.y, hinge.z))
+  g.add(stand)
 
-  // Top vents and side brightness dial.
-  for (let i = 0; i < 9; i++) g.add(at(mesh(rbox(0.2, 0.0016, 0.0035, 0.0007), m.charcoal), 0, H + 0.0002, 0.1 - i * 0.012))
-  const dial = mesh(cylinder(0.017, 0.017, 0.014, 32).rotateZ(Math.PI / 2), m.orange, 'dial')
-  g.add(at(dial, W / 2 + 0.006, 0.1, 0.06))
-  g.add(at(mesh(cylinder(0.011, 0.011, 0.004, 24).rotateZ(Math.PI / 2), m.aluminium), W / 2 + 0.014, 0.1, 0.06))
+  // panel sits ahead of the hinge, its bottom 7 cm above the desk, tilted 5° back
+  panel.rotation.x = -tilt
+  panel.position.set(0, 0.07, 0.024)
+  g.add(panel)
 
-  // Foot plinth.
-  g.add(at(mesh(rbox(0.3, 0.014, 0.22, 0.005), m.charcoal), 0, -0.004, -0.01))
-
-  return { group: g, screenCanvas, screenTexture, screenMaterial }
+  return { group: g, screenMaterial, display }
 }
 
 // ---------------------------------------------------------------------------
@@ -747,10 +743,13 @@ export function buildSketch(m: MaterialLibrary): { group: Group; sheet: Mesh } {
 export function buildCables(m: MaterialLibrary): Group {
   const g = group('cables')
   const y = TOP
-  // computer power: from the back of the riser, over the desk edge, into the grass
+  // computer power: from the port low on the panel's back, across the riser, over the desk edge, into the grass
   g.add(mesh(cableGeometry([
-    new Vector3(0.05, y + 0.1, -0.37),
-    new Vector3(0.08, y + 0.02, -0.4),
+    new Vector3(-0.09, y + 0.157, -0.231),
+    new Vector3(-0.088, y + 0.11, -0.262),
+    new Vector3(-0.075, y + 0.0885, -0.32),
+    new Vector3(-0.035, y + 0.072, -0.386),
+    new Vector3(0.03, y + 0.02, -0.4),
     new Vector3(0.1, y + 0.004, -0.392),
     new Vector3(0.12, y - 0.01, -0.405),
     new Vector3(0.13, y - 0.2, -0.43),
@@ -758,14 +757,17 @@ export function buildCables(m: MaterialLibrary): Group {
     new Vector3(0.35, 0.01, -0.62),
     new Vector3(0.9, 0.0, -0.9),
   ], 0.0032), m.cableDark))
-  // keyboard to computer: gentle loop across the desk
+  // keyboard to computer: gentle loop across the desk, up the riser, to a port on the panel's back
   g.add(mesh(cableGeometry([
     new Vector3(0.0, y + 0.018, 0.02),
     new Vector3(0.02, y + 0.003, -0.03),
     new Vector3(0.09, y + 0.003, -0.07),
     new Vector3(0.14, y + 0.004, -0.085),
-    new Vector3(0.17, y + 0.04, -0.09),
-    new Vector3(0.17, y + 0.09, -0.12),
+    new Vector3(0.17, y + 0.04, -0.093),
+    new Vector3(0.18, y + 0.0875, -0.125),
+    new Vector3(0.185, y + 0.0875, -0.19),
+    new Vector3(0.16, y + 0.11, -0.236),
+    new Vector3(0.12, y + 0.17, -0.238),
   ], 0.0022), m.cable))
   // mouse
   g.add(mesh(cableGeometry([
@@ -773,7 +775,11 @@ export function buildCables(m: MaterialLibrary): Group {
     new Vector3(0.33, y + 0.003, 0.01),
     new Vector3(0.28, y + 0.003, -0.04),
     new Vector3(0.22, y + 0.003, -0.07),
-    new Vector3(0.19, y + 0.05, -0.1),
+    new Vector3(0.205, y + 0.045, -0.096),
+    new Vector3(0.205, y + 0.0868, -0.15),
+    new Vector3(0.195, y + 0.0868, -0.205),
+    new Vector3(0.15, y + 0.12, -0.239),
+    new Vector3(0.138, y + 0.19, -0.238),
   ], 0.0018), m.cable))
   // lamp
   g.add(mesh(cableGeometry([

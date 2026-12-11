@@ -55,6 +55,32 @@ percentage eases toward the real one but never runs ahead of it. Over a fast
 connection the ASCII stage still takes about 3.4 s to play out, so the sequence
 can be read. Over a slow connection it follows the real bytes.
 
+## The computer and the work gallery
+
+Clicking the desktop (or **Work** in the navigation) flies the camera into its screen
+and hands over to a native HTML gallery: the four case studies as browser-style windows
+in a two-column masonry (one column under 760 px), over a slowly moving ASCII ocean.
+**← Back**, Escape or the browser's Back button reverses the trip.
+
+- **One layout, two renderings.** `gallery/layout.ts` places every window; the HTML page
+  and the monitor's canvas picture (`gallery/screen.ts`) both read it, so the screen shows
+  exactly what the page will show, for this viewport and scroll position.
+- **Exact hand-off.** The camera ends at the distance where the 16:9 display just covers
+  the viewport. Near the end, `fx/ScreenComposite.ts` blends the display region to its raw
+  texture (no tone mapping, grade, vignette or grain), so the last 3D frame matches the
+  page; the page then fades in over it. Measured difference at the swap: 2.2/255 mean,
+  95% of pixels within 8 levels.
+- **3D pauses** while the gallery is open (frameloop `never`, canvas hidden) and resumes,
+  parked at the screen, before the page fades out on the way back.
+- **Ocean.** `gallery/ocean.ts`: warped swells and ripples, every time term a whole number
+  of cycles per 240 s loop, drawn as glyph sprites. Only cells whose glyph changed are
+  repainted (about 1% per frame), at most 12 times a second: 2–3 ms per update.
+- **History.** Entering adds `#work`; a case-study link opens
+  `../index.html?from=studio#<case>`; the main site's hook opens that case study and its
+  *Back to work* button returns here, where `#work` restores the gallery at the same
+  scroll position while the scene loads behind it.
+- **Reduced motion:** no camera flight; the gallery crossfades in and out, the ocean holds still.
+
 ## Structure
 
 ```
@@ -68,9 +94,11 @@ src/
     Lighting.tsx          sun + shadows, sky fill, gusts, slow light changes
     shaders/              shared wind field, aerial perspective, material patching
     env/                  sky, terrain (+worker), conifer impostors, grass, flowers, birds, pollen
+    DesktopHotspot.tsx    hover / click target on the computer
     desk/                 materials, geometry helpers, artwork, objects, reveal rig
-    fx/                   post stack (N8AO, bloom, AgX, grade, SMAA) + intro effect
-  ui/Overlay.tsx          loader text, skip, identity, navigation
+    fx/                   post stack (N8AO, bloom, AgX, grade, SMAA) + intro effect + screen composite
+  gallery/                projects, shared layout, ASCII ocean, monitor picture, HTML gallery, controller
+  ui/Overlay.tsx          loader text, skip, identity, navigation, hover cue
 tools/generate_textures.py  procedural PBR maps
 ```
 
@@ -103,6 +131,8 @@ URL overrides for testing:
 | `?perf` | frame-time / draw-call HUD; `window.__perf.report()` returns the full report |
 | `Shift+P` | toggle the same HUD where the URL can't be edited (e.g. the Claude preview); replays the full intro |
 | `?perf&profile` | adds per-pass GPU timing (inserts `gl.finish`, so only for diagnosis) |
+| `?debug=scene&zoom=0.6` | freeze the camera part-way into the screen (0 = desk, 1 = screen fills the view) |
+| `#work` | open straight into the gallery (what Back from a case study does) |
 
 ## Deploying to GitHub Pages (later, after testing)
 
@@ -112,9 +142,9 @@ yet. Two safe options:
 - **Preview path.** Copy `studio/dist` into a `studio/` folder on the Pages branch.
   The live homepage stays as it is, and the new one is served at
   `https://<user>.github.io/suki-liu/studio/`.
-- **Switch over (Phase 3).** Move the current `index.html` to a legacy path, add
-  hash deep links for the case studies, and serve the studio build as the
-  root. A GitHub Actions workflow would build `studio/` on push.
+- **Switch over (Phase 3).** Move the current `index.html` to a legacy path and serve
+  the studio build as the root (the case-study deep links are already in place).
+  A GitHub Actions workflow would build `studio/` on push.
 
 The navigation currently links to the existing site (`../index.html#…`).
 Set `VITE_LEGACY_BASE` if the studio is served from somewhere else.

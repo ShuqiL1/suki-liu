@@ -262,3 +262,259 @@ canvas {
   z-index: 10;
   white-space: pre;
 }
+
+/* ---------------------------------------------------------------------------
+   Gallery inside the computer. Every size and colour here mirrors the canvas
+   drawing in src/gallery/screen.ts, so the monitor's picture and this page are
+   pixel-for-pixel the same at the hand-off.
+--------------------------------------------------------------------------- */
+.gallery {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms cubic-bezier(0.33, 0, 0.2, 1);
+  color: #1d1d1b;
+  background: transparent;
+}
+.gallery.is-opaque {
+  opacity: 1;
+}
+.gallery:focus {
+  outline: none;
+}
+.gallery.is-live {
+  pointer-events: auto;
+}
+.gallery.is-instant {
+  transition: none;
+}
+.gallery-ocean {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #f4f3ef;
+}
+.gallery-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.gallery-content {
+  position: relative;
+  width: 100%;
+}
+.gallery-caption,
+.gallery-end {
+  position: absolute;
+  margin: 0;
+  font: 500 11px/14px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(28, 28, 26, 0.6);
+}
+.gallery-caption {
+  display: flex;
+  justify-content: space-between;
+}
+/* paper backing (mirrors LABEL_PAD in screen.ts): the ocean never runs through text */
+.gallery-caption .label,
+.gallery-end .label {
+  display: inline-block;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  background: #f4f3ef;
+}
+.gallery-end {
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+/* browser-style project windows */
+.gwin {
+  position: absolute;
+  box-sizing: border-box;
+  display: block;
+  border: 1px solid rgba(28, 28, 26, 0.13);
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  box-shadow:
+    0 1px 3px rgba(20, 20, 18, 0.07),
+    0 12px 30px rgba(20, 20, 18, 0.13);
+  transform: translateY(0);
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.gwin-bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  background: #f7f6f4;
+  border-bottom: 1px solid rgba(28, 28, 26, 0.08);
+  white-space: nowrap;
+}
+.gwin-dots {
+  display: flex;
+  gap: 7px;
+  flex: none;
+}
+.gwin-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+}
+.gwin-dots i:nth-child(1) {
+  background: #ff5f57;
+}
+.gwin-dots i:nth-child(2) {
+  background: #febc2e;
+}
+.gwin-dots i:nth-child(3) {
+  background: #28c840;
+}
+.gwin-title {
+  margin-left: 16px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 400 13px/1 var(--sans);
+  color: rgba(29, 29, 27, 0.52);
+}
+.gwin-title b {
+  font-weight: 600;
+  color: #1d1d1b;
+  margin-right: 8px;
+}
+.gwin-media {
+  display: block;
+  overflow: hidden;
+  background: #ebe9e4;
+}
+.gwin-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1);
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) {
+  .gwin:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 2px 6px rgba(20, 20, 18, 0.08),
+      0 22px 44px rgba(20, 20, 18, 0.17);
+  }
+  .gwin:hover .gwin-media img {
+    transform: scale(1.015);
+  }
+}
+.gwin:focus-visible {
+  outline: 2px solid #1d1d1b;
+  outline-offset: 3px;
+}
+
+.gallery-back {
+  position: fixed;
+  left: 24px;
+  top: 24px;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 92px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(28, 28, 26, 0.12);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 16px rgba(20, 20, 18, 0.08);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1d1d1b;
+  cursor: pointer;
+  transition: background 200ms, box-shadow 200ms;
+}
+.gallery-back:hover {
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(20, 20, 18, 0.12);
+}
+.gallery-back:focus-visible {
+  outline: 2px solid #1d1d1b;
+  outline-offset: 3px;
+}
+
+/* the 3D stage while the gallery covers it (rendering is paused too) */
+.stage.is-covered {
+  visibility: hidden;
+}
+
+/* homepage: a quiet cue next to the cursor over the computer */
+.hover-hint {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgba(246, 242, 234, 0.86);
+  font: 500 10px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--scene-ink);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  will-change: transform;
+}
+.hover-hint.is-visible {
+  opacity: 1;
+}
+.overlay .identity,
+.overlay .nav,
+.overlay .status {
+  transition-property: opacity, transform;
+}
+.overlay.is-away .identity,
+.overlay.is-away .nav,
+.overlay.is-away .status {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery {
+    transition-duration: 200ms;
+  }
+  .gwin,
+  .gwin-media img {
+    transition: none;
+  }
+  .gwin:hover {
+    transform: none;
+  }
+}
+/* after the first visit to the gallery, the identity and nav fade quickly both ways */
+.overlay.is-quick .identity,
+.overlay.is-quick .nav,
+.overlay.is-quick .status {
+  transition: opacity 600ms ease, transform 600ms ease;
+}

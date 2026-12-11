@@ -1,6 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { progressView, studio, useStudio } from '../state/store'
 import { countRender } from '../perf/perf'
+import { requestEnter } from '../gallery/controller'
+
+/** The hover cue's element; the 3D hotspot moves it directly (no React render per move). */
+export const hoverHint = {
+  el: null as HTMLDivElement | null,
+  move(x: number, y: number) {
+    if (this.el) this.el.style.transform = `translate3d(${Math.round(x + 16)}px, ${Math.round(y + 18)}px, 0)`
+  },
+}
 
 const LEGACY = import.meta.env.VITE_LEGACY_BASE ?? '../'
 
@@ -17,6 +26,12 @@ export function Overlay() {
   const phase = useStudio((s) => s.phase)
   const error = useStudio((s) => s.error)
   const skipped = useStudio((s) => s.skipRequested)
+  const view = useStudio((s) => s.view)
+  const hover = useStudio((s) => s.hoverComputer)
+  const [quick, setQuick] = useState(false)
+  useEffect(() => {
+    if (view !== 'scene') setQuick(true)
+  }, [view])
   const pct = useRef<HTMLSpanElement>(null)
   const bar = useRef<HTMLSpanElement>(null)
   const rest = useRef<HTMLSpanElement>(null)
@@ -61,11 +76,12 @@ export function Overlay() {
     return () => cancelAnimationFrame(raf)
   }, [phase])
 
-  const loading = phase === 'loading'
-  const intro = phase !== 'explore'
+  const loading = phase === 'loading' && view === 'scene'
+  const intro = phase !== 'explore' && view === 'scene'
+  const away = view !== 'scene'
 
   return (
-    <div className="overlay">
+    <div className={`overlay ${away ? 'is-away' : ''} ${quick ? 'is-quick' : ''}`}>
       <div ref={status} className={`loader ${loading ? 'is-visible' : ''}`} role="status" aria-live="polite" aria-label="Loading studio">
         <div className="loader-line loader-title">SHUQI LIU — STUDIO</div>
         <div className="loader-line">
@@ -95,11 +111,26 @@ export function Overlay() {
 
       <nav className={`nav ${phase === 'explore' ? 'is-visible' : ''}`} aria-label="Portfolio">
         {NAV.map((n) => (
-          <a key={n.label} href={n.href}>
+          <a
+            key={n.label}
+            href={n.href}
+            onClick={
+              n.label === 'Work'
+                ? (e) => {
+                    // the same journey as clicking the computer; the link stays a plain fallback
+                    if (requestEnter()) e.preventDefault()
+                  }
+                : undefined
+            }
+          >
             {n.label}
           </a>
         ))}
       </nav>
+
+      <div ref={(el) => void (hoverHint.el = el)} className={`hover-hint ${hover && !away ? 'is-visible' : ''}`} aria-hidden="true">
+        Open work ↗
+      </div>
 
       <div className={`status ${phase === 'explore' ? 'is-visible' : ''}`} aria-hidden="true">
         <span>Late afternoon</span>

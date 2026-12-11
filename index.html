@@ -2858,6 +2858,22 @@ if(orbCanvas&&orbCtx){
   });
   drawOrb();
 }
+
+// Deep links from the 3D studio (studio/): index.html?from=studio#digiguard-detail opens that
+// case study. Arriving from the studio, "Back to work" returns to its gallery instead.
+(function(){
+  const caseIds=['project-detail','digiguard-detail','edi-detail','resoil-detail'];
+  const id=location.hash.slice(1);
+  if(caseIds.includes(id))showDetail(id);
+  if(new URLSearchParams(location.search).get('from')!=='studio')return;
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest&&e.target.closest('.back-btn');
+    if(!btn||!caseIds.includes((btn.closest('section')||{}).id)||history.length<2)return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    history.back();
+  },true);
+})();
 </script>
 <script src="home-hero.js"></script>
 <script src="home-experience.js"></script>

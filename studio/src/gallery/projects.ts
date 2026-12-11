@@ -1,0 +1,71 @@
+/**
+ * The case studies shown in the gallery. Names, themes, years and alt text come from
+ * the portfolio's existing project cards; covers are the same images, re-encoded for
+ * the studio. `detail` is the id of the case-study section on the main site.
+ */
+export interface Project {
+  id: string
+  name: string
+  theme: string
+  year: string
+  cover: string
+  /** Cover pixel size; its aspect ratio sets the window's height. */
+  coverW: number
+  coverH: number
+  alt: string
+  detail: string
+}
+
+export const PROJECTS: Project[] = [
+  {
+    id: 'motorplatform',
+    name: 'MotorPlatform',
+    theme: 'Photo Capture Flow',
+    year: '2025–2026',
+    cover: 'assets/covers/motorplatform.webp',
+    coverW: 1600,
+    coverH: 686,
+    alt: 'MotorPlatform vehicle record and media action sheet preview',
+    detail: 'project-detail',
+  },
+  {
+    id: 'digiguard',
+    name: 'DigiGuard',
+    theme: 'Digital Security Product',
+    year: '2024',
+    cover: 'assets/covers/digiguard.webp',
+    coverW: 1600,
+    coverH: 1000,
+    alt: 'DigiGuard smart home security mobile app preview',
+    detail: 'digiguard-detail',
+  },
+  {
+    id: 'edi',
+    name: 'EDI',
+    theme: 'Inclusive Access and Representation',
+    year: '2024',
+    cover: 'assets/covers/edi.webp',
+    coverW: 1536,
+    coverH: 1024,
+    alt: 'EDI inclusive access and representation project preview',
+    detail: 'edi-detail',
+  },
+  {
+    id: 'resoil',
+    name: 'ReSoil',
+    theme: 'Daily Sustainability Habit',
+    year: '2024',
+    cover: 'assets/covers/resoil.webp',
+    coverW: 1600,
+    coverH: 952,
+    alt: 'ReSoil sustainability habit app project preview',
+    detail: 'resoil-detail',
+  },
+]
+
+const LEGACY = import.meta.env.VITE_LEGACY_BASE ?? '../'
+
+/** Link to a case study on the main site; `from=studio` lets its back button return here. */
+export function caseStudyHref(p: Project): string {
+  return `${LEGACY}index.html?from=studio#${p.detail}`
+}

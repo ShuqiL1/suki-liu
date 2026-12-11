@@ -6,6 +6,7 @@ import { Experience } from './scene/Experience'
 import { AdaptiveResolution } from './scene/AdaptiveResolution'
 import { useStudio } from './state/store'
 import { Overlay } from './ui/Overlay'
+import { Gallery } from './gallery/Gallery'
 import { PerfHud, PerfProbe } from './perf/PerfProbe'
 import { countRender } from './perf/perf'
 
@@ -41,6 +42,10 @@ function Fallback() {
 export function App() {
   countRender('App')
   const quality = useStudio((s) => s.quality)
+  const view = useStudio((s) => s.view)
+  const parked = useStudio((s) => s.parked)
+  // inside the gallery the 3D scene is hidden and, once parked at the screen, not rendered at all
+  const paused = view === 'gallery' && parked
   const settings = QUALITY[quality]
   const forced = parseFloat(new URLSearchParams(location.search).get('dpr') ?? '')
   // start at the tier's comfortable ratio; AdaptiveResolution may raise it once the scene is at rest
@@ -50,8 +55,9 @@ export function App() {
 
   return (
     <>
-      <div className="stage">
+      <div className={`stage ${view === 'gallery' ? 'is-covered' : ''}`}>
         <Canvas
+          frameloop={paused ? 'never' : 'always'}
           dpr={dpr}
           flat
           shadows={{ type: PCFShadowMap, enabled: true }}
@@ -67,6 +73,7 @@ export function App() {
         </Canvas>
       </div>
       <Overlay />
+      <Gallery />
       <PerfHud />
     </>
   )

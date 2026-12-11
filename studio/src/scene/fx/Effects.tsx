@@ -22,6 +22,7 @@ import { countRender } from '../../perf/perf'
 import { studio } from '../../state/store'
 import { GradeEffect } from './GradeEffect'
 import { CellPass, type AsciiCells, type AsciiLoader, type IntroEffect } from './IntroEffect'
+import { ScreenComposite } from './ScreenComposite'
 
 export const fx = {
   composer: null as EffectComposer | null,
@@ -29,6 +30,8 @@ export const fx = {
   introPass: null as EffectPass | null,
   finalPass: null as EffectPass | null,
   ao: null as N8AOPostPass | null,
+  /** Shows the monitor's picture unprocessed while the camera enters or leaves the screen. */
+  screen: null as ScreenComposite | null,
   /** Set by the director for one loading frame: render the full composer once so every
    *  post-processing shader and render target exists before the reveal (then the ASCII
    *  loader draws over it in the same frame, so nothing is seen). */
@@ -81,7 +84,10 @@ export function Effects({ quality, intro, cells, loader }: { quality: QualitySet
       new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false }),
     ]
     ;(grade[grade.length - 1] as NoiseEffect).blendMode.opacity.value = 0.035
-    c.addPass(new EffectPass(camera, ...grade))
+    // last in the chain, after tone mapping, grading, vignette and grain
+    const screen = new ScreenComposite()
+    fx.screen = screen
+    c.addPass(new EffectPass(camera, ...grade, screen))
     const finalPass = new EffectPass(camera, new SMAAEffect({ preset: SMAAPreset.HIGH }))
     c.addPass(finalPass)
     // the reveal: per-cell analysis at character resolution, then the full-res composite

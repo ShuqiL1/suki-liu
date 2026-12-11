@@ -12,6 +12,8 @@ import { Vegetation } from './env/Vegetation'
 import { Effects } from './fx/Effects'
 import { AsciiCells, AsciiLoader, createGlyphAtlas, IntroEffect } from './fx/IntroEffect'
 import { IntroDirector } from './IntroDirector'
+import { DesktopHotspot } from './DesktopHotspot'
+import { screenLink } from '../gallery/controller'
 import { Lighting, lighting } from './Lighting'
 import { shared } from './shaders/common'
 import { createHashTexture } from './shaders/hashTexture'
@@ -22,7 +24,11 @@ export function Experience() {
   const settings = QUALITY[quality]
   // narrow selectors: this component must not re-render when R3F's size or clock change
   const gl = useThree((s) => s.gl)
-  const rig = useMemo(() => createDesk(), [])
+  const rig = useMemo(() => {
+    const r = createDesk()
+    screenLink.material = r.screen.material
+    return r
+  }, [])
   const glyphs = useMemo(() => createGlyphAtlas(), [])
   const cells = useMemo(() => new AsciiCells(), [])
   const loader = useMemo(() => new AsciiLoader(cells, glyphs, PAPER_HEX, INK_HEX), [cells, glyphs])
@@ -56,6 +62,7 @@ export function Experience() {
     <>
       <Lighting shadowMapSize={settings.shadowMapSize} />
       <Desk rig={rig} />
+      <DesktopHotspot rig={rig} />
       {envReady && (
         <group ref={envCallback}>
           <Sky />

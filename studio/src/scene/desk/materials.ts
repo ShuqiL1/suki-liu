@@ -131,6 +131,22 @@ export function createMaterials() {
   const rubber = new MeshStandardMaterial({ name: 'rubber', color: new Color('#19191a'), roughness: 0.88 })
   const cable = new MeshPhysicalMaterial({ name: 'cable', color: new Color('#ded8cb'), roughness: 0.55, clearcoat: 0.2 })
   const cableDark = new MeshPhysicalMaterial({ name: 'cable-dark', color: new Color('#222223'), roughness: 0.5, clearcoat: 0.2 })
+  // the desktop's anodised body: soft silver, part diffuse so it doesn't mirror the meadow's green
+  const silver = new MeshPhysicalMaterial({
+    name: 'anodised-silver',
+    color: new Color('#dcdddf'),
+    metalness: 0.55,
+    roughness: 0.36,
+  })
+  // the desktop's white glass front: bright, glossy, a touch warm so it sits in the afternoon light
+  const bezelWhite = new MeshPhysicalMaterial({
+    name: 'bezel-white',
+    color: new Color('#f2f1ee'),
+    roughness: 0.22,
+    metalness: 0,
+    clearcoat: 1,
+    clearcoatRoughness: 0.05,
+  })
   const glass = new MeshPhysicalMaterial({
     name: 'screen-glass',
     color: new Color('#ffffff'),
@@ -222,6 +238,8 @@ export function createMaterials() {
     cable,
     cableDark,
     glass,
+    bezelWhite,
+    silver,
     leaf,
     terracotta,
     soil,

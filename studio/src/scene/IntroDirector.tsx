@@ -26,6 +26,9 @@ import { buildEnvironment } from './environment'
 import { fx } from './fx/Effects'
 import { repaintGlyphAtlas, type AsciiCells, type IntroEffect } from './fx/IntroEffect'
 import { lighting } from './Lighting'
+import { finishExit, onParked, zoom } from '../gallery/controller'
+import { oceanClock } from '../gallery/ocean'
+import { galleryScreen, galleryView } from '../gallery/screen'
 
 interface Pose {
   target: Vector3
@@ -46,6 +49,8 @@ const DEBUG_ASCII = params.get('debug') === 'ascii'
 const DEBUG_P = parseFloat(params.get('p') ?? '1')
 /** ?debug=transition&t=2.5 freezes the opening timeline at t seconds. */
 const DEBUG_T = params.get('debug') === 'transition' ? parseFloat(params.get('t') ?? '0') : null
+/** ?zoom=0.6 freezes the camera part-way into the screen (debug=scene). */
+const DEBUG_ZOOM = params.has('zoom') ? parseFloat(params.get('zoom') ?? '0') : null
 /** ?nolag: follow wall-clock time even when frames are very slow (automated checks in software GL). */
 const NOLAG = params.has('nolag')
 
@@ -113,6 +118,34 @@ function lerpPose(a: Pose, b: Pose, k: number, out: Pose): Pose {
   return out
 }
 
+/**
+ * Camera square-on to the display, at the distance where the display just covers the
+ * viewport (cover fit), keeping the seated field of view.
+ */
+function screenPose(display: Object3D, w: number, h: number, seat: Pose, aspect: number): Pose {
+  display.updateWorldMatrix(true, false)
+  const c = new Vector3().setFromMatrixPosition(display.matrixWorld)
+  const n = new Vector3(0, 0, 1).transformDirection(display.matrixWorld)
+  const tanV = Math.tan(MathUtils.degToRad(seat.fov / 2))
+  const tanH = tanV * aspect
+  const dist = Math.min(w / 2 / tanH, h / 2 / tanV)
+  return { target: c, az: Math.atan2(n.x, n.z), el: Math.asin(n.y), dist, fov: seat.fov }
+}
+
+/** Into the screen: aim and angle settle first, then a steady dolly until the display fills the view. */
+function lerpZoom(a: Pose, b: Pose, k: number, out: Pose): Pose {
+  const kAim = MathUtils.smoothstep(k, 0, 0.7)
+  const kAngle = MathUtils.smoothstep(k, 0, 0.8)
+  out.target.lerpVectors(a.target, b.target, kAim)
+  out.az = MathUtils.lerp(a.az, b.az, kAngle)
+  out.el = MathUtils.lerp(a.el, b.el, kAngle)
+  out.dist = Math.exp(MathUtils.lerp(Math.log(a.dist), Math.log(b.dist), k))
+  out.fov = MathUtils.lerp(a.fov, b.fov, k)
+  return out
+}
+
+const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
+
 const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3)
 
 /** Frame-rate independent exponential approach: the same feel at 30, 60 or 144 Hz. */
@@ -147,7 +180,10 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
   const aspect = size.width / Math.max(1, size.height)
 
   // poses are rebuilt only when the viewport's shape changes — never per frame
-  const poses = useMemo(() => ({ over: overviewPose(aspect), seat: seatedPose(aspect) }), [aspect])
+  const poses = useMemo(() => {
+    const seat = seatedPose(aspect)
+    return { over: overviewPose(aspect), seat, screen: screenPose(rig.screen.mesh, rig.screen.width, rig.screen.height, seat, aspect) }
+  }, [aspect, rig])
 
   const state = useRef({
     started: false,
@@ -158,6 +194,11 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
     sequence: null as gsap.core.Timeline | null,
     flight: 0,
     current: overviewPose(1),
+    zoomPose: overviewPose(1),
+    hover: 0,
+    screenTimer: 0,
+    galleryPrep: 0,
+    parkFrames: 0,
     pointer: { x: 0, y: 0 },
     // two cascaded filters: the camera eases into motion instead of snapping to the cursor
     lag: { x: 0, y: 0 },
@@ -510,7 +551,7 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
         s.shadowsBaked = true
       }
       const hold = st.shortIntro || st.skipRequested ? 0.1 : 0.6
-      if (DEBUG_SCENE && s.prepared) {
+      if ((DEBUG_SCENE || st.restoring) && s.prepared) {
         rig.setClay(false)
         rig.items.forEach((it) => (it.object.visible = true))
         if (envRef.current) envRef.current.visible = true
@@ -520,6 +561,11 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
         lighting.sunLevel = 1
         if (lighting.sun) lighting.sun.shadow.needsUpdate = true
         s.flight = DEBUG_CAM === 'overview' ? 0 : 1
+        if (st.restoring) {
+          // opened at #work: the scene settles inside the screen, behind the gallery
+          zoom.p = 1
+          markIntroSeen()
+        }
         studio.set({ phase: 'explore' })
       } else if (!DEBUG_ASCII && s.prepared && s.shadowsBaked && s.revealDoneAt > 0 && now - s.revealDoneAt > hold) startSequence()
     } else if (s.sequence && DEBUG_T === null && s.sequence.time() < s.sequence.duration()) {
@@ -529,11 +575,68 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
     // the sun's shadow map is static except while the birds' shadows cross the desk
     if (lighting.sun && birdShadow.active) lighting.sun.shadow.needsUpdate = true
 
-    // camera: cached poses, flight from the timeline, parallax from the pointer
+    // ---- the computer: entering and leaving the screen ------------------------------------
+    // reduced motion: no camera flight; the page simply crossfades with the homepage
+    const v = st.view
+    const still = st.reducedMotion
+    if (v === 'entering') {
+      zoom.p = still ? 0 : Math.min(1, zoom.p + dt / zoom.enterS)
+      if (still || zoom.p >= 1) studio.set({ view: 'revealing' })
+    } else if (v === 'leaving') {
+      zoom.p = still ? 0 : 1
+      // two rendered frames under the page, then it may fade out over them
+      if (++zoom.frames >= 2) {
+        zoom.hold = still ? 0.22 : 0.3
+        studio.set({ view: 'exiting' })
+      }
+    } else if (v === 'exiting') {
+      if (zoom.hold > 0) zoom.hold -= rawDelta
+      else {
+        zoom.p = still ? 0 : Math.max(0, zoom.p - dt / zoom.exitS)
+        if (zoom.p <= 0) finishExit()
+      }
+    } else if (v === 'revealing' || v === 'gallery') zoom.p = still ? 0 : 1
+    if (v === 'gallery' && !st.parked && st.phase === 'explore' && ++s.parkFrames > 3) onParked()
+    if (DEBUG_ZOOM !== null && st.phase === 'explore' && v === 'scene') {
+      if (s.galleryPrep !== 2) {
+        s.galleryPrep = 2
+        galleryScreen.loadCovers().then(() => {
+          rig.screen.material.emissiveMap = galleryScreen.draw('hi', oceanClock.hold(), galleryView.scroll)
+        })
+      }
+      zoom.p = DEBUG_ZOOM
+    }
+
+    // the display: a live picture on the homepage (8 fps is plenty for a slow ocean)
+    if (v === 'scene' && st.phase !== 'loading' && DEBUG_ZOOM === null) {
+      s.screenTimer -= rawDelta
+      if (s.screenTimer <= 0) {
+        s.screenTimer = 0.125
+        galleryScreen.draw('lo', oceanClock.now(), galleryView.scroll)
+      }
+      s.hover = damp(s.hover, st.hoverComputer ? 1 : 0, 10, dt)
+      rig.screen.material.emissiveIntensity = 0.8 + 0.07 * s.hover
+    }
+    // once at rest: decode the covers and upload the hand-off picture before anyone clicks
+    if (st.phase === 'explore' && s.galleryPrep === 0) {
+      s.galleryPrep = 1
+      galleryScreen.loadCovers().then(() => {
+        const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 800 }) : setTimeout(fn, 50))
+        idle(() => {
+          galleryScreen.draw('hi', oceanClock.now(), galleryView.scroll)
+          idle(() => gl.initTexture(galleryScreen.texHi))
+        })
+      })
+    }
+
+    // camera: cached poses, flight from the timeline, the zoom, parallax from the pointer
     const over = st.shortIntro || st.reducedMotion ? poses.seat : poses.over
-    const pose = lerpPose(over, poses.seat, s.flight, s.current)
-    const exploring = st.phase === 'explore' && !st.reducedMotion && !DEBUG_SCENE
-    s.parallaxWeight = exploring ? Math.min(1, s.parallaxWeight + dt / 1.4) : 0
+    let pose = lerpPose(over, poses.seat, s.flight, s.current)
+    const kz = easeInOutCubic(zoom.p)
+    if (zoom.p > 0) pose = lerpZoom(pose, poses.screen, kz, s.zoomPose)
+    const exploring = st.phase === 'explore' && v === 'scene' && !st.reducedMotion && !DEBUG_SCENE
+    // parallax eases out as the camera starts moving in, and back in once it has returned
+    s.parallaxWeight = exploring ? Math.min(1, s.parallaxWeight + dt / 1.4) : Math.max(0, s.parallaxWeight - dt / 0.3)
     s.lag.x = damp(s.lag.x, s.pointer.x, 9, dt)
     s.lag.y = damp(s.lag.y, s.pointer.y, 9, dt)
     s.smooth.x = damp(s.smooth.x, s.lag.x, 7, dt)
@@ -542,6 +645,14 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
     applyPose(camera, pose, s.smooth.x * 0.05 * w, -s.smooth.y * 0.022 * w)
     camera.updateMatrixWorld()
     intro.syncCamera(camera)
+
+    // near the screen, show its picture exactly as the page will (see ScreenComposite)
+    if (fx.screen) {
+      const blend = zoom.p > 0 ? MathUtils.smoothstep(kz, 0.6, 0.93) : 0
+      fx.screen.blend = blend
+      const map = rig.screen.material.emissiveMap
+      if (blend > 0 && map) fx.screen.track(camera, rig.screen.mesh, rig.screen.width, rig.screen.height, map)
+    }
 
     // workspace-only depth pass while the reveal is on screen
     if (st.phase !== 'loading' && fx.introPass?.enabled && intro.get('uAscii') > 0) renderDeskMask()

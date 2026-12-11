@@ -9,6 +9,17 @@ import type { Quality } from '../config'
  */
 export type Phase = 'loading' | 'materialize' | 'approach' | 'explore'
 
+/**
+ * Where the visitor is relative to the computer:
+ * scene      the 3D homepage
+ * entering   camera flying into the screen
+ * revealing  camera arrived; the HTML gallery fades in over the identical frame
+ * gallery    the HTML gallery alone; 3D rendering paused
+ * leaving    3D resumed at the screen; waits two frames, then the gallery fades out
+ * exiting    camera flying back to the desk
+ */
+export type View = 'scene' | 'entering' | 'revealing' | 'gallery' | 'leaving' | 'exiting'
+
 export interface StudioState {
   quality: Quality
   reducedMotion: boolean
@@ -23,6 +34,13 @@ export interface StudioState {
   skipRequested: boolean
   lampOn: boolean
   error: string | null
+  view: View
+  /** Opened straight into the gallery (#work); the 3D scene loads behind it. */
+  restoring: boolean
+  /** Camera is resting inside the screen and rendering can pause. */
+  parked: boolean
+  /** Pointer is over the computer. */
+  hoverComputer: boolean
 }
 
 type Listener = () => void
@@ -81,6 +99,10 @@ export const studio = createStore<StudioState>({
   skipRequested: false,
   lampOn: true,
   error: null,
+  view: 'scene',
+  restoring: false,
+  parked: false,
+  hoverComputer: false,
 })
 
 /**

@@ -22,13 +22,14 @@ import {
 import { DESK } from '../../config'
 import { assets } from '../../loading/assets'
 import { studio } from '../../state/store'
-import { drawScreen } from './artwork'
+import { galleryScreen } from '../../gallery/screen'
+import { oceanClock } from '../../gallery/ocean'
 import { applyTextureMaps, createMaterials } from './materials'
 import {
   buildBooks,
   buildCables,
   buildChair,
-  buildComputer,
+  buildDesktop,
   buildDesk,
   buildKeyboard,
   buildLamp,
@@ -44,6 +45,7 @@ import {
   buildRiser,
   buildSketch,
   buildViolin,
+  DISPLAY,
 } from './objects'
 
 const TOP = DESK.height
@@ -65,7 +67,10 @@ export interface DeskRig {
   items: RevealItem[]
   lamp: SpotLight
   lampMaterials: { inner: MeshStandardMaterial; bulb: MeshStandardMaterial }
-  screen: { canvas: HTMLCanvasElement; texture: { needsUpdate: boolean } }
+  /** The desktop's display: its mesh (world transform → camera pose), material and size. */
+  screen: { mesh: Mesh; material: MeshStandardMaterial; width: number; height: number }
+  /** The desktop as a whole (hover / click target bounds). */
+  computer: Object3D
   /** Swap every mesh between its clay (ASCII) and finished material. */
   setClay: (on: boolean) => void
   /** Scene holding real-material clones, used to pre-compile shaders. */
@@ -88,7 +93,7 @@ function mergeStatic(root: Object3D) {
   const rel = new Matrix4()
   root.traverse((o) => {
     if (o === root) return
-    if ((o as InstancedMesh).isInstancedMesh || (o as Light).isLight || (!(o as Mesh).isMesh && o.children.length === 0 && o.parent !== root && (o as Object3D).type === 'Object3D')) {
+    if ((o as InstancedMesh).isInstancedMesh || (o as Light).isLight || o.userData.keepSeparate || (!(o as Mesh).isMesh && o.children.length === 0 && o.parent !== root && (o as Object3D).type === 'Object3D')) {
       keep.push(o)
       return
     }
@@ -153,8 +158,8 @@ export function createDesk(): DeskRig {
   const desk = buildDesk(m)
   const riser = buildRiser(m)
   riser.position.set(0, TOP, -0.24)
-  const computer = buildComputer(m)
-  computer.group.position.set(0, TOP + 0.085 + 0.011, -0.235)
+  const computer = buildDesktop(m, galleryScreen.texLo)
+  computer.group.position.set(0, TOP + 0.085, -0.235)
   const keyboard = buildKeyboard(m)
   keyboard.position.set(-0.03, TOP, 0.105)
   const mouse = buildMouse(m)
@@ -280,9 +285,9 @@ export function createDesk(): DeskRig {
         mat.needsUpdate = true
       }
     })
-    // Repaint printed artwork now that the self-hosted fonts are available.
-    drawScreen(computer.screenCanvas)
-    computer.screenTexture.needsUpdate = true
+    // First picture on the display, now that the self-hosted fonts are available.
+    galleryScreen.repaintGlyphs()
+    galleryScreen.draw('lo', oceanClock.now(), 0)
     // Real-material clones (shared geometry) so compileAsync can build every program up front.
     warmup.clear()
     // Built directly rather than with mesh.clone(): clone() deep-copies userData through
@@ -312,7 +317,8 @@ export function createDesk(): DeskRig {
     items,
     lamp: lamp.light,
     lampMaterials: { inner: m.lampInner, bulb: m.bulb },
-    screen: { canvas: computer.screenCanvas, texture: computer.screenTexture },
+    screen: { mesh: computer.display, material: computer.screenMaterial, width: DISPLAY.width, height: DISPLAY.height },
+    computer: computer.group,
     setClay,
     warmup,
     onTextures,

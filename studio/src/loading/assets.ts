@@ -27,6 +27,7 @@ const MANIFEST: Entry[] = [
   { key: 'mono500', path: 'assets/fonts/dm-mono-latin-500-normal.woff2', kind: 'font', family: 'DM Mono', weight: '500', label: 'type/dm-mono.medium' },
   { key: 'sans400', path: 'assets/fonts/dm-sans-latin-400-normal.woff2', kind: 'font', family: 'DM Sans', weight: '400', label: 'type/dm-sans.regular' },
   { key: 'sans500', path: 'assets/fonts/dm-sans-latin-500-normal.woff2', kind: 'font', family: 'DM Sans', weight: '500', label: 'type/dm-sans.medium' },
+  { key: 'sans600', path: 'assets/fonts/dm-sans-latin-600-normal.woff2', kind: 'font', family: 'DM Sans', weight: '600', label: 'type/dm-sans.semibold' },
   { key: 'serif', path: 'assets/fonts/instrument-serif-latin-400-normal.woff2', kind: 'font', family: 'Instrument Serif', weight: '400', label: 'type/instrument-serif' },
   { key: 'serifItalic', path: 'assets/fonts/instrument-serif-latin-400-italic.woff2', kind: 'font', family: 'Instrument Serif', weight: '400', style: 'italic', label: 'type/instrument-serif.italic' },
   { key: 'walnutAlbedo', path: 'assets/textures/walnut_albedo.webp', kind: 'texture', srgb: true, label: 'desk/walnut.albedo' },
