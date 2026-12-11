@@ -1,27 +1,33 @@
 /**
- * The ASCII ocean behind the gallery: a slow swell field drawn as monochrome glyphs.
+ * The ocean behind the gallery: a slow swell field drawn as a halftone — dots on a
+ * diagonal grid whose size follows the field, like a printed photograph of water.
  *
- * One function draws it for both the full-screen HTML canvas and the 3D monitor's
- * texture. Cells sit on one lattice in viewport coordinates, so the two renderings
- * show the same glyph in the same place at the moment one replaces the other.
+ * One renderer draws it for both the full-screen page canvas and the 3D monitor's
+ * texture. Dots and field samples sit on lattices fixed in viewport coordinates, so the
+ * two renderings put the same dot, at the same size, in the same place at the hand-off.
  *
  * Every time-dependent term turns a whole number of cycles over LOOP seconds, so the
- * motion repeats seamlessly. Glyphs are pre-rendered sprites (one per glyph and ink
- * level): a frame is a few thousand drawImage calls, no text layout, no DOM.
+ * motion repeats seamlessly. Dots are pre-rendered sprites, and a frame repaints only the
+ * dots whose size changed — a small fraction, since the field moves a few px per second.
  */
 
 export const OCEAN = {
-  cellW: 10,
-  cellH: 14,
-  fontPx: 11,
+  /** horizontal dot pitch, CSS px; rows sit half a pitch apart, offset by half a pitch */
+  pitch: 8,
+  /** field sampling grid, CSS px (dots interpolate between samples) */
+  sample: 16,
+  /** dot size steps; radius grows as level^0.75 so the smallest dots fade out softly */
+  levels: 16,
+  /** largest dot radius as a fraction of the nearest-neighbour distance */
+  maxRadius: 0.42,
   /** seconds for the motion to repeat exactly */
   loop: 240,
   bg: '#f4f3ef',
-  ink: [28, 28, 26] as const,
+  ink: 'rgba(28,28,26,0.84)',
 }
 
-const RAMP = ['.', '·', ':', '-', '~', '=', '+', '*']
-const LEVELS = 8
+const NEIGHBOUR = OCEAN.pitch / Math.SQRT2
+const RMAX = NEIGHBOUR * OCEAN.maxRadius
 
 // ---- value noise (fixed seed, 256-periodic) -------------------------------------------
 const PERM = new Uint8Array(512)
@@ -59,59 +65,172 @@ const smooth = (e0: number, e1: number, x: number) => {
   return t * t * (3 - 2 * t)
 }
 
-const SW1 = { c: Math.cos(1.33), s: Math.sin(1.33) }
-const SW2 = { c: Math.cos(1.78), s: Math.sin(1.78) }
-const RIP = { c: Math.cos(1.42), s: Math.sin(1.42) }
+const SW1 = { c: Math.cos(0.95), s: Math.sin(0.95) }
+const SW2 = { c: Math.cos(2.05), s: Math.sin(2.05) }
+const RIP = { c: Math.cos(1.1), s: Math.sin(1.1) }
 
 /**
- * Ink density (0..1) at viewport point (x, y) CSS px, time t seconds: long, gently tilted
- * swells, warped so they undulate, shaded into soft masses and crossed by slow ripple
- * lines, like light on a calm sea. Speeds are a few px per second.
+ * Ink density (0..1) at viewport point (x, y) CSS px, time t seconds: long diagonal swells,
+ * warped so they flow, shaded into soft masses with wide calm areas, and a gentle ripple
+ * banding through the darker water. Speeds are around 3 px per second.
  */
 export function oceanDensity(x: number, y: number, t: number): number {
   const th = (TAU * t) / OCEAN.loop
   const c = Math.cos(th)
   const s = Math.sin(th)
-  // slow domain warp, stronger vertically, makes the swells undulate
   const w1 = vnoise(x * 0.0011 + 0.9 * c, y * 0.0011 + 0.9 * s)
   const w2 = vnoise(x * 0.0013 + 7 - 0.9 * s, y * 0.0013 + 3 + 0.9 * c)
   const u = x + (w1 - 0.5) * 380
   const v = y + (w2 - 0.5) * 420
-  // two long swells (one cycle per loop each) and soft noise make the masses
   const sw = 0.5 + 0.5 * Math.sin(0.0079 * (u * SW1.c + v * SW1.s) - th)
   const sw2 = 0.5 + 0.5 * Math.sin(0.0051 * (u * SW2.c + v * SW2.s) + th + 2)
   const n = vnoise(u * 0.0021 + 0.7 * c + 21, v * 0.0028 + 0.7 * s + 5)
   const f = 0.5 * sw + 0.32 * sw2 + 0.38 * n
-  // ripple lines run through the darker water (five cycles per loop)
-  const ripple = 0.5 + 0.5 * Math.sin(0.05 * (u * RIP.c + v * RIP.s) - 5 * th)
-  return Math.min(1, smooth(0.38, 1.04, f) * (0.34 + 0.66 * Math.pow(ripple, 1.5)))
+  const ripple = 0.5 + 0.5 * Math.sin(0.034 * (u * RIP.c + v * RIP.s) - 4 * th)
+  return Math.min(1, smooth(0.42, 1.05, f) * (0.82 + 0.18 * ripple))
 }
 
-/** Glyph sprites for one pixel scale: RAMP glyphs × LEVELS ink strengths. */
-export class OceanSprites {
+/**
+ * Dot sprites for one pixel scale, one per size level. Each is the dot on its own cell of
+ * the diagonal grid — a paper-coloured diamond — so a single draw repaints a dot completely
+ * (level 0 is the bare diamond) without touching its neighbours, whose cells only meet it
+ * along the diamond's edges.
+ */
+class DotSprites {
   readonly atlas: HTMLCanvasElement
-  readonly sw: number
-  readonly sh: number
+  /** sprite cell size, device px */
+  readonly size: number
   constructor(readonly scale: number) {
-    this.sw = Math.max(1, Math.round(OCEAN.cellW * scale))
-    this.sh = Math.max(1, Math.round(OCEAN.cellH * scale))
+    this.size = Math.ceil(OCEAN.pitch * scale)
     this.atlas = document.createElement('canvas')
-    this.atlas.width = this.sw * RAMP.length
-    this.atlas.height = this.sh * LEVELS
-    this.paint()
-  }
-  /** Repaint once the mono font has loaded (the first paint may use a fallback). */
-  paint() {
+    this.atlas.width = this.size * OCEAN.levels
+    this.atlas.height = this.size
     const g = this.atlas.getContext('2d')!
-    g.clearRect(0, 0, this.atlas.width, this.atlas.height)
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.font = `400 ${OCEAN.fontPx * this.scale}px "DM Mono", ui-monospace, monospace`
-    const [r, gg, b] = OCEAN.ink
-    for (let l = 0; l < LEVELS; l++) {
-      g.fillStyle = `rgba(${r},${gg},${b},${(0.16 + (0.78 * l) / (LEVELS - 1)).toFixed(3)})`
-      for (let i = 0; i < RAMP.length; i++) g.fillText(RAMP[i], (i + 0.5) * this.sw, (l + 0.5) * this.sh)
+    const half = this.size / 2
+    const reach = (OCEAN.pitch / 2) * scale
+    for (let k = 0; k < OCEAN.levels; k++) {
+      const cx = k * this.size + half
+      g.fillStyle = OCEAN.bg
+      g.beginPath()
+      g.moveTo(cx, half - reach)
+      g.lineTo(cx + reach, half)
+      g.lineTo(cx, half + reach)
+      g.lineTo(cx - reach, half)
+      g.closePath()
+      g.fill()
+      if (k === 0) continue
+      g.fillStyle = OCEAN.ink
+      g.beginPath()
+      g.arc(cx, half, RMAX * Math.pow(k / (OCEAN.levels - 1), 0.75) * scale, 0, TAU)
+      g.fill()
     }
+  }
+}
+
+/**
+ * The halftone, drawn incrementally: every dot's size level is remembered and a frame
+ * repaints only the dots that changed.
+ *
+ * `configure` sets the viewport-coordinate rectangle to cover and where viewport (0, 0)
+ * falls on the canvas — the page's canvas uses the viewport as is; the monitor texture
+ * covers the whole 16:9 display around it.
+ */
+export class OceanLayer {
+  private g: CanvasRenderingContext2D
+  private sprites: DotSprites
+  private codes = new Uint8Array(0)
+  private cols = 0
+  private rows = 0
+  private i0 = 0
+  private j0 = 0
+  // field samples
+  private field = new Float32Array(0)
+  private fc = 0
+  private fr = 0
+  private fi0 = 0
+  private fj0 = 0
+  private map = { ox: 0, oy: 0 }
+  /** Next draw repaints everything (after a resize). */
+  full = true
+
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    readonly scale: number,
+  ) {
+    this.g = canvas.getContext('2d', { alpha: false })!
+    this.sprites = new DotSprites(scale)
+  }
+
+  configure(rect: { x0: number; y0: number; x1: number; y1: number }, map: { ox: number; oy: number }) {
+    const { pitch: p, sample: S } = OCEAN
+    this.i0 = Math.floor(rect.x0 / p) - 1
+    this.j0 = Math.floor(rect.y0 / (p / 2)) - 1
+    this.cols = Math.ceil(rect.x1 / p) + 2 - this.i0
+    this.rows = Math.ceil(rect.y1 / (p / 2)) + 2 - this.j0
+    this.fi0 = Math.floor(rect.x0 / S) - 2
+    this.fj0 = Math.floor(rect.y0 / S) - 2
+    this.fc = Math.ceil(rect.x1 / S) + 3 - this.fi0
+    this.fr = Math.ceil(rect.y1 / S) + 3 - this.fj0
+    this.field = new Float32Array(this.fc * this.fr)
+    this.map = { ox: map.ox, oy: map.oy }
+    this.codes = new Uint8Array(this.cols * this.rows)
+    this.full = true
+  }
+
+  /** Kept for the font-swap hook; dots need no font. */
+  repaintGlyphs() {}
+
+  /** Bring the canvas to time t; returns how many dots were painted. */
+  draw(t: number): number {
+    const { g, sprites: sp, scale: s } = this
+    const { pitch: p, sample: S, levels: L } = OCEAN
+    // 1. field samples on the coarse grid
+    for (let r = 0; r < this.fr; r++) {
+      const y = (this.fj0 + r) * S
+      for (let c = 0; c < this.fc; c++) this.field[r * this.fc + c] = oceanDensity((this.fi0 + c) * S, y, t)
+    }
+    const full = this.full
+    if (full) {
+      g.fillStyle = OCEAN.bg
+      g.fillRect(0, 0, this.canvas.width, this.canvas.height)
+      this.codes.fill(0)
+    }
+    const size = sp.size
+    const half = size / 2
+    const { ox, oy } = this.map
+    let painted = 0
+    // 2. dots: interpolate the field, compare with the size already on the canvas
+    for (let r = 0; r < this.rows; r++) {
+      const j = this.j0 + r
+      const y = j * (p / 2)
+      const shift = (((j % 2) + 2) % 2) * (p / 2)
+      const fy = y / S - this.fj0
+      const ry = Math.floor(fy)
+      const ty = fy - ry
+      const rowA = ry * this.fc
+      const rowB = rowA + this.fc
+      for (let c = 0; c < this.cols; c++) {
+        const x = (this.i0 + c) * p + shift
+        const fx = x / S - this.fi0
+        const cx = Math.floor(fx)
+        const tx = fx - cx
+        const a = this.field[rowA + cx]
+        const b = this.field[rowA + cx + 1]
+        const d = a + (b - a) * tx + (this.field[rowB + cx] - a + (a - b - this.field[rowB + cx] + this.field[rowB + cx + 1]) * tx) * ty
+        const code = Math.max(0, Math.min(L - 1, Math.round(d * (L - 1))))
+        const k = r * this.cols + c
+        const prev = this.codes[k]
+        if (code === prev && !full) continue
+        this.codes[k] = code
+        const px = (x + ox) * s - half
+        const py = (y + oy) * s - half
+        // one draw: the sprite's paper diamond clears the old dot, then shows the new one
+        if (code || !full) g.drawImage(sp.atlas, code * size, 0, size, size, px, py, size, size)
+        painted++
+      }
+    }
+    this.full = false
+    return painted
   }
 }
 
@@ -140,94 +259,4 @@ export const oceanClock = {
     this.origin = performance.now() / 1000 - this.held
     this.held = null
   },
-}
-
-/**
- * The ocean drawn incrementally: every cell's glyph and ink level is remembered, and a
- * frame repaints only the cells that changed (about 1% per frame at this speed) instead
- * of the whole picture.
- *
- * `configure` sets the viewport-coordinate rectangle to cover and the mapping to canvas
- * pixels — the page's canvas uses the viewport as is; the monitor texture covers the
- * whole 16:9 display around it.
- */
-export class OceanLayer {
-  private g: CanvasRenderingContext2D
-  private sprites: OceanSprites
-  private codes = new Uint8Array(0)
-  private i0 = 0
-  private j0 = 0
-  private cols = 0
-  private rows = 0
-  private map = { ox: 0, oy: 0, s: 1 }
-  /** Next draw repaints everything (after a resize or a font swap). */
-  full = true
-
-  constructor(
-    readonly canvas: HTMLCanvasElement,
-    readonly scale: number,
-  ) {
-    this.g = canvas.getContext('2d', { alpha: false })!
-    this.sprites = new OceanSprites(scale)
-  }
-
-  configure(rect: { x0: number; y0: number; x1: number; y1: number }, map: { ox: number; oy: number }) {
-    const { cellW: cw, cellH: ch } = OCEAN
-    this.i0 = Math.floor(rect.x0 / cw)
-    this.j0 = Math.floor(rect.y0 / ch)
-    this.cols = Math.ceil(rect.x1 / cw) - this.i0
-    this.rows = Math.ceil(rect.y1 / ch) - this.j0
-    this.map = { ox: map.ox, oy: map.oy, s: this.scale }
-    this.codes = new Uint8Array(this.cols * this.rows)
-    this.full = true
-  }
-
-  repaintGlyphs() {
-    this.sprites.paint()
-    this.full = true
-  }
-
-  /** Bring the canvas to time t; returns how many cells were painted. */
-  draw(t: number): number {
-    const { g, sprites: sp } = this
-    const { ox, oy, s } = this.map
-    const { cellW: cw, cellH: ch } = OCEAN
-    const nR = RAMP.length
-    const dw = cw * s
-    const dh = ch * s
-    const full = this.full
-    if (full) {
-      g.fillStyle = OCEAN.bg
-      g.fillRect(0, 0, this.canvas.width, this.canvas.height)
-      this.codes.fill(0)
-    }
-    let painted = 0
-    g.fillStyle = OCEAN.bg
-    for (let r = 0; r < this.rows; r++) {
-      const y = (this.j0 + r) * ch
-      const py = (y + oy) * s
-      const row = r * this.cols
-      for (let c = 0; c < this.cols; c++) {
-        const x = (this.i0 + c) * cw
-        const d = oceanDensity(x + cw / 2, y + ch / 2, t)
-        let code = 0
-        let gi = 0
-        let li = 0
-        if (d >= 0.05) {
-          gi = Math.min(nR - 1, Math.floor(d * nR))
-          li = Math.min(LEVELS - 1, Math.floor(d * LEVELS))
-          code = 1 + gi * LEVELS + li
-        }
-        const prev = this.codes[row + c]
-        if (code === prev && !full) continue
-        this.codes[row + c] = code
-        const px = (x + ox) * s
-        if (prev !== 0 && !full) g.fillRect(px, py, dw, dh)
-        if (code) g.drawImage(sp.atlas, gi * sp.sw, li * sp.sh, sp.sw, sp.sh, px, py, dw, dh)
-        painted++
-      }
-    }
-    this.full = false
-    return painted
-  }
 }

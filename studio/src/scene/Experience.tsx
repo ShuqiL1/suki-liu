@@ -14,6 +14,7 @@ import { AsciiCells, AsciiLoader, createGlyphAtlas, IntroEffect } from './fx/Int
 import { IntroDirector } from './IntroDirector'
 import { DesktopHotspot } from './DesktopHotspot'
 import { screenLink } from '../gallery/controller'
+import { renderDensity } from '../gallery/screen'
 import { Lighting, lighting } from './Lighting'
 import { shared } from './shaders/common'
 import { createHashTexture } from './shaders/hashTexture'
@@ -24,6 +25,11 @@ export function Experience() {
   const settings = QUALITY[quality]
   // narrow selectors: this component must not re-render when R3F's size or clock change
   const gl = useThree((s) => s.gl)
+  // the hand-off picture is drawn at the density the scene renders at
+  const dpr = useThree((s) => s.viewport.dpr)
+  useEffect(() => {
+    renderDensity.dpr = dpr
+  }, [dpr])
   const rig = useMemo(() => {
     const r = createDesk()
     screenLink.material = r.screen.material

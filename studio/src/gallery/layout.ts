@@ -16,6 +16,9 @@ export const CHROME = {
   back: { x: 24, y: 24, h: 34, w: 92 },
 }
 
+/** Every cover is shown at this aspect ratio, so every window has the same size. */
+export const COVER_ASPECT = 16 / 10
+
 export interface WindowBox {
   project: Project
   x: number
@@ -40,7 +43,11 @@ export interface GalleryLayout {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
-/** Two-column masonry (one column under 760 px), right column staggered down. */
+/**
+ * Two columns (one under 760 px) of identical windows, the right column starting lower.
+ * Windows share one width and one height: covers are framed at 16:10, never sized by
+ * their own proportions.
+ */
 export function galleryLayout(width: number, projects: Project[] = PROJECTS): GalleryLayout {
   const single = width < 760
   const margin = single ? 20 : clamp(Math.round(width * 0.07), 40, 120)
@@ -54,12 +61,12 @@ export function galleryLayout(width: number, projects: Project[] = PROJECTS): Ga
   const stagger = single ? 0 : Math.round(clamp(colW * 0.22, 56, 128))
   const colY = cols === 1 ? [top] : [top, top + stagger]
   const items: WindowBox[] = []
+  const inner = colW - CHROME.border * 2
+  const mediaH = Math.round(inner / COVER_ASPECT)
+  const h = CHROME.border * 2 + CHROME.barH + mediaH
   for (const project of projects) {
-    // each window goes to the shorter column, so heights interleave naturally
+    // next window goes to the shorter column: with equal heights, left and right alternate
     const c = colY.length === 1 || colY[0] <= colY[1] ? 0 : 1
-    const inner = colW - CHROME.border * 2
-    const mediaH = Math.round(inner * (project.coverH / project.coverW))
-    const h = CHROME.border * 2 + CHROME.barH + mediaH
     items.push({ project, x: left + c * (colW + gap), y: colY[c], w: colW, h, mediaH })
     colY[c] += h + gap
   }

@@ -25,12 +25,18 @@ export function scrollbarWidth(): number {
   return scrollbar
 }
 
-/** Where the viewport sits inside the monitor once the display fills it (cover fit), CSS px. */
+/**
+ * Where the viewport sits inside the monitor once the display fills it (cover fit), CSS px.
+ * Offsets are whole pixels so the halftone lands on the same pixel grid as the page.
+ */
 export function virtualScreen(vw: number, vh: number) {
   const w = Math.max(vw, vh * SCREEN_ASPECT)
   const h = w / SCREEN_ASPECT
-  return { w, h, ox: (w - vw) / 2, oy: (h - vh) / 2 }
+  return { w, h, ox: Math.round((w - vw) / 2), oy: Math.round((h - vh) / 2) }
 }
+
+/** Pixel density the 3D canvas renders at (registered by the scene). */
+export const renderDensity = { dpr: 1 }
 
 let persistTimer = 0
 function persistScroll() {
@@ -146,7 +152,27 @@ export function drawGalleryChrome(
     const mx = x + border
     const my = y + border + barH
     const mw = b.w - border * 2
-    if (img) g.drawImage(img, mx, my, mw, b.mediaH)
+    if (img) {
+      // object-fit: cover with the project's object-position, exactly as the page does
+      const iw = b.project.coverW
+      const ih = b.project.coverH
+      const box = mw / b.mediaH
+      const [fx, fy] = b.project.focus
+      let sx = 0
+      let sy = 0
+      let sw = iw
+      let sh = ih
+      if (iw / ih > box) {
+        sw = ih * box
+        sx = (iw - sw) * fx
+      } else {
+        sh = iw / box
+        sy = (ih - sh) * fy
+      }
+      const scaleX = ((img as HTMLImageElement).naturalWidth || iw) / iw
+      const scaleY = ((img as HTMLImageElement).naturalHeight || ih) / ih
+      g.drawImage(img, sx * scaleX, sy * scaleY, sw * scaleX, sh * scaleY, mx, my, mw, b.mediaH)
+    }
     else {
       g.fillStyle = '#ebe9e4'
       g.fillRect(mx, my, mw, b.mediaH)
@@ -272,24 +298,38 @@ class GalleryScreen {
   }
 
   /**
+   * The hand-off picture matches the 3D canvas's pixel density (up to 2048 px wide), so on
+   * the last frame of the fly-in each texel lands on one screen pixel and the halftone
+   * stays crisp. Resizing drops the old GPU texture and the cached layers.
+   */
+  private sizeHi(vsw: number) {
+    const w = Math.min(2048, Math.max(512, Math.round(vsw * renderDensity.dpr)))
+    const h = Math.round(w / SCREEN_ASPECT)
+    if (this.hi.width === w && this.hi.height === h) return
+    this.hi.width = w
+    this.hi.height = h
+    this.texHi.dispose()
+    this.oceans.delete('hi')
+    this.chromeCache.delete('hi')
+  }
+
+  /**
    * Draw the monitor picture for the current viewport at ocean time `t` and gallery
    * scroll `scroll`. Returns the texture that now holds it.
    */
   draw(which: 'lo' | 'hi', t: number, scroll: number): CanvasTexture {
-    const canvas = which === 'lo' ? this.lo : this.hi
-    const g = canvas.getContext('2d')!
     const vw = window.innerWidth
     const vh = window.innerHeight
     const vs = virtualScreen(vw, vh)
+    if (which === 'hi') this.sizeHi(vs.w)
+    const canvas = which === 'lo' ? this.lo : this.hi
+    const g = canvas.getContext('2d')!
     const s = canvas.width / vs.w
     // ocean: its own canvas, brought up to date incrementally
-    const okey = `${vw}x${vh}`
+    const okey = `${vw}x${vh}:${canvas.width}`
     let ocean = this.oceans.get(which)
     if (!ocean || ocean.key !== okey) {
-      const layer = ocean?.layer ?? new OceanLayer(makeCanvas(canvas.width, canvas.height), s)
-      if (ocean && Math.abs(layer.scale - s) > 1e-6) {
-        ocean = { key: okey, layer: new OceanLayer(layer.canvas, s) }
-      } else ocean = { key: okey, layer }
+      ocean = { key: okey, layer: new OceanLayer(makeCanvas(canvas.width, canvas.height), s) }
       ocean.layer.configure({ x0: -vs.ox, y0: -vs.oy, x1: vw + vs.ox, y1: vh + vs.oy }, { ox: vs.ox, oy: vs.oy })
       this.oceans.set(which, ocean)
     }
@@ -297,7 +337,7 @@ class GalleryScreen {
     g.setTransform(1, 0, 0, 1, 0, 0)
     g.drawImage(ocean.layer.canvas, 0, 0)
     // foreground is cached: it only changes with viewport, scroll and covers
-    const key = `${vw}x${vh}:${Math.round(scroll)}:${this.version}`
+    const key = `${vw}x${vh}:${canvas.width}:${Math.round(scroll)}:${this.version}`
     let cache = this.chromeCache.get(which)
     if (!cache || cache.key !== key) {
       const fg = cache?.canvas ?? makeCanvas(canvas.width, canvas.height)

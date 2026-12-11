@@ -9,9 +9,11 @@ export interface Project {
   theme: string
   year: string
   cover: string
-  /** Cover pixel size; its aspect ratio sets the window's height. */
+  /** Cover pixel size (the window crops it to 16:10 without distortion). */
   coverW: number
   coverH: number
+  /** Which part of the cover stays in frame, as CSS object-position fractions [x, y]. */
+  focus: [number, number]
   alt: string
   detail: string
 }
@@ -25,6 +27,7 @@ export const PROJECTS: Project[] = [
     cover: 'assets/covers/motorplatform.webp',
     coverW: 1600,
     coverH: 686,
+    focus: [0.5, 0.5],
     alt: 'MotorPlatform vehicle record and media action sheet preview',
     detail: 'project-detail',
   },
@@ -36,6 +39,7 @@ export const PROJECTS: Project[] = [
     cover: 'assets/covers/digiguard.webp',
     coverW: 1600,
     coverH: 1000,
+    focus: [0.5, 0.5],
     alt: 'DigiGuard smart home security mobile app preview',
     detail: 'digiguard-detail',
   },
@@ -47,6 +51,7 @@ export const PROJECTS: Project[] = [
     cover: 'assets/covers/edi.webp',
     coverW: 1536,
     coverH: 1024,
+    focus: [0.5, 0.7],
     alt: 'EDI inclusive access and representation project preview',
     detail: 'edi-detail',
   },
@@ -58,6 +63,7 @@ export const PROJECTS: Project[] = [
     cover: 'assets/covers/resoil.webp',
     coverW: 1600,
     coverH: 952,
+    focus: [0.5, 0.5],
     alt: 'ReSoil sustainability habit app project preview',
     detail: 'resoil-detail',
   },

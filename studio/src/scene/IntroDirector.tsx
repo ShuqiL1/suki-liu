@@ -607,11 +607,11 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
       zoom.p = DEBUG_ZOOM
     }
 
-    // the display: a live picture on the homepage (8 fps is plenty for a slow ocean)
+    // the display: a live picture on the homepage (5 fps is plenty for a slow ocean)
     if (v === 'scene' && st.phase !== 'loading' && DEBUG_ZOOM === null) {
       s.screenTimer -= rawDelta
       if (s.screenTimer <= 0) {
-        s.screenTimer = 0.125
+        s.screenTimer = 0.2
         galleryScreen.draw('lo', oceanClock.now(), galleryView.scroll)
       }
       s.hover = damp(s.hover, st.hoverComputer ? 1 : 0, 10, dt)

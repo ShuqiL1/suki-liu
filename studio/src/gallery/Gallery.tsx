@@ -84,7 +84,10 @@ function GalleryPage({ view }: { view: View }) {
     if (el) galleryView.setScroll(el.scrollTop)
   }
 
-  useOceanCanvas(ocean, reduced)
+  // the first full paint waits until the camera has arrived (never during the flight)
+  const viewRef = useRef(view)
+  viewRef.current = view
+  useOceanCanvas(ocean, reduced, viewRef)
 
   const opaque = OPAQUE[view]
   return (
@@ -129,7 +132,15 @@ function GalleryPage({ view }: { view: View }) {
                 </span>
               </span>
               <span className="gwin-media" style={{ height: b.mediaH }}>
-                <img src={b.project.cover} alt={b.project.alt} width={b.project.coverW} height={b.project.coverH} loading="lazy" decoding="async" />
+                <img
+                  src={b.project.cover}
+                  alt={b.project.alt}
+                  width={b.project.coverW}
+                  height={b.project.coverH}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ objectPosition: `${b.project.focus[0] * 100}% ${b.project.focus[1] * 100}%` }}
+                />
               </span>
             </a>
           ))}
@@ -146,17 +157,16 @@ function GalleryPage({ view }: { view: View }) {
 }
 
 /**
- * The full-screen ASCII ocean: one canvas fixed behind the page, updated at most 12 times a
- * second while the clock moves (not at all while it is held), repainting only the cells
+ * The full-screen halftone ocean: one canvas fixed behind the page, updated at most 8 times
+ * a second while the clock moves (not at all while it is held), repainting only the dots
  * that changed. Stops when the page unmounts; the browser pauses it in hidden tabs.
  */
-function useOceanCanvas(ref: React.RefObject<HTMLCanvasElement | null>, reduced: boolean) {
+function useOceanCanvas(ref: React.RefObject<HTMLCanvasElement | null>, reduced: boolean, view: React.RefObject<View>) {
   useEffect(() => {
     const cv = ref.current
     if (!cv) return
-    // 1× or 1.5×: cells land on whole device pixels, so a cell clears without seams
+    // 1× or 1.5×: dots land on whole device pixels, so they stay crisp and erase cleanly
     const layer = new OceanLayer(cv, (window.devicePixelRatio || 1) >= 1.5 ? 1.5 : 1)
-    let fontReady = document.fonts.check('400 11px "DM Mono"')
     const resize = () => {
       const w = window.innerWidth
       const h = window.innerHeight
@@ -171,13 +181,10 @@ function useOceanCanvas(ref: React.RefObject<HTMLCanvasElement | null>, reduced:
     let lastT = NaN
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
-      if (!fontReady && document.fonts.check('400 11px "DM Mono"')) {
-        fontReady = true
-        layer.repaintGlyphs()
-      }
+      if (view.current === 'entering') return
       const t = oceanClock.now()
       const moving = !reduced && t !== lastT
-      if (!layer.full && (!moving || now - last < 1000 / 12)) return
+      if (!layer.full && (!moving || now - last < 1000 / 8)) return
       last = now
       lastT = t
       layer.draw(t)

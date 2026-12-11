@@ -2,14 +2,26 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { Box3, Vector3 } from 'three'
 import { canEnter, requestEnter } from '../gallery/controller'
+import { oceanClock } from '../gallery/ocean'
+import { galleryScreen, galleryView } from '../gallery/screen'
 import { studio } from '../state/store'
 import { hoverHint } from '../ui/Overlay'
 import type { DeskRig } from './desk/Desk'
 
+let warmedAt = -1e9
 function setHover(on: boolean) {
   if (studio.get().hoverComputer === on) return
   studio.set({ hoverComputer: on })
   document.body.style.cursor = on ? 'pointer' : ''
+  // a click is likely: bring the hand-off picture up to date in idle time, so the click
+  // itself only repaints the few dots that moved since
+  const now = performance.now()
+  if (on && now - warmedAt > 1500) {
+    warmedAt = now
+    const run = () => galleryScreen.draw('hi', oceanClock.now(), galleryView.scroll)
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 500 })
+    else setTimeout(run, 60)
+  }
 }
 
 /**

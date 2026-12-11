@@ -58,8 +58,9 @@ can be read. Over a slow connection it follows the real bytes.
 ## The computer and the work gallery
 
 Clicking the desktop (or **Work** in the navigation) flies the camera into its screen
-and hands over to a native HTML gallery: the four case studies as browser-style windows
-in a two-column masonry (one column under 760 px), over a slowly moving ASCII ocean.
+and hands over to a native HTML gallery: the four case studies as identical browser-style
+windows (16:10 covers, framed per project without distortion) in two staggered columns
+(one column under 760 px), over a slowly moving halftone ocean.
 **← Back**, Escape or the browser's Back button reverses the trip.
 
 - **One layout, two renderings.** `gallery/layout.ts` places every window; the HTML page
@@ -68,13 +69,16 @@ in a two-column masonry (one column under 760 px), over a slowly moving ASCII oc
 - **Exact hand-off.** The camera ends at the distance where the 16:9 display just covers
   the viewport. Near the end, `fx/ScreenComposite.ts` blends the display region to its raw
   texture (no tone mapping, grade, vignette or grain), so the last 3D frame matches the
-  page; the page then fades in over it. Measured difference at the swap: 2.2/255 mean,
-  95% of pixels within 8 levels.
+  page; the page then fades in over it. The hand-off picture is drawn at the scene's pixel
+  density so its halftone dots land texel-for-pixel. Measured difference at the swap:
+  about 4/255 mean, 88% of pixels within 8 levels (the rest is sub-pixel dot edges).
 - **3D pauses** while the gallery is open (frameloop `never`, canvas hidden) and resumes,
   parked at the screen, before the page fades out on the way back.
-- **Ocean.** `gallery/ocean.ts`: warped swells and ripples, every time term a whole number
-  of cycles per 240 s loop, drawn as glyph sprites. Only cells whose glyph changed are
-  repainted (about 1% per frame), at most 12 times a second: 2–3 ms per update.
+- **Ocean.** `gallery/ocean.ts`: warped diagonal swells and a gentle ripple, every time
+  term a whole number of cycles per 240 s loop, drawn as a halftone — dots on a diagonal
+  grid, 16 sizes, the field sampled every 16 px and interpolated per dot. Each dot sprite
+  carries its own paper-coloured diamond cell, so one draw repaints a dot; only dots whose
+  size changed are repainted (about 2% per update), at most 8 times a second.
 - **History.** Entering adds `#work`; a case-study link opens
   `../index.html?from=studio#<case>`; the main site's hook opens that case study and its
   *Back to work* button returns here, where `#work` restores the gallery at the same
