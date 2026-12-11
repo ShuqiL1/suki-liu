@@ -4,7 +4,7 @@ import { studio, useStudio, type View } from '../state/store'
 import { onRevealed, requestExit } from './controller'
 import { CAPTION, galleryLayout } from './layout'
 import { OceanLayer, oceanClock } from './ocean'
-import { CASE_TARGET, caseStudyHref } from './projects'
+import { CASE_TARGET, caseStudyHref, markCaseStudyVisit } from './projects'
 import { galleryView, scrollbarWidth } from './screen'
 
 /** Opacity of the page in each view; it covers the 3D frame only once that frame matches it. */
@@ -118,6 +118,7 @@ function GalleryPage({ view }: { view: View }) {
               onClick={() => {
                 onScroll()
                 galleryView.persistNow()
+                markCaseStudyVisit(b.project)
               }}
             >
               <span className="gwin-bar">

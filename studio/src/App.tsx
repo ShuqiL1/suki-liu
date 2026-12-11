@@ -9,6 +9,7 @@ import { Overlay } from './ui/Overlay'
 import { Gallery } from './gallery/Gallery'
 import { PerfHud, PerfProbe } from './perf/PerfProbe'
 import { countRender } from './perf/perf'
+import { PROJECTS, caseStudyHref } from './gallery/projects'
 
 function hasWebGL2(): boolean {
   try {
@@ -29,7 +30,13 @@ function Fallback() {
       <p>Product Designer &amp; Creative Developer — designing digital experiences, building interactive worlds.</p>
       <p>This browser can't display the 3D studio, so here is everything directly:</p>
       <ul>
-        <li><a href={`${LEGACY}index.html#projects`}>Selected work — MotorPlatform, DigiGuard, EDI, Resoil</a></li>
+        {PROJECTS.map((p) => (
+          <li key={p.id}>
+            <a href={caseStudyHref(p)}>
+              {p.name} — {p.theme}
+            </a>
+          </li>
+        ))}
         <li><a href={`${LEGACY}suki_portfolio_assets/suki-resume-2026.pdf`}>Resume (PDF)</a></li>
         <li><a href={`${LEGACY}index.html#beyond`}>Creative lab</a></li>
         <li><a href={`${LEGACY}index.html#about`}>About</a></li>

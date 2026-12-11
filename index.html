@@ -78,7 +78,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .soon-badge{font-family:'DM Mono',monospace;font-size:9px;color:#8a8784;border:1px solid #e2e0da;padding:0.15rem 0.45rem;margin-top:0.5rem;display:inline-block;letter-spacing:0.08em}
 
 /* DETAIL PAGES */
-#project-detail,#digiguard-detail,#edi-detail,#resoil-detail{display:none;padding:5rem calc(13rem + 5rem) 14rem clamp(1.25rem,3vw,4rem);border-top:1px solid #e2e0da}
+#project-detail,#digiguard-detail,#edi-detail,#resoil-detail,#receipt-detail,#lifeledger-detail{display:none;padding:5rem calc(13rem + 5rem) 14rem clamp(1.25rem,3vw,4rem);border-top:1px solid #e2e0da}
 .back-btn{font-family:'DM Mono',monospace;font-size:11px;color:#8a8784;cursor:pointer;display:flex;align-items:center;gap:0.5rem;margin-bottom:3rem;background:none;border:none;letter-spacing:0.08em;transition:color 0.2s,transform 0.2s}
 .back-btn:hover{color:#3d35c8;transform:translateX(-4px)}
 .detail-hero{margin-bottom:5.5rem;width:100%;max-width:none}
@@ -649,7 +649,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .contact-link:hover .contact-arr{transform:translate(4px,-4px)}
 
 @media (max-width: 1100px){
-  #project-detail,#digiguard-detail,#edi-detail,#resoil-detail{padding-right:2.5rem}
+  #project-detail,#digiguard-detail,#edi-detail,#resoil-detail,#receipt-detail,#lifeledger-detail{padding-right:2.5rem}
   .case-nav{display:none}
   .ui-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -669,7 +669,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   #projects,#about,#contact{padding-left:1.25rem;padding-right:1.25rem}
   #about{margin:0;max-width:none}
   #contact .back-btn{position:static}
-  #project-detail,#digiguard-detail,#edi-detail,#resoil-detail{padding-left:1.25rem;padding-right:1.25rem}
+  #project-detail,#digiguard-detail,#edi-detail,#resoil-detail,#receipt-detail,#lifeledger-detail{padding-left:1.25rem;padding-right:1.25rem}
   .case-nav{display:none}
   .proj-list{grid-template-columns:1fr}
   .project-media{aspect-ratio:4/3}
@@ -735,6 +735,149 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   .diagram-node{width:100%}
   .diagram-arrow{width:100%;text-align:center}
   .decision-table{display:block;overflow-x:auto;white-space:normal}
+}
+
+/* ---------------------------------------------------------------------------
+   Independent products: Receipt App and LifeLedger.
+   Same case-study system as the other projects; each page swaps the indigo
+   accent for its product's own (receipt ink / matcha) and adds a few blocks:
+   asset slots, editable notes, the receipt demo and the LifeLedger system map.
+--------------------------------------------------------------------------- */
+#receipt-detail{--case-accent:#1d1d1b;--case-soft:rgba(29,29,27,0.06);--case-line:rgba(29,29,27,0.3)}
+#lifeledger-detail{--case-accent:#4f6f3d;--case-soft:rgba(79,111,61,0.08);--case-line:rgba(79,111,61,0.35)}
+#receipt-detail .detail-tag,#lifeledger-detail .detail-tag,#receipt-detail .detail-section h2,#lifeledger-detail .detail-section h2,#receipt-detail .principle-card h4,#lifeledger-detail .principle-card h4{color:var(--case-accent)}
+#receipt-detail .detail-tag::before,#lifeledger-detail .detail-tag::before{background:var(--case-accent)}
+#receipt-detail .case-tag,#lifeledger-detail .case-tag{color:var(--case-accent);border-color:var(--case-line);background:var(--case-soft)}
+#receipt-detail .case-tag:hover,#lifeledger-detail .case-tag:hover{background:var(--case-soft);border-color:var(--case-accent)}
+#receipt-detail .detail-list li::before,#lifeledger-detail .detail-list li::before{color:var(--case-accent)}
+#receipt-detail .confidential-note,#lifeledger-detail .confidential-note{border-left-color:var(--case-accent)}
+#receipt-detail .principle-card:hover,#lifeledger-detail .principle-card:hover{border-color:var(--case-accent);background:var(--case-soft)}
+#lifeledger-detail .detail-meta{background:#f4f1e6;border-color:#e3decd}
+#receipt-detail .case-nav-link.active,#lifeledger-detail .case-nav-link.active{border-left-color:var(--case-accent);background:linear-gradient(90deg,var(--case-soft),transparent)}
+#receipt-detail .case-nav-link:hover,#lifeledger-detail .case-nav-link:hover{color:var(--case-accent)}
+.detail-title-alt{font-family:'DM Mono',monospace;font-size:12px;color:#8a8784;letter-spacing:0.08em;margin:-0.25rem 0 1rem}
+
+/* editable placeholders: visible on purpose, easy to find (data-edit) */
+.edit-note{position:relative;margin:1.25rem 0;padding:0.9rem 1rem 0.9rem 1rem;border:1px dashed #c9a45c;background:#fffaf0;color:#6b5b38 !important;font-size:13px !important;line-height:1.6}
+.edit-note::before{content:'TO ADD';display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;color:#b0802a;margin-bottom:0.3rem}
+.edit-inline{border-bottom:1px dashed #c9a45c;color:#8a6d2f}
+
+/* asset slots: show the real image once the file exists, a labelled placeholder until then */
+.asset-slot{margin:1.5rem 0}
+.asset-slot img{display:block;width:100%;height:auto;border:1px solid #e2e0da;background:#fafaf8}
+.asset-ph{min-height:200px;aspect-ratio:16/10;border:1px dashed #b9b6b0;background:repeating-linear-gradient(135deg,#f6f5f2 0 14px,#f1f0ec 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.4rem;padding:1.25rem;text-align:center;font-family:'DM Mono',monospace;color:#8a8784}
+.asset-ph span{font-size:10px;letter-spacing:0.14em;color:#b0802a}
+.asset-ph b{font-weight:500;font-size:12px;color:#4a4845}
+.asset-ph em{font-style:normal;font-size:11px;line-height:1.5;max-width:46ch}
+.asset-slot figcaption{font-size:12px;color:#8a8784;line-height:1.5;margin-top:0.6rem}
+.asset-slot.hero .asset-ph{aspect-ratio:16/9}
+.asset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
+.asset-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.asset-grid .asset-slot{margin:0}
+.asset-grid .asset-ph{min-height:0}
+
+/* version comparison */
+.version-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
+.version-card{border:1px solid #e2e0da;background:#fafaf8;padding:1rem}
+.version-card h4{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;color:var(--case-accent);margin-bottom:0.75rem}
+.version-card .asset-slot{margin:0 0 0.75rem}
+.version-card .edit-note{margin:0}
+
+/* quotes awaiting real feedback */
+.quote-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
+.quote-slot{border:1px dashed #c9a45c;background:#fffaf0;padding:1.25rem;font-size:13px;line-height:1.6;color:#6b5b38}
+.quote-slot strong{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;color:#b0802a;font-weight:500;margin-bottom:0.4rem}
+
+/* concept → mechanic table (LifeLedger) */
+.mechanic-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);border:1px solid #e3decd;margin:1.5rem 0;font-size:13px}
+.mechanic-map>div{padding:0.7rem 1rem;border-bottom:1px solid #ece7d7;color:#4a4845}
+.mechanic-map>div:nth-child(odd){font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.04em;color:var(--case-accent);background:#f7f4ea}
+.mechanic-map>div:nth-last-child(-n+2){border-bottom:none}
+.mechanic-head{font-weight:500;color:#0f0e0c !important;background:#efeadb !important}
+
+/* system map (LifeLedger) */
+.system-map{margin:1.5rem 0;border:1px solid #e3decd;background:radial-gradient(circle at 50% 50%,#fbf9f1,#f4f1e6)}
+.system-map svg{display:block;width:100%;height:auto}
+.system-list{display:none;list-style:none;margin:1.5rem 0;padding:0;columns:2;font-size:13px;color:#4a4845}
+.system-list li{padding:0.3rem 0}
+
+/* turn flow (LifeLedger) */
+.turn-flow{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:stretch;margin:1.5rem 0}
+.turn-step{flex:1 1 150px;border:1px solid #e3decd;background:#fbf9f1;padding:0.9rem 1rem;font-size:13px;color:#4a4845;line-height:1.5}
+.turn-step b{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;color:var(--case-accent);font-weight:500;margin-bottom:0.3rem}
+.turn-stop{border-left:3px solid var(--case-accent);background:#f2efe2}
+.ll-swatches{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}
+.ll-swatch{display:flex;align-items:center;gap:0.6rem;font-family:'DM Mono',monospace;font-size:11px;color:#4a4845}
+.ll-swatch i{width:42px;height:42px;border:1px solid rgba(0,0,0,0.08)}
+
+/* ---- Receipt App demo ---- */
+.rcpt-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:2rem;align-items:start;margin:1.5rem 0;padding:2rem;border:1px solid #e2e0da;background:#ecebe6}
+.rcpt-stage{position:relative;display:flex;flex-direction:column;align-items:center;min-height:560px;user-select:none;-webkit-user-select:none}
+.rcpt-printer{position:relative;z-index:3;width:min(312px,100%);height:58px;border-radius:16px 16px 10px 10px;background:linear-gradient(#323230,#1c1c1b);box-shadow:0 14px 28px rgba(0,0,0,0.18),inset 0 1px 0 rgba(255,255,255,0.12)}
+.rcpt-slot{position:absolute;left:28px;right:28px;bottom:12px;height:7px;border-radius:4px;background:#080808;box-shadow:inset 0 2px 3px rgba(0,0,0,0.9)}
+.rcpt-led{position:absolute;right:20px;top:15px;width:7px;height:7px;border-radius:50%;background:#8fd18b;box-shadow:0 0 6px rgba(143,209,139,0.7);transition:background 0.2s}
+.rcpt-demo.is-printing .rcpt-led{background:#f2b64c;box-shadow:0 0 8px rgba(242,182,76,0.9)}
+.rcpt-brand{position:absolute;left:22px;top:13px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;color:rgba(255,255,255,0.45)}
+.rcpt-feed{position:relative;z-index:2;width:min(284px,calc(100% - 28px));margin-top:-12px;padding:0 14px 18px;overflow:hidden}
+.rcpt-feed.is-pulling{overflow:visible}
+.rcpt-stub{height:20px;background:#f6f4ee;clip-path:polygon(0 0,100% 0,100% 14px,95% 20px,90% 14px,85% 20px,80% 14px,75% 20px,70% 14px,65% 20px,60% 14px,55% 20px,50% 14px,45% 20px,40% 14px,35% 20px,30% 14px,25% 20px,20% 14px,15% 20px,10% 14px,5% 20px,0 14px)}
+.rcpt-paper{position:relative;padding:26px 18px 22px;background:#fbfaf6;background-image:radial-gradient(rgba(0,0,0,0.025) 1px,transparent 1px),linear-gradient(#fbfaf6,#f6f4ee);background-size:3px 3px,100% 100%;color:#232322;font:12px/1.55 'DM Mono',monospace;box-shadow:0 10px 18px rgba(0,0,0,0.09)}
+.rcpt-paper.is-pulling .rcpt-perf{border-top-color:rgba(35,35,34,0.7)}
+.rcpt-paper::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:7px;background:linear-gradient(135deg,#f6f4ee 50%,transparent 50%) 0 0/10px 7px repeat-x,linear-gradient(-135deg,#f6f4ee 50%,transparent 50%) 0 0/10px 7px repeat-x}
+.rcpt-perf{position:absolute;left:0;right:0;top:9px;border-top:1px dashed rgba(35,35,34,0.25)}
+.rcpt-perf::after{content:'tear here';position:absolute;right:6px;top:-8px;background:#fbfaf6;padding:0 4px;font-size:8px;letter-spacing:0.14em;color:rgba(35,35,34,0.4);text-transform:uppercase}
+.rcpt-head{text-align:center;margin-bottom:10px}
+.rcpt-head strong{display:block;font-size:15px;letter-spacing:0.32em;font-weight:500}
+.rcpt-meta{display:flex;justify-content:space-between;font-size:10px;color:#5b5a57}
+.rcpt-rule{border:none;border-top:1px dashed rgba(35,35,34,0.4);margin:9px 0}
+.rcpt-items{list-style:none;margin:0;padding:0}
+.rcpt-item{overflow:hidden}
+.rcpt-item button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;width:100%;padding:3px 0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:2px}
+.rcpt-item button:hover{background:rgba(0,0,0,0.04)}
+.rcpt-item button:focus-visible{outline:1px solid #232322;outline-offset:1px}
+.rcpt-item .box{white-space:pre}
+.rcpt-item .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcpt-item .cat{font-size:9px;letter-spacing:0.08em;color:#6e6d69;align-self:center}
+.rcpt-item.is-done .txt{text-decoration:line-through;text-decoration-thickness:1px;color:#8d8c88}
+.rcpt-item.is-new{animation:rcpt-line 0.42s steps(6,end) both}
+@keyframes rcpt-line{from{max-height:0}to{max-height:2.2em}}
+.rcpt-total{display:flex;justify-content:space-between;font-size:11px}
+.rcpt-thanks{text-align:center;font-size:10px;letter-spacing:0.18em;margin:10px 0 8px}
+.rcpt-barcode{height:28px;margin:0 auto;width:72%;background:repeating-linear-gradient(90deg,#232322 0 2px,transparent 2px 3px,#232322 3px 4px,transparent 4px 7px,#232322 7px 10px,transparent 10px 11px)}
+.rcpt-empty{position:relative;z-index:1;margin-top:40px;white-space:pre-line;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8a8784;text-align:center}
+.rcpt-torn{position:absolute;z-index:4;margin:0;pointer-events:none}
+.rcpt-panel{display:flex;flex-direction:column;gap:1rem}
+.rcpt-panel h4{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;color:#8a8784;font-weight:500;margin:0}
+.rcpt-form{display:flex;flex-direction:column;gap:0.5rem}
+.rcpt-form .row{display:flex;gap:0.5rem}
+.rcpt-input,.rcpt-select{min-height:44px;padding:0 0.75rem;border:1px solid #cfccc5;background:#fff;font:16px 'DM Sans',sans-serif;color:#0f0e0c;border-radius:0}
+.rcpt-input{flex:1;min-width:0}
+.rcpt-select{font-size:13px}
+.rcpt-btn{min-height:44px;padding:0 1rem;border:1px solid #1d1d1b;background:#1d1d1b;color:#fbfaf6;font:500 11px 'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:background 0.18s,color 0.18s}
+.rcpt-btn:hover{background:#3a3a38}
+.rcpt-btn.ghost{background:transparent;color:#1d1d1b}
+.rcpt-btn.ghost:hover{background:rgba(29,29,27,0.06)}
+.rcpt-btn:focus-visible,.rcpt-input:focus-visible,.rcpt-select:focus-visible{outline:2px solid #1d1d1b;outline-offset:2px}
+.rcpt-btn[disabled]{opacity:0.4;cursor:default}
+.rcpt-actions{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
+.rcpt-actions .wide{grid-column:1/-1}
+.rcpt-note{font-size:12px !important;color:#8a8784 !important;line-height:1.55 !important}
+.rcpt-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;color:#8a8784}
+
+@media (max-width: 1100px){
+  .rcpt-demo{grid-template-columns:minmax(0,1fr)}
+  .version-row{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width: 760px){
+  .rcpt-demo{padding:1.25rem}
+  .asset-grid,.asset-grid.two,.quote-row{grid-template-columns:minmax(0,1fr)}
+  .mechanic-map{grid-template-columns:minmax(0,1fr)}
+  .mechanic-map>div:nth-child(odd){border-bottom:none;padding-bottom:0.2rem}
+  .system-map{display:none}
+  .system-list{display:block;columns:1}
+}
+@media (prefers-reduced-motion: reduce){
+  .rcpt-item.is-new{animation:none}
 }
 </style>
 <link rel="stylesheet" href="home-hero.css">
@@ -2312,6 +2455,314 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   </div>
 </section>
 
+<!-- =====================================================================
+     RECEIPT APP — independent product case study
+     Images fill themselves: add files under suki_portfolio_assets/receipt-app/
+     with the names shown in each dashed slot (.png, .jpg or .webp).
+     Text marked "To add" (class edit-note / edit-inline, data-edit="…") is yours to write.
+     ===================================================================== -->
+<section id="receipt-detail">
+  <button class="back-btn" onclick="showMain('projects')">&larr; BACK TO WORK</button>
+  <aside class="case-nav" aria-label="Receipt App case study navigation">
+    <div class="case-nav-label">CASE STUDY</div>
+    <div class="case-nav-list"></div>
+  </aside>
+
+  <div class="detail-hero">
+    <div class="detail-tag">Independent Product</div>
+    <h1 class="detail-title">Receipt App &mdash; Desktop Productivity &amp; Interactive Design</h1>
+    <p class="detail-subtitle">A receipt-inspired desktop to-do app that turns everyday task management into a playful, tactile experience: the day&rsquo;s tasks are printed, checked off and torn away, like a physical receipt.</p>
+    <div class="case-tags">
+      <span class="case-tag">Independent Product</span>
+      <span class="case-tag">Product Design</span>
+      <span class="case-tag">Interaction Design</span>
+      <span class="case-tag">Micro-interactions</span>
+      <span class="case-tag">Desktop App</span>
+      <span class="case-tag">macOS &amp; Windows</span>
+    </div>
+  </div>
+
+  <div class="detail-meta">
+    <div><div class="meta-label">PROJECT TYPE</div><div class="meta-val">Independent product</div></div>
+    <div><div class="meta-label">ROLE</div><div class="meta-val">Product Designer &amp; Developer</div></div>
+    <div><div class="meta-label">PLATFORM</div><div class="meta-val">macOS &amp; Windows</div></div>
+    <div><div class="meta-label">STATUS</div><div class="meta-val">Released &middot; paid, updates free for buyers</div></div>
+    <div><div class="meta-label">TIMELINE</div><div class="meta-val"><span class="edit-inline" data-edit="receipt-timeline">To add: first release &ndash; current version</span></div></div>
+    <div><div class="meta-label">BUILT WITH</div><div class="meta-val"><span class="edit-inline" data-edit="receipt-stack">To add: framework and tools</span></div></div>
+  </div>
+  <p class="confidential-note">A real product rather than a concept: designed, built, released and supported end to end by me, with paying users on macOS and Windows.</p>
+
+  <figure class="asset-slot hero" data-src="suki_portfolio_assets/receipt-app/hero" data-alt="Receipt App on a desktop with today&rsquo;s receipt printed" data-need="Hero: the app on a real desktop, today&rsquo;s receipt printed &middot; 2400&times;1350 or larger"></figure>
+
+  <div class="detail-section">
+    <h2>Concept &amp; Motivation</h2>
+    <p>Receipt App treats a to-do list as an object rather than a form. Each day starts with a freshly printed receipt; tasks are ticked off as the day goes on, and the finished receipt is torn away.</p>
+    <p class="edit-note" data-edit="receipt-motivation">What prompted you to build it: the habit or moment that started the idea, and who it is for.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Rethinking the To-do List</h2>
+    <h3>What would it feel like if finishing the day&rsquo;s tasks were something you could hold?</h3>
+    <p>Conventional task managers present a to-do list as a productivity interface. Receipt App recreates the experience of printing, checking off and tearing away a physical receipt, so finishing a task, and a day, has a tangible moment of its own.</p>
+    <p class="edit-note" data-edit="receipt-problem">The specific frustrations with existing to-do apps that Receipt App answers: your own observations, or quotes from users (with permission). Please don&rsquo;t add research you didn&rsquo;t run.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Receipt-Inspired Interaction Design</h2>
+    <p>Three physical gestures carry the whole product.</p>
+    <div class="principle-grid">
+      <div class="principle-card center-card"><h4>01 / Print</h4><p>Every day begins with a receipt printing out, with its own animation and sound.</p></div>
+      <div class="principle-card center-card"><h4>02 / Check</h4><p>Tasks are ticked off line by line, like items on a receipt.</p></div>
+      <div class="principle-card center-card"><h4>03 / Tear</h4><p>A finished receipt is torn away with an interactive tearing animation.</p></div>
+    </div>
+
+    <h3>Try it</h3>
+    <div class="rcpt-demo" data-receipt-demo>
+      <div class="rcpt-stage">
+        <div class="rcpt-printer" aria-hidden="true"><span class="rcpt-brand">RECEIPT</span><span class="rcpt-led"></span><span class="rcpt-slot"></span></div>
+        <div class="rcpt-feed"></div>
+        <p class="rcpt-empty" hidden>Receipt torn off.<br>Print today&rsquo;s receipt to start again.</p>
+      </div>
+      <div class="rcpt-panel">
+        <form class="rcpt-form" novalidate>
+          <label class="rcpt-label" for="rcpt-new">ADD A SAMPLE TASK</label>
+          <input class="rcpt-input" id="rcpt-new" type="text" maxlength="28" placeholder="e.g. Water the plants" autocomplete="off">
+          <div class="row">
+            <select class="rcpt-select" aria-label="Category">
+              <option value="WORK">Work</option>
+              <option value="HOME">Home</option>
+              <option value="LIFE">Life</option>
+            </select>
+            <button class="rcpt-btn" type="submit" style="flex:1">Add</button>
+          </div>
+        </form>
+        <div class="rcpt-actions">
+          <button class="rcpt-btn wide" type="button" data-act="print">Print today&rsquo;s receipt</button>
+          <button class="rcpt-btn ghost" type="button" data-act="tear">Tear off</button>
+          <button class="rcpt-btn ghost" type="button" data-act="reset">Reset demo</button>
+          <button class="rcpt-btn ghost wide" type="button" data-act="sound" aria-pressed="true">Sound: on</button>
+        </div>
+        <p class="rcpt-note">Click a line to check it off. Drag the receipt down past the tear line to tear it off. Sample tasks; &#8635; marks a daily recurring task.</p>
+        <p class="rcpt-note">A lightweight web recreation of the app&rsquo;s core interactions for this page, not the shipped app.</p>
+        <div class="rcpt-live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h2>Visual Design &amp; Micro-interactions</h2>
+    <p>The interface borrows from printed receipts, with paper textures and torn edges. Every action gets a small physical response.</p>
+    <ul class="detail-list">
+      <li>Receipt-inspired user interface</li>
+      <li>Interactive receipt tearing animation</li>
+      <li>Daily receipt printing animation and sound effects</li>
+      <li>Drag-to-hide: the app tucks away at the edge of the screen</li>
+    </ul>
+    <div class="asset-grid">
+      <figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/receipt-closeup" data-alt="Close-up of the receipt interface" data-need="Close-up of the receipt: type, paper texture, edges"></figure>
+      <figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/tear" data-alt="The receipt tearing interaction" data-need="The tear in progress (a still frame or a GIF)"></figure>
+      <figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/drag-to-hide" data-alt="The app hidden at the screen edge" data-need="Drag-to-hide at the screen edge"></figure>
+    </div>
+    <p class="edit-note" data-edit="receipt-visual">Typography, colour and texture decisions, and how the sound and animation timing were tuned.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Development &amp; Technical Implementation</h2>
+    <p>Behind the playful surface, Receipt App is a complete desktop product:</p>
+    <ul class="detail-list">
+      <li>Recurring daily tasks</li>
+      <li>System calendar integration</li>
+      <li>Customisable task categories</li>
+      <li>Task history and recovery</li>
+      <li>Bilingual interface</li>
+      <li>macOS and Windows builds; on macOS, separate builds for Apple Silicon and Intel</li>
+    </ul>
+    <div class="asset-grid two">
+      <figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/calendar" data-alt="Calendar integration" data-need="Calendar integration"></figure>
+      <figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/history" data-alt="Task history and recovery" data-need="History and recovery, or categories"></figure>
+    </div>
+    <p class="edit-note" data-edit="receipt-tech">Tech stack and architecture (how printing, history and calendar sync work), and the hardest engineering problem you solved.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>From 1.0 to 3.0</h2>
+    <p>How the product changed across major versions.</p>
+    <div class="version-row">
+      <div class="version-card"><h4>VERSION 1.0</h4><figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/v1" data-alt="Receipt App version 1.0" data-need="v1.0 screenshot"></figure><p class="edit-note" data-edit="receipt-v1">What 1.0 shipped with.</p></div>
+      <div class="version-card"><h4>VERSION 2.0</h4><figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/v2" data-alt="Receipt App version 2.0" data-need="v2.0 screenshot"></figure><p class="edit-note" data-edit="receipt-v2">What changed in 2.0, and why.</p></div>
+      <div class="version-card"><h4>VERSION 3.0</h4><figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/v3" data-alt="Receipt App version 3.0" data-need="v3.0 screenshot"></figure><p class="edit-note" data-edit="receipt-v3">What changed in 3.0, and why.</p></div>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h2>User Feedback &amp; Iteration</h2>
+    <p>Receipt App has users on macOS and Windows, including Windows&nbsp;11, and their feedback and bug reports shape each release.</p>
+    <div class="quote-row">
+      <div class="quote-slot" data-edit="receipt-quote-1"><strong>REAL USER QUOTE</strong>Add a real quote from a user, with their permission.</div>
+      <div class="quote-slot" data-edit="receipt-quote-2"><strong>REAL USER QUOTE</strong>Add a second quote, or remove this slot.</div>
+    </div>
+    <p class="edit-note" data-edit="receipt-iterations">Two or three &ldquo;we heard &rarr; we changed&rdquo; examples: the feedback, and the release that answered it.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Launch &amp; Commercialisation</h2>
+    <p>Receipt App is sold as a paid download; buyers receive every update free. New versions are announced on Xiaohongshu.</p>
+    <p class="edit-note" data-edit="receipt-launch">Launch date, pricing model, where it&rsquo;s sold, and any results you&rsquo;re happy to share. Real numbers only.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Key Learnings &amp; Reflections</h2>
+    <p class="edit-note" data-edit="receipt-learnings">What building, shipping and supporting a paid product taught you as a designer and as a developer, and what you would do differently.</p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     LIFELEDGER — independent product case study
+     Images: suki_portfolio_assets/lifeledger/<name> (.png, .jpg or .webp).
+     ===================================================================== -->
+<section id="lifeledger-detail">
+  <button class="back-btn" onclick="showMain('projects')">&larr; BACK TO WORK</button>
+  <aside class="case-nav" aria-label="LifeLedger case study navigation">
+    <div class="case-nav-label">CASE STUDY</div>
+    <div class="case-nav-list"></div>
+  </aside>
+
+  <div class="detail-hero">
+    <div class="detail-tag">Independent Product</div>
+    <h1 class="detail-title">LifeLedger &mdash; Interactive Financial Life Simulation</h1>
+    <p class="detail-title-alt">人生账本</p>
+    <p class="detail-subtitle">A financial life simulation game for exploring personal finance, careers, investing, entrepreneurship and long-term decisions in a simulated life, where mistakes cost nothing real.</p>
+    <div class="case-tags">
+      <span class="case-tag">Independent Product</span>
+      <span class="case-tag">Game Design</span>
+      <span class="case-tag">Systems Thinking</span>
+      <span class="case-tag">Interaction Design</span>
+      <span class="case-tag">Financial Literacy</span>
+      <span class="case-tag">Pixel Art</span>
+    </div>
+  </div>
+
+  <div class="detail-meta">
+    <div><div class="meta-label">PROJECT TYPE</div><div class="meta-val">Independent product</div></div>
+    <div><div class="meta-label">ROLE</div><div class="meta-val">Product Designer &amp; Developer</div></div>
+    <div><div class="meta-label">PLATFORM</div><div class="meta-val">Web &middot; offline HTML application</div></div>
+    <div><div class="meta-label">FORMAT</div><div class="meta-val">One self-contained HTML file; plays offline</div></div>
+    <div><div class="meta-label">SIMULATION</div><div class="meta-val">Ages 22&ndash;80, one month per turn</div></div>
+    <div><div class="meta-label">TIMELINE</div><div class="meta-val"><span class="edit-inline" data-edit="lifeledger-timeline">To add: start &ndash; release</span></div></div>
+  </div>
+  <p class="confidential-note">An exercise in systems thinking: many interconnected systems (careers, cash flow, markets, businesses, credit, family and life events) kept approachable in one calm, intuitive game.</p>
+
+  <figure class="asset-slot hero" data-src="suki_portfolio_assets/lifeledger/hero" data-alt="LifeLedger game interface" data-need="Hero: the main game screen mid-life, with dashboard and character &middot; 2400&times;1350 or larger"></figure>
+
+  <div class="detail-section">
+    <h2>Motivation &amp; Concept</h2>
+    <p>Players create a character and live through the stages of a life, making decisions that shape their finances, career and personal circumstances.</p>
+    <p class="edit-note" data-edit="lifeledger-motivation">Why you made it, and who it is for.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Financial Literacy, Through Play</h2>
+    <h3>Making personal finance approachable by letting people live it instead of reading about it.</h3>
+    <div class="principle-grid">
+      <div class="principle-card center-card"><h4>01 / Learn by deciding</h4><p>Financial ideas arrive as choices with consequences, not as lessons.</p></div>
+      <div class="principle-card center-card"><h4>02 / Time makes it real</h4><p>One month per turn, from 22 to 80: saving, compounding and debt play out over a lifetime.</p></div>
+      <div class="principle-card center-card"><h4>03 / Safe to experiment</h4><p>Investing, borrowing or starting a business can be tried without real-world cost.</p></div>
+    </div>
+    <p class="edit-note" data-edit="lifeledger-literacy">The financial concepts you most wanted players to come away understanding.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Financial Concepts as Game Mechanics</h2>
+    <p>Each real-world idea became a system the player operates.</p>
+    <div class="mechanic-map">
+      <div class="mechanic-head">CONCEPT</div><div class="mechanic-head">IN THE GAME</div>
+      <div>Cash flow</div><div>Monthly income and expense management</div>
+      <div>Career growth</div><div>Career selection, progression and professional development</div>
+      <div>Investing &amp; risk</div><div>An investment market simulation</div>
+      <div>Entrepreneurship</div><div>Starting and running a business</div>
+      <div>Debt &amp; credit</div><div>Loans, debt and credit management</div>
+      <div>Uncertainty</div><div>Random life events</div>
+      <div>Life choices</div><div>Family, pets and personal life decisions</div>
+      <div>Long-term goals</div><div>Financial independence and retirement</div>
+      <div>Reflection</div><div>Achievements and historical financial reports</div>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h2>Interconnected Systems</h2>
+    <h3>The design challenge: many systems that affect each other, and a player who should never feel lost.</h3>
+    <p>A choice in one system ripples into others: a career move changes income, income changes what can be saved or borrowed, and life events can upend both. The game&rsquo;s structure keeps those links legible.</p>
+    <div class="system-map"><svg viewBox="0 0 820 480" role="img" aria-labelledby="ll-map-title"><title id="ll-map-title">LifeLedger core systems arranged around the player</title><line x1="410" y1="62" x2="603" y2="104" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="603" y1="104" x2="705" y2="209" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="705" y1="209" x2="670" y2="329" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="670" y1="329" x2="513" y2="407" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="513" y1="407" x2="307" y2="407" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="307" y1="407" x2="150" y2="329" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="150" y1="329" x2="115" y2="209" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="115" y1="209" x2="217" y2="104" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="217" y1="104" x2="410" y2="62" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="410" y1="240" x2="410" y2="62" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="603" y2="104" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="705" y2="209" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="670" y2="329" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="513" y2="407" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="307" y2="407" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="150" y2="329" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="115" y2="209" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="217" y2="104" stroke="#9fb08d" stroke-width="1.2"/><circle cx="410" cy="240" r="62" fill="#4f6f3d"/><text x="410" y="236" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="17" font-weight="600" fill="#fbf9f1">Player</text><text x="410" y="257" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" letter-spacing="1" fill="#dfe8d2">MONTH BY MONTH</text><g><rect x="328" y="41" width="165" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="410" y="66" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Career &amp; job offers</text></g><g><rect x="528" y="83" width="150" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="603" y="108" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Income &amp; expenses</text></g><g><rect x="643" y="188" width="124" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="705" y="214" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Investments</text></g><g><rect x="608" y="308" width="124" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="670" y="334" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Business</text></g><g><rect x="449" y="386" width="128" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="513" y="412" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Loans &amp; credit</text></g><g><rect x="245" y="386" width="124" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="307" y="412" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Life events</text></g><g><rect x="88" y="308" width="124" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="150" y="334" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Family &amp; pets</text></g><g><rect x="10" y="188" width="208" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="115" y="214" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Independence &amp; retirement</text></g><g><rect x="124" y="83" width="187" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="217" y="108" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Reports &amp; achievements</text></g></svg></div>
+    <ul class="system-list">
+      <li>Career &amp; job offers</li><li>Income &amp; expenses</li><li>Investments</li><li>Business</li><li>Loans &amp; credit</li><li>Life events</li><li>Family &amp; pets</li><li>Independence &amp; retirement</li><li>Reports &amp; achievements</li>
+    </ul>
+    <p class="edit-note" data-edit="lifeledger-ia">Your own system map or information architecture, or confirm the systems above, and how the main screens are organised.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Character Creation &amp; Onboarding</h2>
+    <p>A life begins with creating a character and choosing a career.</p>
+    <div class="asset-grid two">
+      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/character-creation" data-alt="Character creation" data-need="Character creation screen"></figure>
+      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/career-select" data-alt="Career selection" data-need="Career selection"></figure>
+    </div>
+    <p class="edit-note" data-edit="lifeledger-onboarding">How onboarding teaches the game without a tutorial wall, and any decisions you made to keep the first minutes simple.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Financial Dashboards &amp; Data Visualisation</h2>
+    <p>Money is the game&rsquo;s main material, so the dashboards carry most of the information: monthly income and spending, assets and debts, and the history of a whole life in reports.</p>
+    <div class="asset-grid two">
+      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/dashboard" data-alt="Monthly financial dashboard" data-need="Monthly dashboard"></figure>
+      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/reports" data-alt="Historical financial reports" data-need="Historical reports or achievements"></figure>
+    </div>
+    <p class="edit-note" data-edit="lifeledger-dataviz">Chart and layout decisions: what is shown at a glance, and what sits one click deeper.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Game Mechanics &amp; Decision Flows</h2>
+    <p>Each turn is one month. Fast-forward keeps long stretches moving, but stops only when the player genuinely needs to act. Minor warnings never interrupt it.</p>
+    <div class="turn-flow">
+      <div class="turn-step"><b>EACH MONTH</b>Income and expenses settle; markets, businesses and loans move on.</div>
+      <div class="turn-step"><b>EVENTS</b>Life events and offers arrive.</div>
+      <div class="turn-step turn-stop"><b>FAST-FORWARD STOPS FOR</b>Mandatory decisions, financial crises and expiring job offers.</div>
+      <div class="turn-step"><b>DOESN&rsquo;T STOP FOR</b>Minor warnings.</div>
+    </div>
+    <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/decision" data-alt="A decision or life event in LifeLedger" data-need="A decision or life-event moment"></figure>
+  </div>
+
+  <div class="detail-section">
+    <h2>Visual Identity &amp; Pixel-Inspired Design</h2>
+    <p>The aim was a premium, cozy pixel-art game rather than a retro admin dashboard. An early purple palette gave way to Matcha &amp; Cream, which now runs through the whole game.</p>
+    <div class="ll-swatches" aria-label="Palette (approximate, to be replaced with the game's exact colours)">
+      <div class="ll-swatch"><i style="background:#7f9a5f"></i>Matcha</div>
+      <div class="ll-swatch"><i style="background:#f3ecd9"></i>Cream</div>
+    </div>
+    <p class="edit-note" data-edit="lifeledger-palette">Swap the two swatches above for the game&rsquo;s exact palette (they are approximate), and add the purple &rarr; Matcha &amp; Cream before/after.</p>
+    <div class="asset-grid two">
+      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/palette-before-after" data-alt="Palette before and after" data-need="Before/after: purple palette vs Matcha &amp; Cream"></figure>
+      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/pixel-elements" data-alt="Pixel-art elements" data-need="Pixel-art elements: characters, icons, scenes"></figure>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h2>Technical Development &amp; Testing</h2>
+    <ul class="detail-list">
+      <li>One self-contained HTML file that runs offline</li>
+      <li>Saves kept in the browser&rsquo;s localStorage, with JSON export and import</li>
+      <li>Built in eight sequential phases, each changing only what it needed and tested in focus</li>
+      <li>Full QA and game balancing reserved for the release phase</li>
+      <li>Chrome on desktop first; other browsers tested at release</li>
+    </ul>
+    <p class="edit-note" data-edit="lifeledger-tech">Anything else about the build: tools, how the eight phases were scoped, and the hardest system to balance.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Release &amp; Future Opportunities</h2>
+    <p class="edit-note" data-edit="lifeledger-release">Release date and where to play (add a link), how it has been received, and where it could go next. Real results only.</p>
+  </div>
+</section>
+
 <section id="about">
   <button class="back-btn" onclick="showMain('hero')">&larr; BACK HOME</button>
   <div class="about-inner">
@@ -2413,7 +2864,7 @@ const cur = document.getElementById('cur');
 let cx=window.innerWidth/2, cy=window.innerHeight/2;
 const homeStory = document.querySelector('.home-story');
 const mainSections = ['hero','projects','about','beyond','home-contact'];
-const detailSections = ['project-detail','digiguard-detail','edi-detail','resoil-detail','contact'];
+const detailSections = ['project-detail','digiguard-detail','edi-detail','resoil-detail','receipt-detail','lifeledger-detail','contact'];
 const homeAbout=document.getElementById('about');
 const projectsSection=document.getElementById('projects');
 if(homeAbout&&projectsSection)projectsSection.after(homeAbout);
@@ -2432,6 +2883,7 @@ function showDetail(target){
   mainSections.forEach(id=>{document.getElementById(id).style.display='none';});
   detailSections.forEach(id=>{document.getElementById(id).style.display='none';});
   document.getElementById(target).style.display=target==='contact'?'flex':'block';
+  if(window.fillCaseAssets)fillCaseAssets(target);
   window.scrollTo({top:0,behavior:'smooth'});
   if(document.getElementById(target).querySelector('.case-nav'))setTimeout(updateProjectNav,120);
 }
@@ -2461,7 +2913,7 @@ function setupProjectNav(){
 }
 
 function updateProjectNav(){
-  const activeDetail=[...document.querySelectorAll('#project-detail,#digiguard-detail,#edi-detail,#resoil-detail')].find(section=>getComputedStyle(section).display!=='none');
+  const activeDetail=[...document.querySelectorAll('#project-detail,#digiguard-detail,#edi-detail,#resoil-detail,#receipt-detail,#lifeledger-detail')].find(section=>getComputedStyle(section).display!=='none');
   if(!activeDetail)return;
   const sections=[...activeDetail.querySelectorAll('.detail-section')];
   const links=[...activeDetail.querySelectorAll('.case-nav-link')];
@@ -2859,13 +3311,319 @@ if(orbCanvas&&orbCtx){
   drawOrb();
 }
 
-// Deep links from the 3D studio (studio/): index.html?from=studio#digiguard-detail opens that
-// case study. Arriving from the studio, "Back to work" returns to its gallery instead.
+
+// ── INDEPENDENT PRODUCTS: asset slots + Receipt App demo ──
+// Asset slots: each <figure class="asset-slot" data-src="folder/name"> shows
+// folder/name.webp or folder/name.png once that file exists, and a labelled
+// placeholder until then. Images load only when the case study is opened.
 (function(){
-  const caseIds=['project-detail','digiguard-detail','edi-detail','resoil-detail'];
+  const EXTS=['webp','png'];
+  const filled=new Set();
+  function placeholder(slot){
+    const ph=document.createElement('div');
+    ph.className='asset-ph';
+    const tag=document.createElement('span');tag.textContent='SCREENSHOT NEEDED';
+    const file=document.createElement('b');file.textContent=slot.dataset.src+'.png';
+    const need=document.createElement('em');need.textContent=slot.dataset.need||'';
+    ph.append(tag,file,need);
+    return ph;
+  }
+  function fill(slot){
+    const ph=placeholder(slot);
+    slot.replaceChildren(ph);
+    let i=0;
+    const img=new Image();
+    img.decoding='async';
+    img.alt=slot.dataset.alt||'';
+    img.onload=()=>{slot.replaceChildren(img);};
+    img.onerror=()=>{if(++i<EXTS.length)img.src=`${slot.dataset.src}.${EXTS[i]}`;};
+    img.src=`${slot.dataset.src}.${EXTS[0]}`;
+  }
+  window.fillCaseAssets=function(id){
+    if(filled.has(id))return;
+    const section=document.getElementById(id);
+    if(!section)return;
+    filled.add(id);
+    section.querySelectorAll('.asset-slot[data-src]').forEach(fill);
+  };
+})();
+
+(function(){
+  const root=document.querySelector('[data-receipt-demo]');
+  if(!root)return;
+  const stage=root.querySelector('.rcpt-stage');
+  const feed=root.querySelector('.rcpt-feed');
+  const empty=root.querySelector('.rcpt-empty');
+  const form=root.querySelector('.rcpt-form');
+  const input=form.querySelector('.rcpt-input');
+  const select=form.querySelector('.rcpt-select');
+  const live=root.querySelector('.rcpt-live');
+  const btn=act=>root.querySelector(`[data-act="${act}"]`);
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const MAX_TASKS=9, MAX_LEN=28, TEAR_PULL=80;
+  const SAMPLE=[
+    {text:'Plan the day',cat:'WORK',daily:true},
+    {text:'Reply to client email',cat:'WORK',daily:false},
+    {text:'Water the plants',cat:'HOME',daily:true},
+    {text:'Evening walk',cat:'LIFE',daily:false},
+  ];
+  const CATS=['WORK','HOME','LIFE'];
+  let tasks=[], paper=null, receiptNo=0, nextId=1, busy=false, soundOn=true, touched=false, ctx=null, gen=0;
+
+  const fresh=()=>SAMPLE.map(t=>({...t,id:nextId++,done:false}));
+  const say=msg=>{live.textContent='';setTimeout(()=>{live.textContent=msg;},30);};
+  const clean=v=>String(v).replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,MAX_LEN);
+
+  // ── sound: synthesised noise, created only after a click ──
+  function audio(){
+    if(!soundOn)return null;
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended')ctx.resume();
+      return ctx;
+    }catch(e){return null;}
+  }
+  function noise(seconds,shape,freq,q,gain){
+    const a=audio();
+    if(!a)return;
+    const n=Math.max(1,Math.floor(a.sampleRate*seconds));
+    const buf=a.createBuffer(1,n,a.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*shape(i/n,i/a.sampleRate);
+    const src=a.createBufferSource();src.buffer=buf;
+    const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
+    const g=a.createGain();g.gain.value=gain;
+    src.connect(f).connect(g).connect(a.destination);
+    src.start();
+  }
+  const STEP=0.0625;
+  const sPrint=s=>noise(s,(p,t)=>{const ph=(t%STEP)/STEP;return (ph<0.65?Math.sin(Math.PI*ph/0.65):0)*Math.min(1,(1-p)*8,p*30);},2600,0.9,0.22);
+  const sLine=()=>sPrint(STEP*5);
+  const sTick=()=>noise(0.035,p=>Math.pow(1-p,6),3800,1.2,0.35);
+  const sTear=()=>noise(0.42,p=>Math.sin(Math.PI*p)*(0.45+0.55*Math.random()*Math.random()),1700,0.7,0.5);
+
+  // ── receipt rendering (text only via textContent) ──
+  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function itemLabel(t){return `${t.text}, ${t.cat.toLowerCase()}${t.daily?', daily':''}, ${t.done?'done':'not done'}`;}
+  function renderItem(t){
+    const li=el('li','rcpt-item'+(t.done?' is-done':''));
+    li.dataset.id=t.id;
+    const b=el('button');b.type='button';
+    b.setAttribute('aria-pressed',String(t.done));
+    b.setAttribute('aria-label',itemLabel(t));
+    b.append(el('span','box',t.done?'[x]':'[ ]'),el('span','txt',t.text),el('span','cat',(t.daily?'↻ ':'')+t.cat));
+    li.append(b);
+    return li;
+  }
+  function renderTotal(){
+    if(!paper)return;
+    const done=tasks.filter(t=>t.done).length;
+    paper.querySelector('.rcpt-total span:last-child').textContent=`${done}/${tasks.length}`;
+  }
+  function renderPaper(){
+    const p=el('div','rcpt-paper');
+    p.append(el('div','rcpt-perf'));
+    const head=el('div','rcpt-head');head.append(el('strong',null,'TODAY'));
+    const meta=el('div','rcpt-meta');
+    meta.append(el('span',null,new Date().toLocaleDateString('en-AU',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase()),el('span',null,'No. '+String(receiptNo).padStart(4,'0')));
+    head.append(meta);
+    const list=el('ul','rcpt-items');list.setAttribute('aria-label','Today’s tasks');
+    tasks.forEach(t=>list.append(renderItem(t)));
+    const total=el('div','rcpt-total');total.append(el('span',null,'DONE'),el('span'));
+    p.append(head,el('hr','rcpt-rule'),list,el('hr','rcpt-rule'),total,el('hr','rcpt-rule'),el('div','rcpt-thanks','KEEP GOING'),el('div','rcpt-barcode'));
+    p.querySelector('.rcpt-barcode').setAttribute('aria-hidden','true');
+    return p;
+  }
+  function sync(){
+    btn('tear').disabled=!paper||busy;
+    btn('print').disabled=busy;
+    empty.hidden=!!paper||busy;
+    empty.textContent=receiptNo?'Receipt torn off.\nPrint today\u2019s receipt to start a new day.':'Print today\u2019s receipt to start.';
+  }
+
+  // ── actions ──
+  function print({silent=false,instant=false}={}){
+    if(busy)return Promise.resolve();
+    if(paper){const g=gen;return tear({silent}).then(()=>{if(g===gen)return print({silent,instant});});}
+    // a new day: daily tasks come back unchecked, finished one-offs are cleared
+    tasks=tasks.filter(t=>t.daily||!t.done).map(t=>({...t,done:false}));
+    receiptNo++;
+    feed.replaceChildren();
+    paper=renderPaper();
+    feed.append(paper);
+    renderTotal();
+    if(instant||reduced.matches){sync();if(!silent)say('Today’s receipt printed');return Promise.resolve();}
+    busy=true;root.classList.add('is-printing');sync();
+    const g=gen;
+    const lines=Math.max(10,Math.round(paper.offsetHeight/18));
+    const dur=lines*STEP*1000;
+    if(!silent)sPrint(dur/1000);
+    const anim=paper.animate([{transform:'translateY(-100%)'},{transform:'translateY(0)'}],{duration:dur,easing:`steps(${lines},end)`});
+    return anim.finished.catch(()=>{}).then(()=>{
+      if(g!==gen)return;
+      busy=false;root.classList.remove('is-printing');sync();
+      if(!silent)say('Today’s receipt printed');
+    });
+  }
+  function tear({silent=false,from=null}={}){
+    if(!paper||busy)return Promise.resolve();
+    busy=true;
+    const g=gen;
+    const hadFocus=paper.contains(document.activeElement);
+    const piece=paper;
+    piece.querySelectorAll('.is-new').forEach(n=>n.classList.remove('is-new'));
+    piece.classList.remove('is-pulling');
+    piece.style.transform='';
+    const sr=stage.getBoundingClientRect(), pr=piece.getBoundingClientRect();
+    paper=null;
+    feed.classList.remove('is-pulling');
+    feed.replaceChildren(el('div','rcpt-stub'));
+    piece.classList.add('rcpt-torn');
+    piece.setAttribute('aria-hidden','true');
+    piece.style.left=(pr.left-sr.left)+'px';
+    piece.style.top=(pr.top-sr.top)+'px';
+    piece.style.width=pr.width+'px';
+    const teeth=[];
+    for(let i=0;i<=20;i++)teeth.push(`${i*5}% ${i%2?12:5}px`);
+    piece.style.clipPath=`polygon(${teeth.join(',')},100% calc(100% + 10px),0 calc(100% + 10px))`;
+    stage.append(piece);
+    const done=tasks.filter(t=>t.done).length, total=tasks.length;
+    if(!silent)sTear();
+    const start=from||'translate(0,0) rotate(0deg)';
+    const frames=reduced.matches
+      ?[{opacity:1},{opacity:0}]
+      :[{transform:start,opacity:1},{transform:'translate(18px,34px) rotate(4deg)',opacity:1,offset:0.25},{transform:'translate(70px,260px) rotate(16deg)',opacity:0}];
+    const anim=piece.animate(frames,{duration:reduced.matches?200:720,easing:'cubic-bezier(.35,0,.65,1)',fill:'forwards'});
+    sync();
+    return anim.finished.catch(()=>{}).then(()=>{
+      piece.remove();
+      if(g!==gen)return;
+      busy=false;sync();
+      if(!silent)say(`Receipt torn off: ${done} of ${total} done`);
+      if(hadFocus)btn('print').focus();
+    });
+  }
+  function toggle(id){
+    const t=tasks.find(x=>x.id===id);
+    if(!t||!paper)return;
+    t.done=!t.done;
+    const li=paper.querySelector(`.rcpt-item[data-id="${id}"]`);
+    li.classList.toggle('is-done',t.done);
+    li.querySelector('.box').textContent=t.done?'[x]':'[ ]';
+    const b=li.querySelector('button');
+    b.setAttribute('aria-pressed',String(t.done));
+    b.setAttribute('aria-label',itemLabel(t));
+    renderTotal();sTick();
+  }
+  function add(text,cat){
+    text=clean(text);
+    if(!text){say('Type a task first');input.focus();return;}
+    if(tasks.length>=MAX_TASKS){say(`This demo receipt holds ${MAX_TASKS} tasks. Tear it off or reset the demo.`);return;}
+    if(!CATS.includes(cat))cat='WORK';
+    const t={id:nextId++,text,cat,daily:false,done:false};
+    tasks.push(t);
+    input.value='';
+    if(!paper){print();return;}
+    const li=renderItem(t);
+    if(!reduced.matches){
+      li.classList.add('is-new');
+      li.addEventListener('animationend',()=>li.classList.remove('is-new'),{once:true});
+    }
+    paper.querySelector('.rcpt-items').append(li);
+    renderTotal();sLine();
+    say(`Added ${text}`);
+  }
+  function reset(){
+    gen++;
+    root.querySelectorAll('.rcpt-torn').forEach(n=>n.remove());
+    root.classList.remove('is-printing');
+    busy=false;paper=null;receiptNo=0;tasks=fresh();
+    print({silent:true,instant:true});
+    say('Demo reset');
+  }
+
+  // ── events ──
+  form.addEventListener('submit',e=>{e.preventDefault();touched=true;add(input.value,select.value);});
+  btn('print').addEventListener('click',()=>{touched=true;print();});
+  btn('tear').addEventListener('click',()=>{touched=true;tear();});
+  btn('reset').addEventListener('click',()=>{touched=true;reset();});
+  btn('sound').addEventListener('click',e=>{
+    soundOn=!soundOn;
+    e.currentTarget.setAttribute('aria-pressed',String(soundOn));
+    e.currentTarget.textContent=`Sound: ${soundOn?'on':'off'}`;
+  });
+  let drag=null, suppressClick=false;
+  feed.addEventListener('click',e=>{
+    const b=e.target.closest('.rcpt-item button');
+    if(!b)return;
+    if(suppressClick){suppressClick=false;return;}
+    touched=true;
+    toggle(Number(b.parentElement.dataset.id));
+  });
+  // pull the receipt down past the tear line to tear it off (mouse and pen; touch keeps page scrolling)
+  feed.addEventListener('pointerdown',e=>{
+    if(!paper||busy||e.pointerType==='touch'||e.button!==0)return;
+    drag={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,dx:0,dy:0};
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id||!paper)return;
+    const dx=e.clientX-drag.x, dy=Math.max(0,e.clientY-drag.y);
+    if(!drag.moved&&Math.hypot(dx,dy)<6)return;
+    if(!drag.moved){drag.moved=true;feed.classList.add('is-pulling');paper.classList.add('is-pulling');}
+    drag.dx=dx;drag.dy=dy;
+    paper.style.transform=`translate(${(dx*0.12).toFixed(1)}px,${(Math.min(dy,160)*0.22).toFixed(1)}px) rotate(${(dx*0.025).toFixed(2)}deg)`;
+  });
+  const endDrag=e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const d=drag;drag=null;
+    if(!d.moved||!paper)return;
+    suppressClick=true;setTimeout(()=>{suppressClick=false;},0);
+    if(e.type==='pointerup'&&d.dy>=TEAR_PULL){touched=true;tear({from:paper.style.transform});return;}
+    const p=paper;
+    p.classList.remove('is-pulling');
+    p.animate([{transform:p.style.transform},{transform:'none'}],{duration:220,easing:'cubic-bezier(.3,1.4,.6,1)'});
+    p.style.transform='';
+    feed.classList.remove('is-pulling');
+  };
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',endDrag);
+
+  // site cursor grows over the demo's controls, like the rest of the page
+  const curEl=document.getElementById('cur');
+  if(curEl){
+    root.addEventListener('pointerover',e=>{if(e.target.closest('button,input,select,.rcpt-paper'))curEl.classList.add('big');});
+    root.addEventListener('pointerout',e=>{if(e.target.closest('button,input,select,.rcpt-paper'))curEl.classList.remove('big');});
+  }
+
+  // first receipt prints silently when the demo scrolls into view
+  tasks=fresh();
+  sync();
+  if('IntersectionObserver' in window&&!reduced.matches){
+    const io=new IntersectionObserver(entries=>{
+      if(!entries.some(en=>en.isIntersecting))return;
+      io.disconnect();
+      if(!touched&&!paper)print({silent:true});
+    },{threshold:0.5});
+    io.observe(stage);
+  }else{
+    print({silent:true,instant:true});
+  }
+})();
+
+(function(){
+  // Deep links from the studio homepage: index.html#<case-id> opens that case study.
+  // When the visit came from the studio gallery (flag set on click, same origin), "Back to work"
+  // goes back in history so the gallery restores at the same scroll position.
+  const caseIds=['project-detail','digiguard-detail','edi-detail','resoil-detail','receipt-detail','lifeledger-detail'];
   const id=location.hash.slice(1);
   if(caseIds.includes(id))showDetail(id);
-  if(new URLSearchParams(location.search).get('from')!=='studio')return;
+  window.addEventListener('hashchange',()=>{const next=location.hash.slice(1);if(caseIds.includes(next))showDetail(next);});
+  let fromStudio=new URLSearchParams(location.search).get('from')==='studio';
+  try{
+    if(sessionStorage.getItem('studio.caseReturn')===id&&caseIds.includes(id))fromStudio=true;
+    sessionStorage.removeItem('studio.caseReturn');
+  }catch(err){}
+  if(!fromStudio)return;
   document.addEventListener('click',e=>{
     const btn=e.target.closest&&e.target.closest('.back-btn');
     if(!btn||!caseIds.includes((btn.closest('section')||{}).id)||history.length<2)return;

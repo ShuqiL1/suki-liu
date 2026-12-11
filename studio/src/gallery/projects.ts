@@ -1,7 +1,8 @@
 /**
- * The case studies shown in the gallery. Names, themes, years and alt text come from
- * the portfolio's existing project cards; covers are the same images, re-encoded for
- * the studio. `detail` is the id of the case-study section on the main site.
+ * The projects shown in the gallery, in display order. Names, themes, years and alt text
+ * come from the portfolio's project cards; covers live in public/assets/covers/ (16:10,
+ * 1600×1000 — replace a file to update a cover). `detail` is the id of the project's
+ * case-study section on the main site (index.html).
  */
 export interface Project {
   id: string
@@ -16,6 +17,8 @@ export interface Project {
   focus: [number, number]
   alt: string
   detail: string
+  /** independent product (designed, built and released by Suki) rather than client or concept work */
+  independent?: boolean
 }
 
 export const PROJECTS: Project[] = [
@@ -30,6 +33,34 @@ export const PROJECTS: Project[] = [
     focus: [0.5, 0.5],
     alt: 'MotorPlatform vehicle record and media action sheet preview',
     detail: 'project-detail',
+  },
+  {
+    id: 'receipt-app',
+    name: 'Receipt App',
+    theme: 'Desktop Productivity & Interactive Design',
+    year: '',
+    // TEMPORARY placeholder cover — replace assets/covers/receipt-app.webp with a product screenshot
+    cover: 'assets/covers/receipt-app.webp',
+    coverW: 1600,
+    coverH: 1000,
+    focus: [0.5, 0.5],
+    alt: 'Receipt App, a receipt-inspired desktop to-do application (cover placeholder)',
+    detail: 'receipt-detail',
+    independent: true,
+  },
+  {
+    id: 'lifeledger',
+    name: 'LifeLedger',
+    theme: 'Interactive Financial Life Simulation',
+    year: '',
+    // TEMPORARY placeholder cover — replace assets/covers/lifeledger.webp with a game screenshot
+    cover: 'assets/covers/lifeledger.webp',
+    coverW: 1600,
+    coverH: 1000,
+    focus: [0.5, 0.5],
+    alt: 'LifeLedger, an interactive financial life simulation game (cover placeholder)',
+    detail: 'lifeledger-detail',
+    independent: true,
   },
   {
     id: 'digiguard',
@@ -77,7 +108,19 @@ const LEGACY = import.meta.env.VITE_LEGACY_BASE ?? '../'
  */
 export const CASE_TARGET = /^https?:\/\//.test(LEGACY) ? '_blank' : undefined
 
-/** Link to a case study on the main site; `from=studio` lets its back button return here. */
+/** Link to a case study on the main site (a plain #id, which every host passes through). */
 export function caseStudyHref(p: Project): string {
-  return `${LEGACY}index.html?from=studio#${p.detail}`
+  return `${LEGACY}index.html#${p.detail}`
+}
+
+/**
+ * Called as a case study opens: tells the main site's page that this visit came from the
+ * gallery, so its "Back to work" button returns here (to the same scroll position).
+ */
+export function markCaseStudyVisit(p: Project) {
+  try {
+    sessionStorage.setItem('studio.caseReturn', p.detail)
+  } catch {
+    /* without storage, "Back to work" keeps its usual behaviour; browser Back still returns */
+  }
 }
