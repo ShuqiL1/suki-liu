@@ -4,7 +4,7 @@ import { studio, useStudio, type View } from '../state/store'
 import { onRevealed, requestExit } from './controller'
 import { CAPTION, galleryLayout } from './layout'
 import { OceanLayer, oceanClock } from './ocean'
-import { caseStudyHref } from './projects'
+import { CASE_TARGET, caseStudyHref } from './projects'
 import { galleryView, scrollbarWidth } from './screen'
 
 /** Opacity of the page in each view; it covers the 3D frame only once that frame matches it. */
@@ -108,6 +108,8 @@ function GalleryPage({ view }: { view: View }) {
               key={b.project.id}
               className="gwin"
               href={caseStudyHref(b.project)}
+              target={CASE_TARGET}
+              rel={CASE_TARGET ? 'noopener' : undefined}
               style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
               aria-label={`${b.project.name} — ${b.project.theme}. Open the case study`}
               onClick={() => {

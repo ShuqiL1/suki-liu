@@ -65,6 +65,12 @@ export const PROJECTS: Project[] = [
 
 const LEGACY = import.meta.env.VITE_LEGACY_BASE ?? '../'
 
+/**
+ * Case studies open in the same tab when the main site shares this origin (Back returns to
+ * the gallery); from another origin (e.g. a hosted preview) they open in a new tab.
+ */
+export const CASE_TARGET = /^https?:\/\//.test(LEGACY) ? '_blank' : undefined
+
 /** Link to a case study on the main site; `from=studio` lets its back button return here. */
 export function caseStudyHref(p: Project): string {
   return `${LEGACY}index.html?from=studio#${p.detail}`
