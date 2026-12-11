@@ -12,6 +12,8 @@ export const hoverHint = {
 }
 
 const LEGACY = import.meta.env.VITE_LEGACY_BASE ?? '../'
+/** ?zoom (debug): the homepage text is hidden, as it is during a real trip into the screen. */
+const DEBUG_AWAY = parseFloat(new URLSearchParams(location.search).get('zoom') ?? '0') > 0
 
 const NAV = [
   { label: 'Work', href: `${LEGACY}index.html#projects` },
@@ -78,7 +80,7 @@ export function Overlay() {
 
   const loading = phase === 'loading' && view === 'scene'
   const intro = phase !== 'explore' && view === 'scene'
-  const away = view !== 'scene'
+  const away = view !== 'scene' || DEBUG_AWAY
 
   return (
     <div className={`overlay ${away ? 'is-away' : ''} ${quick ? 'is-quick' : ''}`}>
