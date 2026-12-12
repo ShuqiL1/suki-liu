@@ -1,4 +1,4 @@
-import { BOOK_CONTENT, type ImageRef, type PageSpec, type Spread, type TemplateName } from '../content'
+import { BOOK_CONTENT, CHAPTERS, SPREADS, type ImageRef, type PageSpec, type Spread, type TemplateName } from '../content'
 import { rng } from '../cover'
 import { BOOK, EDITION } from '../spec'
 import { drawPlaceholder } from './placeholders'
@@ -111,8 +111,9 @@ function folio(c: PageContext, color: string = EDITION.inkSoft) {
   text(c, String(c.page).padStart(2, '0'), x, H - 58, 15, MONO, color, c.side === 'right' ? 'right' : 'left', 500, 1.2)
 }
 
+/** A caption; returns the baseline below its last line. */
 function caption(c: PageContext, t: string, x: number, y: number, maxW = 420, color: string = EDITION.inkSoft) {
-  paragraphs(c, [t], x, y, maxW, 19, 1.45, SANS, color)
+  return paragraphs(c, [t], x, y, maxW, 19, 1.45, SANS, color)
 }
 
 /** A hand-drawn line or loop in pencil. */
@@ -160,6 +161,21 @@ async function loadImage(src: string): Promise<ImageBitmap | null> {
 
 let seedCounter = 0
 
+/** The largest w × h with the given aspect (w / h) that fits in maxW × maxH. */
+function fit(aspect: number, maxW: number, maxH: number) {
+  let w = maxW
+  let h = w / aspect
+  if (h > maxH) {
+    h = maxH
+    w = h * aspect
+  }
+  return { w, h }
+}
+
+/** Real pictures keep their proportions; placeholders take the shape the layout suggests. */
+const aspectOf = (ref: ImageRef | undefined, fallback: number) => ref?.aspect ?? fallback
+const isReal = (spec: PageSpec) => (spec.images ?? []).some((im) => !!im.src)
+
 /** Draw an image (cover-fit) or its placeholder in a rectangle of page units. */
 async function image(c: PageContext, ref: ImageRef | undefined, x: number, y: number, w: number, h: number, opts: { label?: boolean; labelTop?: boolean; frame?: 'print' | 'none'; rot?: number; seed?: number } = {}) {
   const g = c.g
@@ -202,9 +218,15 @@ async function image(c: PageContext, ref: ImageRef | undefined, x: number, y: nu
 type Template = (c: PageContext) => Promise<void> | void
 
 const TEMPLATES: Record<TemplateName, Template> = {
-  introduction(c) {
+  async introduction(c) {
     const b = box(c)
     kicker(c, c.spec.kicker ?? 'Introduction', b.x, b.y + 22)
+    const portrait = c.spec.images?.[0]
+    if (portrait) {
+      // a small print in the top corner, like a photograph tucked into the front of a book
+      const { w, h } = fit(aspectOf(portrait, 1), 196, 196)
+      await image(c, portrait, b.r - w - 14, b.y - 4, w, h, { frame: 'print', rot: 0.035, label: false, seed: 5 })
+    }
     text(c, c.spec.title ?? BOOK_CONTENT.title, b.x, b.y + 290, 70, SERIF)
     const y = paragraphs(c, c.spec.text ?? [], b.x, b.y + 380, measure(c, 560, b.w), 30, 1.36)
     pencil(c, [[b.x, y + 42], [b.x + 56, y + 40]], 'rgba(70,64,58,0.55)', 2)
@@ -216,13 +238,13 @@ const TEMPLATES: Record<TemplateName, Template> = {
     const b = box(c)
     text(c, c.spec.title ?? 'Contents', b.x, b.y + 130, 58, SERIF)
     let y = b.y + 260
-    BOOK_CONTENT.spreads.forEach((sp, i) => {
+    CHAPTERS.forEach((sp, i) => {
       if (i === 0) return
-      chapterMark({ ...c, spread: sp }, b.x, y)
+      text(c, sp.number, b.x, y, 16, MONO, EDITION.inkSoft, 'left', 500, 1.5)
       text(c, sp.title, b.x + 70, y + 4, 31, SERIF)
       font(c, SERIF, 31)
       const tw = c.g.measureText(sp.title).width / c.s
-      const page = String(i * 2 + 1).padStart(2, '0')
+      const page = String(sp.spread * 2 + 1).padStart(2, '0')
       // dotted leader to the page number
       c.g.fillStyle = 'rgba(44,41,37,0.28)'
       for (let x = b.x + 70 + tw + 18; x < b.r - 52; x += 9) c.g.fillRect(x * c.s, (y - 2) * c.s, 1.6 * c.s, 1.6 * c.s)
@@ -240,36 +262,42 @@ const TEMPLATES: Record<TemplateName, Template> = {
 
   async contactSheet(c) {
     const b = box(c)
+    const imgs = c.spec.images ?? []
+    const real = isReal(c.spec)
     kicker(c, c.spec.kicker ?? '', b.x, b.y + 22)
     text(c, c.spec.title ?? c.spread.title, b.x, b.y + 110, 56, SERIF)
-    const cols = 3
-    const rows = 4
+    let top = b.y + 176
+    if (c.spec.text?.length) top = paragraphs(c, c.spec.text, b.x, b.y + 168, measure(c, 600, b.w), 26, 1.4) + 40
+    const n = Math.max(1, imgs.length)
+    const cols = Math.min(n, c.spec.columns ?? 3)
+    const rows = Math.ceil(n / cols)
     const gap = 26
     const rowGap = 50
-    const top = b.y + 176
     const cw = (b.w - gap * (cols - 1)) / cols
-    // frames sized so four rows and their numbers clear the caption at the foot
-    const ch = Math.min(cw * (2 / 3), (b.b - 70 - top) / rows - rowGap)
-    const imgs = c.spec.images ?? []
-    for (let i = 0; i < cols * rows; i++) {
+    // frames at the pictures' own proportions, sized so every row and its numbers
+    // clear the caption at the foot of the page
+    const aspect = aspectOf(imgs[0], 3 / 2)
+    const ch = Math.min(cw / aspect, (b.b - 80 - top) / rows - rowGap)
+    const fw = Math.min(cw, ch * aspect)
+    for (let i = 0; i < n; i++) {
       const col = i % cols
       const row = Math.floor(i / cols)
-      const x = b.x + col * (cw + gap)
+      const x = b.x + col * (cw + gap) + (cw - fw) / 2
       const y = top + row * (ch + rowGap)
-      await image(c, imgs[i], x, y, cw, ch, { label: false, seed: c.page * 31 + i })
+      await image(c, imgs[i], x, y, fw, ch, { label: false, seed: c.page * 31 + i })
       text(c, String(i + 1).padStart(2, '0'), x, y + ch + 26, 14, MONO, EDITION.inkSoft, 'left', 500, 1)
-      if (i === 4) {
+      if (i === c.spec.highlight) {
         // grease-pencil loop around one frame
         const pts: Array<[number, number]> = []
         for (let k = 0; k <= 40; k++) {
           const a = (k / 40) * Math.PI * 2.08 - 0.4
-          pts.push([x + cw / 2 + Math.cos(a) * (cw / 2 + 16) * (1 + 0.03 * Math.sin(a * 3)), y + ch / 2 + Math.sin(a) * (ch / 2 + 18)])
+          pts.push([x + fw / 2 + Math.cos(a) * (fw / 2 + 16) * (1 + 0.03 * Math.sin(a * 3)), y + ch / 2 + Math.sin(a) * (ch / 2 + 18)])
         }
         pencil(c, pts, 'rgba(176,74,52,0.72)', 3)
-        hand(c, 'this one?', x + cw * 0.26, y + ch + 46, 30, 'rgba(176,74,52,0.85)', -0.05)
+        hand(c, c.spec.notes?.[0] ?? 'this one?', x + fw * 0.26, y + ch + 46, 30, 'rgba(176,74,52,0.85)', -0.05)
       }
     }
-    caption(c, 'Placeholder frames. ' + (c.spec.caption ?? ''), b.x, b.b - 6, b.w)
+    caption(c, (real ? '' : 'Placeholder frames. ') + (c.spec.caption ?? ''), b.x, b.b - 6, b.w)
     folio(c)
   },
 
@@ -279,9 +307,20 @@ const TEMPLATES: Record<TemplateName, Template> = {
     kicker(c, c.spec.kicker ?? '', b.x, b.y + 140)
     text(c, c.spec.title ?? c.spread.title, b.x, b.y + 222, 62, SERIF)
     const top = b.y + 300
-    const h = b.b - top - 70
-    await image(c, c.spec.images?.[0], b.x, top, b.w, h, { seed: c.page * 11 })
-    if (c.spec.caption) caption(c, c.spec.caption, b.x, b.b - 18, b.w)
+    const ref = c.spec.images?.[0]
+    const avail = b.b - top - 70
+    if (ref?.aspect) {
+      const { w, h } = fit(ref.aspect, b.w, avail)
+      await image(c, ref, b.x, top, w, h, { seed: c.page * 11 })
+      let y = top + h + 40
+      if (c.spec.caption) y = caption(c, c.spec.caption, b.x, y, w)
+      y += 30
+      if (c.spec.text?.length) y = paragraphs(c, c.spec.text, b.x, y + 30, measure(c, 560, b.w), 26, 1.4)
+      if (c.spec.notes?.[0]) hand(c, c.spec.notes[0], b.x + w - 10, Math.min(b.b - 40, y + 60), 34, undefined, -0.03, 'right')
+    } else {
+      await image(c, ref, b.x, top, b.w, avail, { seed: c.page * 11 })
+      if (c.spec.caption) caption(c, c.spec.caption, b.x, b.b - 18, b.w)
+    }
     folio(c)
   },
 
@@ -353,37 +392,82 @@ const TEMPLATES: Record<TemplateName, Template> = {
 
   async annotated(c) {
     const b = box(c)
-    kicker(c, c.spec.kicker ?? '', b.x, b.y + 22)
-    text(c, c.spec.title ?? c.spread.title, b.x, b.y + 112, 56, SERIF)
+    const titled = c.spec.title !== ''
+    if (titled) {
+      kicker(c, c.spec.kicker ?? '', b.x, b.y + 22)
+      text(c, c.spec.title ?? c.spread.title, b.x, b.y + 112, 56, SERIF)
+    }
     const imgs = c.spec.images ?? []
     const notes = c.spec.notes ?? []
-    const spots: Array<[number, number, number, number, number]> = [
-      [b.x + 20, b.y + 200, 300, 380, -0.035],
-      [b.x + b.w - 330, b.y + 330, 310, 230, 0.03],
-      [b.x + 70, b.y + 680, 280, 280, 0.02],
-    ]
+    const dy = titled ? 0 : -150
+    // slots: [x, y, max w, max h, rotation]; each print keeps its own proportions inside
+    const spots: Array<[number, number, number, number, number]> =
+      imgs.length === 2
+        ? [
+            [b.x + 6, b.y + 200 + dy, 450, 540, -0.03],
+            [b.x + b.w - 430, b.y + 600 + dy, 430, 470, 0.025],
+          ]
+        : [
+            [b.x + 20, b.y + 200, 300, 380, -0.035],
+            [b.x + b.w - 330, b.y + 330, 310, 230, 0.03],
+            [b.x + 70, b.y + 680, 280, 280, 0.02],
+          ]
+    const rects: Array<{ x: number; y: number; w: number; h: number }> = []
     for (let i = 0; i < spots.length; i++) {
-      const [x, y, w, h, rot] = spots[i]
-      await image(c, imgs[i], x, y, w, h, { seed: 90 + i, rot, frame: 'print', label: false })
+      const [sx, sy, sw, sh, rot] = spots[i]
+      const { w, h } = fit(aspectOf(imgs[i], sw / sh), sw, sh)
+      const x = i % 2 === 0 ? sx : sx + sw - w
+      rects.push({ x, y: sy, w, h })
+      await image(c, imgs[i], x, sy, w, h, { seed: 90 + i, rot, frame: 'print', label: false })
     }
-    // handwritten notes with pencil arrows
-    hand(c, notes[0] ?? '', b.x + 350, b.y + 260, 34, undefined, -0.04)
-    pencil(c, [[b.x + 346, b.y + 268], [b.x + 330, b.y + 300], [b.x + 318, b.y + 318]])
-    hand(c, notes[1] ?? '', b.x + b.w - 330, b.y + 640, 34, undefined, 0.02)
-    pencil(c, [[b.x + b.w - 250, b.y + 600], [b.x + b.w - 230, b.y + 578]])
-    hand(c, notes[2] ?? '', b.x + 400, b.y + 860, 34, undefined, -0.02)
-    pencil(c, [[b.x + 394, b.y + 850], [b.x + 360, b.y + 840]])
-    caption(c, 'Placeholder photographs; notes to be handwritten later.', b.x, b.b - 4, b.w)
+    // handwritten notes with short pencil arrows towards their prints
+    if (imgs.length === 2) {
+      const [r0, r1] = rects
+      if (notes[0]) {
+        hand(c, notes[0], r0.x + r0.w + 40, r0.y + r0.h * 0.3, 34, undefined, -0.04)
+        pencil(c, [[r0.x + r0.w + 36, r0.y + r0.h * 0.3 + 10], [r0.x + r0.w + 18, r0.y + r0.h * 0.3 + 34], [r0.x + r0.w + 4, r0.y + r0.h * 0.3 + 46]])
+      }
+      if (notes[1]) {
+        hand(c, notes[1], r1.x - 34, r1.y + r1.h * 0.62, 34, undefined, 0.02, 'right')
+        pencil(c, [[r1.x - 30, r1.y + r1.h * 0.62 - 26], [r1.x - 14, r1.y + r1.h * 0.62 - 44], [r1.x - 2, r1.y + r1.h * 0.62 - 50]])
+      }
+    } else {
+      hand(c, notes[0] ?? '', b.x + 350, b.y + 260, 34, undefined, -0.04)
+      pencil(c, [[b.x + 346, b.y + 268], [b.x + 330, b.y + 300], [b.x + 318, b.y + 318]])
+      hand(c, notes[1] ?? '', b.x + b.w - 330, b.y + 640, 34, undefined, 0.02)
+      pencil(c, [[b.x + b.w - 250, b.y + 600], [b.x + b.w - 230, b.y + 578]])
+      hand(c, notes[2] ?? '', b.x + 400, b.y + 860, 34, undefined, -0.02)
+      pencil(c, [[b.x + 394, b.y + 850], [b.x + 360, b.y + 840]])
+    }
+    const note = isReal(c.spec) ? c.spec.caption : 'Placeholder photographs; notes to be handwritten later.'
+    if (note) caption(c, note, b.x, b.b - 4, b.w)
     folio(c)
   },
 
   async heroImage(c) {
     const b = box(c)
-    const w = b.w * 0.84
-    const h = Math.min(w * 1.25, b.h - 110)
-    const x = c.side === 'right' ? b.r - w : b.x
-    await image(c, c.spec.images?.[0], x, b.y + 40, w, h, { seed: c.page * 19 })
-    if (c.spec.caption) caption(c, c.spec.caption, x, b.y + h + 82, w)
+    const ref = c.spec.images?.[0]
+    if (!ref?.aspect) {
+      const w = b.w * 0.84
+      const h = Math.min(w * 1.25, b.h - 110)
+      const x = c.side === 'right' ? b.r - w : b.x
+      await image(c, ref, x, b.y + 40, w, h, { seed: c.page * 19 })
+      if (c.spec.caption) caption(c, c.spec.caption, x, b.y + h + 82, w)
+      folio(c)
+      return
+    }
+    // the picture at its own proportions, as large as `size` allows, a little above the
+    // optical centre; caption (and any handwritten note) beneath it
+    const below = (70 + (c.spec.notes?.length ? 80 : 0)) * c.ts
+    const k = c.spec.size ?? 0.92
+    const { w, h } = fit(ref.aspect, b.w * k, (b.h - below) * Math.min(1, k + 0.06))
+    const align = c.spec.align ?? 'center'
+    const x = align === 'left' ? b.x : align === 'right' ? b.r - w : b.x + (b.w - w) / 2
+    const y = b.y + Math.max(0, (b.h - below - h) * 0.42)
+    await image(c, ref, x, y, w, h, { seed: c.page * 19 })
+    let end = y + h
+    if (c.spec.caption) end = caption(c, c.spec.caption, x, y + h + 40, w)
+    if (c.spec.notes?.[0]) hand(c, c.spec.notes[0], x + w, end + 46 * c.ts, 34, undefined, -0.03, 'right')
     folio(c)
   },
 
@@ -398,16 +482,30 @@ const TEMPLATES: Record<TemplateName, Template> = {
     const x = c.side === 'left' ? 0 : -W
     await image(c, ref, x, 0, W * 2, H, { seed: c.spreadIndex * 101, label: c.side === 'left' })
     g.restore()
-    if (c.side === 'right' && c.spec.title) {
-      const b = box(c)
-      kicker(c, c.spec.kicker ?? '', b.x, b.b - 98, 'left', 'rgba(44,41,37,0.75)')
-      text(c, c.spec.title, b.x, b.b - 24, 62, SERIF, EDITION.ink)
+    const light = c.spec.tone === 'light'
+    const ink = light ? 'rgba(255,253,248,0.96)' : EDITION.ink
+    const soft = light ? 'rgba(255,253,248,0.82)' : 'rgba(44,41,37,0.75)'
+    const b = box(c)
+    if (light) {
+      g.save()
+      g.shadowColor = 'rgba(0,0,0,0.35)'
+      g.shadowBlur = 18 * c.s
     }
+    if (c.spec.title) {
+      kicker(c, c.spec.kicker ?? '', b.x, b.b - 98, 'left', soft)
+      text(c, c.spec.title, b.x, b.b - 24, 62, SERIF, ink)
+    }
+    if (c.spec.caption) caption(c, c.spec.caption, c.side === 'right' ? b.r - 420 : b.x, b.b - 6, 420, soft)
+    if (light) g.restore()
   },
 
   quiet(c) {
-    chapterMark(c, W / 2, H * 0.52 - 80, EDITION.inkSoft, 'center')
-    text(c, c.spec.title ?? 'To be continued', W / 2, H * 0.52, 44, SERIF, EDITION.ink, 'center', 400, 0, 'italic')
+    const lines = c.spec.text ?? []
+    const y0 = H * 0.5 - lines.length * 26
+    chapterMark(c, W / 2, y0 - (c.spec.kicker ? 128 : 80), EDITION.inkSoft, 'center')
+    if (c.spec.kicker) kicker(c, c.spec.kicker, W / 2, y0 - 80, 'center')
+    text(c, c.spec.title ?? 'To be continued', W / 2, y0, 44, SERIF, EDITION.ink, 'center', 400, 0, 'italic')
+    lines.forEach((l, i) => text(c, l, W / 2, y0 + 78 + i * 46, 26, SERIF, EDITION.inkSoft, 'center'))
     folio(c)
   },
 
@@ -469,11 +567,11 @@ function paper(g: CanvasRenderingContext2D, w: number, h: number) {
 export function pageInfo(page: number) {
   const spreadIndex = Math.floor((page - 1) / 2)
   const side: 'left' | 'right' = page % 2 === 1 ? 'left' : 'right'
-  const spread = BOOK_CONTENT.spreads[spreadIndex]
+  const spread = SPREADS[spreadIndex]
   return { spreadIndex, side, spread, spec: spread ? (side === 'left' ? spread.left : spread.right) : null }
 }
 
-export const PAGE_COUNT = BOOK_CONTENT.spreads.length * 2
+export const PAGE_COUNT = SPREADS.length * 2
 
 /** Render one page into a canvas of the given pixel size. */
 export async function renderPage(page: number, width: number, height: number, target?: HTMLCanvasElement, ts = 1): Promise<HTMLCanvasElement> {
@@ -492,16 +590,21 @@ export async function renderPage(page: number, width: number, height: number, ta
 
 /** Plain-text version of a spread, for screen readers. */
 export function describeSpread(i: number): string {
-  const sp = BOOK_CONTENT.spreads[i]
+  const sp = SPREADS[i]
   if (!sp) return ''
   const parts: string[] = [`${sp.number} ${sp.title}.`]
+  const seen = new Set<string>() // a picture across both pages is described once
   for (const p of [sp.left, sp.right]) {
     if (p.title && p.title !== sp.title) parts.push(p.title + '.')
     if (p.text) parts.push(p.text.join(' '))
-    if (p.template === 'contents') parts.push('Contents: ' + BOOK_CONTENT.spreads.slice(1).map((s) => `${s.number} ${s.title}`).join(', ') + '.')
+    if (p.template === 'contents') parts.push('Contents: ' + CHAPTERS.slice(1).map((s) => `${s.number} ${s.title}`).join(', ') + '.')
     if (p.caption) parts.push(p.caption)
     const imgs = p.images ?? []
-    for (const im of imgs) if (im.src && im.alt) parts.push(im.alt.endsWith('.') ? im.alt : im.alt + '.')
+    for (const im of imgs) {
+      if (!im.src || !im.alt || seen.has(im.src)) continue
+      seen.add(im.src)
+      parts.push(im.alt.endsWith('.') ? im.alt : im.alt + '.')
+    }
     const n = imgs.filter((im) => !im.src).length
     if (n) parts.push(`${n} placeholder image${n > 1 ? 's' : ''}.`)
   }

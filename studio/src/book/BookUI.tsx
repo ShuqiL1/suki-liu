@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStudio } from '../state/store'
-import { BOOK_CONTENT } from './content'
+import { CHAPTERS, SPREADS } from './content'
 import { bookCommands, requestClose, useBookUI } from './controller'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -77,7 +77,7 @@ export function BookUI() {
     return () => window.removeEventListener('keydown', onKey)
   }, [visible, menu, spreads])
 
-  const chapter = BOOK_CONTENT.spreads[spread]
+  const chapter = CHAPTERS[SPREADS[spread]?.chapter ?? 0]
   const counter = single ? `${pad(page)} / ${pad(pages)}` : `${pad(spread + 1)} / ${pad(spreads)}`
 
   return (
@@ -109,17 +109,17 @@ export function BookUI() {
           </button>
 
           <ol id="book-chapters" className={`book-menu ${menu ? 'is-open' : ''}`} aria-label="Chapters" hidden={!menu}>
-            {BOOK_CONTENT.spreads.map((sp, i) => (
-              <li key={sp.number}>
+            {CHAPTERS.map((ch, i) => (
+              <li key={ch.number}>
                 <button
                   type="button"
-                  aria-current={i === spread ? 'page' : undefined}
+                  aria-current={i === (SPREADS[spread]?.chapter ?? 0) ? 'page' : undefined}
                   onClick={() => {
                     setMenu(false)
-                    bookCommands.goTo(i)
+                    bookCommands.goTo(ch.spread)
                   }}
                 >
-                  <span className="n">{sp.number}</span> {sp.title}
+                  <span className="n">{ch.number}</span> {ch.title}
                 </button>
               </li>
             ))}

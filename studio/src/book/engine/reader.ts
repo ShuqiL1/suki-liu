@@ -1,5 +1,5 @@
 import { CanvasTexture, Color, Group, Matrix4, Mesh, MeshBasicMaterial, Plane, PlaneGeometry, Ray, SRGBColorSpace, Vector3, type MeshStandardMaterial, type Texture, type WebGLRenderer } from 'three'
-import { BOOK_CONTENT } from '../content'
+import { SPREADS } from '../content'
 import type { DeskBook } from '../deskBook'
 import { BOARD_H, BOARD_W, BOOK, HINGE_Z, pageTextureSize } from '../spec'
 import { createLeafMaterial, leafGeometry, type LeafUniforms } from './leafMaterial'
@@ -96,7 +96,7 @@ export interface ReaderOptions {
 }
 
 export class Reader {
-  readonly spreads = BOOK_CONTENT.spreads.length
+  readonly spreads = SPREADS.length
   readonly leaves = this.spreads - 1
   readonly leafT = BOOK.blockT / Math.max(1, this.leaves)
   spread = 0

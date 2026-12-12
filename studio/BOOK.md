@@ -7,8 +7,11 @@ while the camera comes closer. The cover then opens. Pages turn under the pointe
 touch, with the arrow keys or with the controls. **Back**, **Esc** and the browser's
 Back button all close the book and put it back in the row.
 
-Phase 1 content is temporary. Every image is a labelled placeholder, and the book holds
-no real photographs, places, dates or stories.
+**Phase 2, first pass:** the book now uses the creative material already in the
+portfolio (the "Beyond Design" section of the original site). Every reused file, what it
+shows and where it went is listed in **`BOOK-ASSETS.md`**, with the material still
+missing. Digital Daydreams has no material yet, so it is kept out of the book as a
+draft.
 
 ## Changing the content (Phase 2)
 
@@ -18,29 +21,36 @@ engine (`src/book/engine/`) to change what the book says or shows.
 ```ts
 {
   id: 'chasing-snow',            // any unique id
-  number: '06',                  // printed chapter number
-  title: 'Chasing Snow',         // contents page and chapter menu
-  summary: 'Skiing, mountains and outdoor experiences.',
-  left:  { template: 'spreadImage', images: [{ src: 'assets/book/snow-wide.webp', alt: '…' }] },
-  right: { template: 'spreadImage', kicker: 'Skiing, mountains & outdoors', title: 'Chasing Snow',
-           images: [{ src: 'assets/book/snow-wide.webp', alt: '…' }] },
+  title: 'Chasing Snow',         // contents page, chapter menu, counter
+  summary: 'Snowboarding.',
+  left:  { template: 'heroImage', size: 0.9,
+           images: [{ src: 'assets/book/snow-run.webp', aspect: 788 / 1400, alt: '…' }],
+           caption: 'A still from a snowboarding clip.' },
+  right: { template: 'contactSheet', kicker: 'Snowboarding', title: 'Chasing Snow', columns: 3,
+           images: [ /* three frames, each with src, aspect and alt */ ] },
 }
 ```
 
 You can make these changes:
 
 - **Replace an image:** put the file in `public/assets/book/` and give the image
-  `src: 'assets/book/<file>.webp'` and an `alt` text. Once `src` is set, the placeholder
-  fields are ignored. If a file fails to load, the labelled placeholder is drawn instead,
+  `src: 'assets/book/<file>.webp'`, its `aspect` (width ÷ height) and an `alt` text.
+  With `aspect` set, templates lay the picture out at its own proportions instead of
+  cropping it to a fixed slot. Once `src` is set, the placeholder fields are ignored. If a file fails to load, the labelled placeholder is drawn instead,
   so a missing file is obvious and never shows as a broken image. Use `focus: [x, y]`
   (0–1) to choose which part of a photograph stays in view when it is cropped.
 - **Edit text:** change `title`, `kicker`, `text` (one string per paragraph) or
   `caption`. Long text wraps by itself. Keep within the lengths listed below so it fits
   the page.
 - **Add, remove or reorder chapters:** add, delete or move entries in `spreads`. The
-  contents page, page numbers, chapter menu, counter ("01 / 08") and the number of
-  turnable leaves all follow automatically. The block keeps the same thickness, so each
-  leaf just gets thinner or thicker.
+  contents page, chapter numbers, page numbers, chapter menu, counter ("01 / 08") and
+  the number of turnable leaves all follow automatically. The block keeps the same
+  thickness, so each leaf just gets thinner or thicker.
+- **Give a chapter more than one spread:** add `continued: true` to the spreads that
+  follow its first one. They share its number and title, and the contents lists the
+  chapter once.
+- **Hold a chapter back:** `draft: true` keeps it out of the book (and the contents)
+  until its material exists. In the development lab, `?drafts` shows it.
 - **Change a layout:** set `template` (see the table below). `variant: 1` switches
   `collage` and `editorial` to their second arrangement.
 - **Hide a page number:** `noFolio: true`.
@@ -55,15 +65,15 @@ cover, and the last right page on the inside of the back cover.
 | `introduction` | Opening page | `kicker`, `title`, `text` (≤ 2 short paragraphs) |
 | `contents` | Generated contents list | `title` |
 | `fullBleed` | One photograph to the page edges | `images[0]` |
-| `spreadImage` | One photograph across both pages; give both pages the same image | `images[0]`; right page may add `kicker`, `title` |
-| `heroImage` | Large image with a caption | `images[0]`, `caption` |
-| `chapterHero` | Chapter opener: big number, title, image | `kicker`, `title`, `images[0]`, `caption` |
+| `spreadImage` | One photograph across both pages; give both pages the same image | `images[0]`; either page may add `kicker`, `title`, `caption`; `tone: 'light'` for white type over a dark picture |
+| `heroImage` | One picture at its own proportions, caption beneath | `images[0]`, `caption`, `size` (0–1), `align`, `notes[0]` (handwritten, under the caption) |
+| `chapterHero` | Chapter opener: big number, title, image | `kicker`, `title`, `images[0]`, `caption`, `text`, `notes[0]` |
 | `editorial` | Image and text; `variant: 1` puts the text first | `kicker`, `title`, `text` (≤ ~280 characters), `images[0]`, `caption` |
-| `contactSheet` | Twelve frames, one circled in pencil | `kicker`, `title`, `images[0..11]`, `caption` |
+| `contactSheet` | A row or grid of frames (a film strip, a contact sheet) | `kicker`, `title`, `text`, `images`, `columns` (default 3), `highlight` (frame to circle in pencil), `caption` |
 | `compare` | Render and wireframe side by side, plus three process images | `images[0..4]` (`label`s print under each), `caption` |
 | `collage` | Asymmetric arrangement of 3–4 images | `images[0..3]`, `caption`, `variant` |
-| `annotated` | Three small prints with handwritten notes | `kicker`, `title`, `images[0..2]`, `notes[0..2]` (≤ ~18 characters each) |
-| `quiet` | Typography only, generous space | `title` |
+| `annotated` | Two or three small prints with handwritten notes; `title: ''` leaves the heading out | `kicker`, `title`, `images[0..2]`, `notes[0..2]` (≤ ~18 characters each), `caption` |
+| `quiet` | Typography only, generous space | `kicker`, `title`, `text` (a line or two) |
 | `closing` | Final page | `text` (one short line per entry) |
 
 To add a new layout, write a function in `TEMPLATES` (`src/book/engine/pages.ts`) and add
@@ -80,7 +90,8 @@ only costs download time.
 | --- | --- | --- |
 | `fullBleed` page | 1240 × 1560 | 0.79 (portrait) |
 | `spreadImage` (both pages) | 2480 × 1560 | 1.59 |
-| `heroImage`, `chapterHero`, `editorial` main image | 1000–1240 wide | any; cropped to the slot (use `focus`) |
+| `heroImage`, `chapterHero` main image | 1000–1240 on the long side | any; shown whole when `aspect` is set |
+| `editorial` main image | 1000–1240 wide | any; cropped to the slot (use `focus`) |
 | `collage` / `annotated` prints | 500–700 on the long side | any |
 | `contactSheet` frames | 400 × 270 | 3:2 |
 | `compare` render / wireframe | 600 × 730 | ≈ 0.82 |
