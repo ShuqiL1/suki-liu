@@ -1,4 +1,4 @@
-import { Color, Vector3 } from 'three'
+import { LOOK_SUN_COLOR, LOOK_SUN_DIRECTION } from './scene/look'
 
 export type Quality = 'low' | 'medium' | 'high'
 
@@ -94,9 +94,9 @@ export function prefersReducedMotion(): boolean {
   return matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/** Late-afternoon sun: low in the west-ish (scene left), slightly towards the viewer. */
-export const SUN_DIRECTION = new Vector3(-0.8, 0.36, 0.33).normalize()
-export const SUN_COLOR = new Color(1.0, 0.8, 0.58)
+/** Late-afternoon sun from the scene's left; set by the lighting look (scene/look.ts). */
+export const SUN_DIRECTION = LOOK_SUN_DIRECTION
+export const SUN_COLOR = LOOK_SUN_COLOR
 
 /** Paper / ink of the ASCII loader. sRGB hex — converted to linear where needed. */
 export const PAPER_HEX = '#f1ede4'

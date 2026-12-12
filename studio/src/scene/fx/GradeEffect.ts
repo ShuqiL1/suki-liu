@@ -1,5 +1,6 @@
 import { Effect } from 'postprocessing'
 import { Uniform, Vector3 } from 'three'
+import { LOOK } from '../look'
 
 /**
  * Small film-style grade after tone mapping: warm white balance for the late
@@ -23,9 +24,9 @@ export class GradeEffect extends Effect {
   constructor() {
     super('GradeEffect', fragment, {
       uniforms: new Map<string, Uniform>([
-        ['uBalance', new Uniform(new Vector3(1.035, 1.0, 0.94))],
-        ['uLift', new Uniform(0.018)],
-        ['uCurve', new Uniform(0.22)],
+        ['uBalance', new Uniform(new Vector3(...LOOK.grade.balance))],
+        ['uLift', new Uniform(LOOK.grade.lift)],
+        ['uCurve', new Uniform(LOOK.grade.curve)],
       ]),
     })
   }

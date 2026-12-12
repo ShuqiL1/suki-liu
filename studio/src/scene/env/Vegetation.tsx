@@ -9,6 +9,7 @@ import {
   MeshStandardMaterial,
 } from 'three'
 import { extendMaterial } from '../shaders/extend'
+import { shared } from '../shaders/common'
 import { chunkGeometries, worldData } from './world'
 
 /** A tapered blade, y in 0..1, taper baked into x. */
@@ -106,6 +107,7 @@ function createGrassMaterial(): MeshStandardMaterial {
     wind: true,
     atmosphere: true,
     translucency: true,
+    uniforms: { uGrassSun: shared.uGrassSun },
     vertexHeader: /* glsl */ `
       attribute vec4 aOffset;
       attribute vec4 aShape;
@@ -127,6 +129,7 @@ function createGrassMaterial(): MeshStandardMaterial {
       begin_vertex: bendGLSL,
     },
     fragmentHeader: /* glsl */ `
+      uniform float uGrassSun;
       varying float vBladeT;
       varying float vCrest;
       varying float vRand;
@@ -155,6 +158,7 @@ function createGrassMaterial(): MeshStandardMaterial {
         reflectedLight.indirectSpecular *= occl;
         reflectedLight.directDiffuse *= mix(0.4, 1.0, smoothstep(0.0, 0.6, vBladeT));
         reflectedLight.directDiffuse += gTrans * diffuseColor.rgb * 1.6 * smoothstep(0.15, 1.0, vBladeT);
+        reflectedLight.directDiffuse *= uGrassSun;
       `,
     },
   })

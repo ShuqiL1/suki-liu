@@ -7,6 +7,9 @@ import { bookUI, installBookHistory } from './book/controller'
 import { installResumeHistory, resumeUI } from './resume/controller'
 import { installContactHistory } from './contact/controller'
 import { installRouter } from './state/router'
+import { LOOK } from './scene/look'
+import { shared } from './scene/shaders/common'
+import { lighting } from './scene/Lighting'
 import { oceanClock } from './gallery/ocean'
 import { galleryScreen, galleryView } from './gallery/screen'
 import { OceanLayer } from './gallery/ocean'
@@ -50,6 +53,7 @@ createRoot(document.getElementById('root')!).render(
 ;(window as unknown as { __gallery: object }).__gallery = { screen: galleryScreen, view: galleryView, OceanLayer }
 ;(window as unknown as { __book: () => object }).__book = () => bookUI.get()
 ;(window as unknown as { __resume: () => object }).__resume = () => resumeUI.get()
+;(window as unknown as { __light: object }).__light = { look: LOOK, shared, lighting } // lighting look tuning (debug)
 ;(window as unknown as { __studio: () => object }).__studio = () => {
   const s = studio.get()
   const fx = (window as unknown as { __intro?: { get: (k: string) => number } }).__intro

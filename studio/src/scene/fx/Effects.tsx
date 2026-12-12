@@ -22,6 +22,7 @@ import type { QualitySettings } from '../../config'
 import { countRender } from '../../perf/perf'
 import { studio } from '../../state/store'
 import { GradeEffect } from './GradeEffect'
+import { LOOK } from '../look'
 import { CellPass, type AsciiCells, type AsciiLoader, type IntroEffect } from './IntroEffect'
 import { ScreenComposite } from './ScreenComposite'
 
@@ -81,13 +82,14 @@ export function Effects({ quality, intro, cells, loader }: { quality: QualitySet
     c.addPass(capture)
     fx.capture = capture
     const grade = [
-      // bloom is a soft glow on the sun, lamp and LEDs: half resolution is indistinguishable
-      ...(quality.bloom ? [new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.1, luminanceSmoothing: 0.25, intensity: 0.42, radius: 0.72, resolutionScale: 0.5 })] : []),
+      // bloom is a soft glow on the sun, lamp and LEDs: half resolution is indistinguishable;
+      // its threshold follows the sun, so a stronger sun doesn't make sunlit chrome glow
+      ...(quality.bloom ? [new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.1 * Math.max(1, LOOK.sunIntensity / 4.8), luminanceSmoothing: 0.25, intensity: 0.42, radius: 0.72, resolutionScale: 0.5 })] : []),
       new ToneMappingEffect({ mode: ToneMappingMode.AGX }),
       new GradeEffect(),
-      new HueSaturationEffect({ saturation: 0.16 }),
-      new BrightnessContrastEffect({ brightness: 0.0, contrast: 0.06 }),
-      new VignetteEffect({ offset: 0.32, darkness: 0.42 }),
+      new HueSaturationEffect({ saturation: LOOK.grade.saturation }),
+      new BrightnessContrastEffect({ brightness: 0.0, contrast: LOOK.grade.contrast }),
+      new VignetteEffect({ offset: 0.32, darkness: LOOK.grade.vignette }),
       new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false }),
     ]
     ;(grade[grade.length - 1] as NoiseEffect).blendMode.opacity.value = 0.035

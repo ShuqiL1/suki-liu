@@ -4,6 +4,7 @@
  * Shared by the terrain worker (mesh, normals, sun visibility, tree placement).
  */
 
+/** Direction towards the sun, for the baked shadows of the distant terrain (set by the worker). */
 const SUN = (() => {
   const x = -0.8
   const y = 0.36
@@ -11,6 +12,15 @@ const SUN = (() => {
   const l = Math.hypot(x, y, z)
   return { x: x / l, y: y / l, z: z / l }
 })()
+
+export function setTerrainSun(x: number, y: number, z: number) {
+  const l = Math.hypot(x, y, z)
+  SUN.x = x / l
+  SUN.y = y / l
+  SUN.z = z / l
+  SUN_HLEN = Math.hypot(SUN.x, SUN.z)
+  SUN_RISE = SUN.y / SUN_HLEN
+}
 
 function hash(ix: number, iz: number, seed: number): number {
   let h = (Math.imul(ix, 374761393) + Math.imul(iz, 668265263) + Math.imul(seed, 1442695041)) | 0
@@ -147,8 +157,8 @@ export function terrainHeight(x: number, z: number, detail = 1): number {
   return h
 }
 
-const SUN_HLEN = Math.hypot(SUN.x, SUN.z)
-const SUN_RISE = SUN.y / SUN_HLEN
+let SUN_HLEN = Math.hypot(SUN.x, SUN.z)
+let SUN_RISE = SUN.y / SUN_HLEN
 
 /** Soft horizon shadow: march toward the low sun over a coarse version of the field. */
 function sunVisibility(x: number, z: number, h: number, r: number): number {

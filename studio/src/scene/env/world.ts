@@ -2,6 +2,8 @@ import { InstancedBufferAttribute, InstancedBufferGeometry, Sphere, Vector3, typ
 import type { QualitySettings } from '../../config'
 import type { Task } from '../../loading/assets'
 import type { TerrainBuild } from './terrainField'
+import type { WorldRequest } from './terrain.worker'
+import { SUN_DIRECTION } from '../../config'
 import type { ChunkedInstances } from './vegetationField'
 
 export interface WorldData {
@@ -38,7 +40,8 @@ export function worldTask(q: QualitySettings): Task {
           radial: q.terrainSegments[1],
           trees: q.trees,
           grass: { near: q.grassNear, far: q.grassFar, horizon: q.grassHorizon, flowers: q.flowers },
-        })
+          sun: [SUN_DIRECTION.x, SUN_DIRECTION.y, SUN_DIRECTION.z],
+        } satisfies WorldRequest)
       }),
   }
 }

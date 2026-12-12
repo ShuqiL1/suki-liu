@@ -139,6 +139,23 @@ what is open, Forward re-opens it, and a link with the hash opens it on arrival.
 made while another experience is still closing is not queued; the address is followed once
 the homepage is at rest.
 
+## Lighting looks (under evaluation)
+
+`src/scene/look.ts` holds the homepage lighting as one set of numbers: sun (elevation, azimuth,
+colour, strength), sky fill (HDRI + hemisphere), cloud shadows, haze, grade and grass response.
+`original` is the lighting before the refinement; **A** natural afternoon, **B** editorial
+sunlight, **C** cinematic late afternoon are the variations. Choose with `?light=a|b|c|original`
+(`?looks` adds a small switcher); the build default is `VITE_LOOK` (unset = `original`).
+
+- **Cloud shadows** are one world-space mask (`sunlightGLSL` in `shaders/common.ts`) applied to the
+  sun's light in every environment material (terrain, grass, flowers, trees), evaluated per
+  vertex: large slow patches across the valley, medium ones on the meadow, a sunlit clearing the
+  desk always stands in, a swathe of sun reaching back from it (widening with distance, because
+  from the visitor's seat the grass "around" the desk is 8-40 m behind it), and a cloud edge over
+  the near foreground. It drifts with the wind at 0.12 m/s; the desk is never shaded.
+- The distant terrain's baked shadows follow the look's sun (passed to the terrain worker).
+- The bloom threshold follows the sun's strength, so sunlit chrome doesn't glow.
+
 ## Structure
 
 ```
@@ -196,6 +213,7 @@ URL overrides for testing:
 | `Shift+P` | toggle the same HUD where the URL can't be edited (e.g. the Claude preview); replays the full intro |
 | `?perf&profile` | adds per-pass GPU timing (inserts `gl.finish`, so only for diagnosis) |
 | `?debug=scene&zoom=0.6` | freeze the camera part-way into the screen (0 = desk, 1 = screen fills the view) |
+| `?light=a\|b\|c\|original` | lighting look (`&looks` shows the comparison switcher) |
 | `#work` | open straight into the gallery (what Back from a case study does) |
 | `#resume` / `#beyond-the-screen` / `#contact` | open the resume, the book or the contact panel once the scene is at rest |
 

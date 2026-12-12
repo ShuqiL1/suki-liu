@@ -1,4 +1,4 @@
-import { Color, Vector2, type Texture } from 'three'
+import { Color, Vector2, Vector3, Vector4, type Texture } from 'three'
 import { SUN_COLOR, SUN_DIRECTION } from '../../config'
 
 /**
@@ -19,6 +19,26 @@ export const shared = {
   uHazeFalloff: { value: 1 / 1600 },
   /** lattice of hash12() values — see hashTexture.ts */
   uHashTex: { value: null as Texture | null },
+  /**
+   * Cloud shadows (see sunlightGLSL and scene/look.ts). uCloud: 1/size, lit threshold,
+   * softness, sun left in shade. uCloudNear: same for the meadow around the desk.
+   * uFocus: the sunlit clearing (x, z, rx, rz). uFront: foreground shadow (z0, z1, strength).
+   */
+  uCloud: { value: new Vector4(1, 0, 0.1, 1) },
+  uCloudNear: { value: new Vector4(1, 0, 0.1, 1) },
+  uCloudDrift: { value: new Vector2() },
+  uFocus: { value: new Vector4(0, 0, 3, 2) },
+  /**
+   * The swathe of sun reaching back from the desk into the meadow. Seen from the visitor's seat,
+   * grass "around" the desk is mostly 8-40 m behind it, so the swathe widens with distance:
+   * x at its start, z where it starts, half-width there, widening per metre; skew (rad); length (m).
+   */
+  uSwathe: { value: new Vector4(0, 1, 1.6, 0.24) },
+  uSwatheShape: { value: new Vector2(0, 40) },
+  uFront: { value: new Vector3(1, 2, 0) },
+  uShadeTint: { value: new Color(1, 1, 1) },
+  /** how strongly grass blades answer direct sun (1 = as before) */
+  uGrassSun: { value: 1 },
 }
 
 export const noiseGLSL = /* glsl */ `
@@ -97,5 +117,56 @@ vec2 windAt(vec2 p) {
   float gust = uGustAmp * exp(-pow((along - uGustFront) / 9.0, 2.0)) * (0.6 + 0.4 * vnoise(p * 0.08 + uTime * 0.2));
   float bend = uWindStrength * (0.22 + 0.55 * waves) + gust * 1.1;
   return vec2(bend, crest + gust * 0.8);
+}
+`
+
+/**
+ * Sunlight through gaps in the clouds: one world-space mask shared by the terrain, the grass,
+ * the flowers and the trees, so a shadow falls on everything in it alike. Large, slow patches
+ * across the valley; medium ones on the meadow around the desk; the desk itself stands in a
+ * soft-edged, irregular clearing that is always in sun; a cloud edge shades the near foreground.
+ * Returns the factor for the sun's light (1 in sun, a little cooler and dimmer in shadow).
+ */
+export const sunlightGLSL = /* glsl */ `
+uniform vec4 uCloud;
+uniform vec4 uCloudNear;
+uniform vec2 uCloudDrift;
+uniform vec4 uFocus;
+uniform vec4 uSwathe;
+uniform vec2 uSwatheShape;
+uniform vec3 uFront;
+uniform vec3 uShadeTint;
+float cloudField(vec2 q) {
+  return vnoise(q) * 0.58 + vnoise(q * 2.07 + vec2(17.3, 4.1)) * 0.29 + vnoise(q * 4.31 + vec2(5.1, 11.7)) * 0.13;
+}
+float sunPatch(vec3 wp) {
+  vec2 p = wp.xz;
+  // clouds are drawn out a little along the wind
+  vec2 q = (p + uCloudDrift) * vec2(1.0, 1.35);
+  float far = smoothstep(uCloud.y - uCloud.z, uCloud.y + uCloud.z, cloudField(q * uCloud.x));
+  float nearN = cloudField(q * uCloudNear.x + vec2(41.0, 23.0));
+  float near = smoothstep(uCloudNear.y - uCloudNear.z, uCloudNear.y + uCloudNear.z, nearN);
+  float r = length(p - uFocus.xy);
+  float lit = mix(near, far, smoothstep(14.0, 60.0, r));
+  // a cloud edge across the near foreground
+  float edge = p.y + (vnoise(p * 0.55 + vec2(1.3, 7.7)) - 0.5) * 1.1;
+  lit *= 1.0 - uFront.z * smoothstep(uFront.x, uFront.y, edge);
+  // the clearing the desk stands in, and the swathe of sun reaching back from it into the
+  // meadow: irregular and soft-edged, never round
+  float wob = (vnoise(p * 0.42 + vec2(3.7, 1.9)) - 0.5) * 0.62 + (vnoise(p * 1.25 + vec2(9.1, 2.3)) - 0.5) * 0.22;
+  vec2 d = (p - uFocus.xy) / uFocus.zw;
+  float clearing = 1.0 - smoothstep(0.5, 1.05, length(d) + wob);
+  float along = uSwathe.y - p.y;
+  float halfW = uSwathe.z + uSwathe.w * max(along, 0.0);
+  float across = (p.x - uSwathe.x - along * tan(uSwatheShape.x)) / halfW;
+  float big = vnoise(p * 0.07 + vec2(8.3, 4.4)) - 0.5;
+  float side = abs(across) + big * 1.15 + wob * 0.3;
+  float depth = along / uSwatheShape.y + big * 0.55;
+  float swathe = (1.0 - smoothstep(0.55, 1.1, side)) * smoothstep(-0.05, 0.08, along / uSwatheShape.y) * (1.0 - smoothstep(0.7, 1.1, depth));
+  return max(lit, max(clearing, swathe));
+}
+vec3 sunVeil(vec3 wp) {
+  if (uCloud.w >= 0.999) return vec3(1.0);
+  return mix(uShadeTint * uCloud.w, vec3(1.0), sunPatch(wp));
 }
 `

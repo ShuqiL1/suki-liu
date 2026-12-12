@@ -10,6 +10,7 @@ import { Gallery } from './gallery/Gallery'
 import { BookUI } from './book/BookUI'
 import { ResumeViewer } from './resume/ResumeViewer'
 import { ContactPanel } from './contact/ContactPanel'
+import { LookSwitcher } from './ui/LookSwitcher'
 import { PerfHud, PerfProbe } from './perf/PerfProbe'
 import { countRender } from './perf/perf'
 import { PROJECTS, caseStudyHref } from './gallery/projects'
@@ -90,6 +91,7 @@ export function App() {
       <BookUI />
       <ResumeViewer />
       <ContactPanel />
+      <LookSwitcher />
       <PerfHud />
     </>
   )

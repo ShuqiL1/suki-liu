@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { ATLAS_SIZE, paintConiferAtlas } from './coniferPaint'
-import { buildTerrain } from './terrainField'
+import { buildTerrain, setTerrainSun } from './terrainField'
 import { scatterFlowers, scatterGrass, treeInstances, type ChunkedInstances } from './vegetationField'
 
 export interface WorldRequest {
@@ -8,11 +8,14 @@ export interface WorldRequest {
   radial: number
   trees: number
   grass: { near: number; far: number; horizon: number; flowers: number }
+  /** direction towards the sun (the lighting look's) */
+  sun: [number, number, number]
 }
 
 /** Everything heavy about the world, built off the main thread and transferred without copies. */
 self.onmessage = async (e: MessageEvent<WorldRequest>) => {
-  const { angular, radial, trees, grass } = e.data
+  const { angular, radial, trees, grass, sun } = e.data
+  setTerrainSun(sun[0], sun[1], sun[2])
   const report = (f: number) => self.postMessage({ type: 'progress', f })
   const terrain = buildTerrain(angular, radial, trees, (f) => report(f * 0.7))
   const near = scatterGrass({ count: grass.near, rMin: 0, rMax: 7.5, heightRange: [0.32, 0.78], width: [0.007, 0.014], cell: 3.75 }, 1)

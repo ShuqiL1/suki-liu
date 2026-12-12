@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { DirectionalLight, HemisphereLight, Object3D, Vector3 } from 'three'
 import { SUN_COLOR, SUN_DIRECTION } from '../config'
+import { LOOK } from './look'
 import { shared } from './shaders/common'
 
 /** ?freeze=<seconds> pins wind, gusts and cloud drift for like-for-like screenshots. */
@@ -27,7 +28,7 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
   const { sun, hemi, target } = useMemo(() => {
     const target = new Object3D()
     target.position.set(0.1, 0.5, -0.1)
-    const sun = new DirectionalLight(SUN_COLOR, 4.8)
+    const sun = new DirectionalLight(SUN_COLOR, LOOK.sunIntensity)
     sun.position.copy(target.position).addScaledVector(SUN_DIRECTION, 22)
     sun.target = target
     sun.castShadow = true
@@ -47,10 +48,28 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
     sun.shadow.needsUpdate = true
     sun.shadow.bias = -0.00025
     sun.shadow.normalBias = 0.012
-    sun.shadow.radius = 3.5
-    const hemi = new HemisphereLight('#c7d8ee', '#56603a', 0.2)
+    sun.shadow.radius = LOOK.shadowRadius
+    const hemi = new HemisphereLight('#c7d8ee', '#56603a', LOOK.hemi)
     return { sun, hemi, target }
   }, [shadowMapSize])
+
+  // the look's cloud shadows, haze and fill (scene/look.ts)
+  useEffect(() => {
+    const c = LOOK.clouds
+    if (c) {
+      shared.uCloud.value.set(1 / c.size, 1 - c.lit, c.soft, c.shade)
+      shared.uCloudNear.value.set(1 / c.nearSize, 1 - c.nearLit, c.soft, c.shade)
+      shared.uFocus.value.set(...c.focus)
+      shared.uSwathe.value.set(c.swathe[0], c.swathe[1], c.swathe[2], c.swathe[3])
+      shared.uSwatheShape.value.set((c.swathe[4] * Math.PI) / 180, c.swathe[5])
+      shared.uFront.value.set(...c.front)
+      shared.uShadeTint.value.setRGB(...c.shadeTint)
+    } else shared.uCloud.value.w = 1 // no cloud shadows: the mask is skipped
+    shared.uGrassSun.value = LOOK.grassSun
+    shared.uHazeDensity.value = LOOK.haze.density
+    shared.uHazeColor.value.setRGB(...LOOK.haze.color)
+    shared.uHazeSunColor.value.setRGB(...LOOK.haze.sun)
+  }, [])
 
   useEffect(() => {
     lighting.sun = sun
@@ -66,9 +85,11 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
     // slow, natural changes in illumination as thin cloud passes the sun
     const veil = 0.5 + 0.5 * Math.sin(t * 0.045) * Math.sin(t * 0.017 + 1.3)
     const dim = 1 - 0.16 * Math.pow(Math.max(0, veil - 0.55) / 0.45, 1.5)
-    sun.intensity = 4.8 * dim * lighting.sunLevel
-    hemi.intensity = 0.2 * (0.7 + 0.3 * lighting.envLevel)
-    scene.environmentIntensity = 0.78 * lighting.envLevel
+    sun.intensity = LOOK.sunIntensity * dim * lighting.sunLevel
+    hemi.intensity = LOOK.hemi * (0.7 + 0.3 * lighting.envLevel)
+    scene.environmentIntensity = LOOK.env * lighting.envLevel
+    // cloud shadows drift with the wind, slowly enough that no change is ever noticed
+    if (LOOK.clouds && LOOK.clouds.drift > 0) shared.uCloudDrift.value.copy(shared.uWindDir.value).multiplyScalar(-t * LOOK.clouds.drift)
     // occasional gust fronts that roll across the meadow
     const period = 13
     const phase = (t % period) / period

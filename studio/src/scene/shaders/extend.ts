@@ -1,5 +1,5 @@
 import { ShaderChunk, type IUniform, type Material, type WebGLProgramParametersWithUniforms } from 'three'
-import { atmosphereGLSL, noiseGLSL, shared, windGLSL } from './common'
+import { atmosphereGLSL, noiseGLSL, shared, sunlightGLSL, windGLSL } from './common'
 
 export interface Extension {
   key: string
@@ -40,6 +40,7 @@ export function extendMaterial<T extends Material>(material: T, ext: Extension):
     const sharedUniforms: Record<string, IUniform> = {}
     if (ext.atmosphere) {
       for (const k of ['uSunDir', 'uSunColor', 'uHazeColor', 'uHazeSunColor', 'uHazeDensity', 'uHazeFalloff'] as const) sharedUniforms[k] = shared[k]
+      for (const k of ['uCloud', 'uCloudNear', 'uCloudDrift', 'uFocus', 'uSwathe', 'uSwatheShape', 'uFront', 'uShadeTint'] as const) sharedUniforms[k] = shared[k]
     }
     if (ext.wind) {
       for (const k of ['uTime', 'uWindDir', 'uWindStrength', 'uGustFront', 'uGustAmp'] as const) sharedUniforms[k] = shared[k]
@@ -55,8 +56,9 @@ export function extendMaterial<T extends Material>(material: T, ext: Extension):
     }
     if (ext.wind) vHead += windGLSL
     if (ext.atmosphere) {
-      vHead += 'varying vec3 vAtmoWorld;\n'
-      fHead += 'varying vec3 vAtmoWorld;\n' + atmosphereGLSL
+      // cloud shadows are low-frequency: evaluated per vertex (grass overdraw makes per-pixel costly)
+      vHead += 'varying vec3 vAtmoWorld;\nvarying vec3 vSunVeil;\n' + sunlightGLSL
+      fHead += 'varying vec3 vAtmoWorld;\nvarying vec3 vSunVeil;\n' + atmosphereGLSL
     }
     if (ext.translucency) {
       fHead += 'vec3 gTrans = vec3(0.0);\n'
@@ -76,19 +78,29 @@ export function extendMaterial<T extends Material>(material: T, ext: Extension):
             aw = instanceMatrix * aw;
           #endif
           vAtmoWorld = (modelMatrix * aw).xyz;
+          vSunVeil = sunVeil(vAtmoWorld);
         }`,
       )
     }
     shader.vertexShader = vs
 
     let fs = shader.fragmentShader.replace('#include <common>', `#include <common>\n${fHead}`)
-    if (ext.translucency) {
-      const begin = ShaderChunk.lights_fragment_begin.split(
-        'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );',
-      ).join(
-        `gTrans += directLight.color * ( pow( saturate( dot( -geometryViewDir, directLight.direction ) ), 4.0 ) * 0.9 + 0.3 * saturate( dot( -geometryNormal, directLight.direction ) ) );
+    if (ext.translucency || ext.atmosphere) {
+      let begin = ShaderChunk.lights_fragment_begin
+      if (ext.atmosphere) {
+        // the sun (the only directional light) dims where a cloud shadow falls
+        const dir = 'getDirectionalLightInfo( directionalLight, directLight );'
+        if (!begin.includes(dir)) console.warn('[extend] directional light chunk not found')
+        begin = begin.split(dir).join(`${dir}\n\t\tdirectLight.color *= vSunVeil;`)
+      }
+      if (ext.translucency) {
+        begin = begin.split(
+          'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );',
+        ).join(
+          `gTrans += directLight.color * ( pow( saturate( dot( -geometryViewDir, directLight.direction ) ), 4.0 ) * 0.9 + 0.3 * saturate( dot( -geometryNormal, directLight.direction ) ) );
         RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );`,
-      )
+        )
+      }
       fs = fs.replace('#include <lights_fragment_begin>', begin)
     }
     fs = apply(fs, ext.fragment)
