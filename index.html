@@ -776,13 +776,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .asset-grid .asset-slot{margin:0}
 .asset-grid .asset-ph{min-height:0}
 
-/* version comparison */
-.version-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
-.version-card{border:1px solid #e2e0da;background:#fafaf8;padding:1rem}
-.version-card h4{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;color:var(--case-accent);margin-bottom:0.75rem}
-.version-card .asset-slot{margin:0 0 0.75rem}
-.version-card .edit-note{margin:0}
-
 /* quotes awaiting real feedback */
 .quote-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
 .quote-slot{border:1px dashed #c9a45c;background:#fffaf0;padding:1.25rem;font-size:13px;line-height:1.6;color:#6b5b38}
@@ -810,74 +803,55 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .ll-swatch{display:flex;align-items:center;gap:0.6rem;font-family:'DM Mono',monospace;font-size:11px;color:#4a4845}
 .ll-swatch i{width:42px;height:42px;border:1px solid rgba(0,0,0,0.08)}
 
-/* ---- Receipt App demo ---- */
-.rcpt-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:2rem;align-items:start;margin:1.5rem 0;padding:2rem;border:1px solid #e2e0da;background:#ecebe6}
-.rcpt-stage{position:relative;display:flex;flex-direction:column;align-items:center;min-height:560px;user-select:none;-webkit-user-select:none}
-.rcpt-printer{position:relative;z-index:3;width:min(312px,100%);height:58px;border-radius:16px 16px 10px 10px;background:linear-gradient(#323230,#1c1c1b);box-shadow:0 14px 28px rgba(0,0,0,0.18),inset 0 1px 0 rgba(255,255,255,0.12)}
-.rcpt-slot{position:absolute;left:28px;right:28px;bottom:12px;height:7px;border-radius:4px;background:#080808;box-shadow:inset 0 2px 3px rgba(0,0,0,0.9)}
-.rcpt-led{position:absolute;right:20px;top:15px;width:7px;height:7px;border-radius:50%;background:#8fd18b;box-shadow:0 0 6px rgba(143,209,139,0.7);transition:background 0.2s}
-.rcpt-demo.is-printing .rcpt-led{background:#f2b64c;box-shadow:0 0 8px rgba(242,182,76,0.9)}
-.rcpt-brand{position:absolute;left:22px;top:13px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;color:rgba(255,255,255,0.45)}
-.rcpt-feed{position:relative;z-index:2;width:min(284px,calc(100% - 28px));margin-top:-12px;padding:0 14px 18px;overflow:hidden}
-.rcpt-feed.is-pulling{overflow:visible}
-.rcpt-stub{height:20px;background:#f6f4ee;clip-path:polygon(0 0,100% 0,100% 14px,95% 20px,90% 14px,85% 20px,80% 14px,75% 20px,70% 14px,65% 20px,60% 14px,55% 20px,50% 14px,45% 20px,40% 14px,35% 20px,30% 14px,25% 20px,20% 14px,15% 20px,10% 14px,5% 20px,0 14px)}
-.rcpt-paper{position:relative;padding:26px 18px 22px;background:#fbfaf6;background-image:radial-gradient(rgba(0,0,0,0.025) 1px,transparent 1px),linear-gradient(#fbfaf6,#f6f4ee);background-size:3px 3px,100% 100%;color:#232322;font:12px/1.55 'DM Mono',monospace;box-shadow:0 10px 18px rgba(0,0,0,0.09)}
-.rcpt-paper.is-pulling .rcpt-perf{border-top-color:rgba(35,35,34,0.7)}
-.rcpt-paper::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:7px;background:linear-gradient(135deg,#f6f4ee 50%,transparent 50%) 0 0/10px 7px repeat-x,linear-gradient(-135deg,#f6f4ee 50%,transparent 50%) 0 0/10px 7px repeat-x}
-.rcpt-perf{position:absolute;left:0;right:0;top:9px;border-top:1px dashed rgba(35,35,34,0.25)}
-.rcpt-perf::after{content:'tear here';position:absolute;right:6px;top:-8px;background:#fbfaf6;padding:0 4px;font-size:8px;letter-spacing:0.14em;color:rgba(35,35,34,0.4);text-transform:uppercase}
-.rcpt-head{text-align:center;margin-bottom:10px}
-.rcpt-head strong{display:block;font-size:15px;letter-spacing:0.32em;font-weight:500}
-.rcpt-meta{display:flex;justify-content:space-between;font-size:10px;color:#5b5a57}
-.rcpt-rule{border:none;border-top:1px dashed rgba(35,35,34,0.4);margin:9px 0}
-.rcpt-items{list-style:none;margin:0;padding:0}
-.rcpt-item{overflow:hidden}
-.rcpt-item button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;width:100%;padding:3px 0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:2px}
-.rcpt-item button:hover{background:rgba(0,0,0,0.04)}
-.rcpt-item button:focus-visible{outline:1px solid #232322;outline-offset:1px}
-.rcpt-item .box{white-space:pre}
-.rcpt-item .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rcpt-item .cat{font-size:9px;letter-spacing:0.08em;color:#6e6d69;align-self:center}
-.rcpt-item.is-done .txt{text-decoration:line-through;text-decoration-thickness:1px;color:#8d8c88}
-.rcpt-item.is-new{animation:rcpt-line 0.42s steps(6,end) both}
-@keyframes rcpt-line{from{max-height:0}to{max-height:2.2em}}
-.rcpt-total{display:flex;justify-content:space-between;font-size:11px}
-.rcpt-thanks{text-align:center;font-size:10px;letter-spacing:0.18em;margin:10px 0 8px}
-.rcpt-barcode{height:28px;margin:0 auto;width:72%;background:repeating-linear-gradient(90deg,#232322 0 2px,transparent 2px 3px,#232322 3px 4px,transparent 4px 7px,#232322 7px 10px,transparent 10px 11px)}
-.rcpt-empty{position:relative;z-index:1;margin-top:40px;white-space:pre-line;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8a8784;text-align:center}
-.rcpt-torn{position:absolute;z-index:4;margin:0;pointer-events:none}
-.rcpt-panel{display:flex;flex-direction:column;gap:1rem}
-.rcpt-panel h4{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;color:#8a8784;font-weight:500;margin:0}
-.rcpt-form{display:flex;flex-direction:column;gap:0.5rem}
-.rcpt-form .row{display:flex;gap:0.5rem}
-.rcpt-input,.rcpt-select{min-height:44px;padding:0 0.75rem;border:1px solid #cfccc5;background:#fff;font:16px 'DM Sans',sans-serif;color:#0f0e0c;border-radius:0}
-.rcpt-input{flex:1;min-width:0}
-.rcpt-select{font-size:13px}
-.rcpt-btn{min-height:44px;padding:0 1rem;border:1px solid #1d1d1b;background:#1d1d1b;color:#fbfaf6;font:500 11px 'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:background 0.18s,color 0.18s}
-.rcpt-btn:hover{background:#3a3a38}
-.rcpt-btn.ghost{background:transparent;color:#1d1d1b}
-.rcpt-btn.ghost:hover{background:rgba(29,29,27,0.06)}
-.rcpt-btn:focus-visible,.rcpt-input:focus-visible,.rcpt-select:focus-visible{outline:2px solid #1d1d1b;outline-offset:2px}
-.rcpt-btn[disabled]{opacity:0.4;cursor:default}
-.rcpt-actions{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
-.rcpt-actions .wide{grid-column:1/-1}
-.rcpt-note{font-size:12px !important;color:#8a8784 !important;line-height:1.55 !important}
-.rcpt-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;color:#8a8784}
-
+/* ---- Receipt App: real screenshots, videos, playground ---- */
+.rc-figure{margin:1.5rem 0}
+.rc-figure figcaption{font-size:12px;color:#8a8784;line-height:1.5;margin-top:0.6rem}
+.rc-hero{display:block;width:100%;height:auto;border:1px solid #e2e0da}
+.rc-plate{display:flex;align-items:center;justify-content:center;padding:clamp(1rem,2.6vw,1.75rem);background:#f3e7d6;border:1px solid #e8dcc8}
+.rc-plate img{display:block;max-width:100%;height:auto;width:auto}
+.rc-plate.rc-tall img,.rc-tall .rc-plate img,figure.rc-tall img{max-height:620px}
+.rc-plate img.rc-narrow{max-height:420px}
+.rc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.5rem 0;align-items:start}
+.rc-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rc-grid .rc-figure{margin:0}
+.rc-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:clamp(1.5rem,3vw,2.5rem);align-items:start;margin:1.5rem 0}
+.rc-split.rc-split-left{grid-template-columns:minmax(240px,1fr) minmax(0,1fr)}
+.rc-split>.rc-figure{margin:0}
+.rc-video{position:relative;aspect-ratio:4/5;overflow:hidden;background:#f3e7d6;border:1px solid #e8dcc8}
+.rc-video.square{aspect-ratio:1/1}
+.rc-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rc-play{position:absolute;left:0.75rem;bottom:0.75rem;min-height:36px;min-width:72px;padding:0 0.85rem;border:1px solid rgba(29,29,27,0.35);background:rgba(251,250,246,0.92);color:#1d1d1b;font:500 10px 'DM Mono',monospace;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:background 0.18s}
+.rc-play:hover{background:#fff}
+.rc-play:focus-visible{outline:2px solid #1d1d1b;outline-offset:2px}
+.rc-edge{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 120px}
+.rc-tab .rc-plate{padding:1rem 0.75rem}
+.rc-tab .rc-plate img{max-height:300px}
+.rc-evo-wide img{display:block;width:100%;height:auto;border:1px solid #e8dcc8}
+.rc-evo-cards{display:none}
+.rc-versions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
+.rc-versions>div{border-top:1px solid #1d1d1b;padding-top:0.9rem}
+.rc-versions h4{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.08em;font-weight:500;color:var(--case-accent);margin-bottom:0.5rem}
+.rc-versions p{font-size:13px !important;line-height:1.65 !important}
+.rc-footnote{font-family:'DM Mono',monospace;font-size:11px !important;color:#8a8784 !important;line-height:1.7 !important}
+.rc-footnote a{color:#1d1d1b}
+.rc-playground{margin:1.5rem 0;border:1px solid #e2e0da;background:#eae2d4}
+.rc-playground iframe{display:block;width:100%;height:clamp(620px,85vh,880px);border:0}
 @media (max-width: 1100px){
-  .rcpt-demo{grid-template-columns:minmax(0,1fr)}
-  .version-row{grid-template-columns:minmax(0,1fr)}
+  .rc-versions{grid-template-columns:minmax(0,1fr)}
+  .rc-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width: 760px){
-  .rcpt-demo{padding:1.25rem}
   .asset-grid,.asset-grid.two,.quote-row{grid-template-columns:minmax(0,1fr)}
   .mechanic-map{grid-template-columns:minmax(0,1fr)}
   .mechanic-map>div:nth-child(odd){border-bottom:none;padding-bottom:0.2rem}
   .system-map{display:none}
   .system-list{display:block;columns:1}
-}
-@media (prefers-reduced-motion: reduce){
-  .rcpt-item.is-new{animation:none}
+  .rc-grid,.rc-grid.three,.rc-split,.rc-split.rc-split-left,.rc-edge{grid-template-columns:minmax(0,1fr)}
+  .rc-plate.rc-tall img,.rc-tall .rc-plate img,figure.rc-tall img{max-height:520px}
+  .rc-evo-wide{display:none}
+  .rc-evo-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin:1.5rem 0}
+  .rc-evo-cards .rc-figure{margin:0}
+  .rc-playground iframe{height:clamp(560px,80vh,760px)}
 }
 </style>
 <link rel="stylesheet" href="home-hero.css">
@@ -2455,13 +2429,10 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   </div>
 </section>
 
-<!-- =====================================================================
-     RECEIPT APP — independent product case study
-     Images fill themselves: add files under suki_portfolio_assets/receipt-app/
-     with the names shown in each dashed slot (.png, .jpg or .webp).
-     Text marked "To add" (class edit-note / edit-inline, data-edit="…") is yours to write.
-     ===================================================================== -->
 <section id="receipt-detail">
+  <!-- RECEIPT APP: independent product case study.
+       Assets: suki_portfolio_assets/receipt-app/ (Receipt 3.0.0, English sample data, captured from the real app).
+       Text marked "To add" (class edit-note / edit-inline, data-edit="...") still needs your input. -->
   <button class="back-btn" onclick="showMain('projects')">&larr; BACK TO WORK</button>
   <aside class="case-nav" aria-label="Receipt App case study navigation">
     <div class="case-nav-label">CASE STUDY</div>
@@ -2471,7 +2442,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   <div class="detail-hero">
     <div class="detail-tag">Independent Product</div>
     <h1 class="detail-title">Receipt App &mdash; Desktop Productivity &amp; Interactive Design</h1>
-    <p class="detail-subtitle">A receipt-inspired desktop to-do app that turns everyday task management into a playful, tactile experience: the day&rsquo;s tasks are printed, checked off and torn away, like a physical receipt.</p>
+    <p class="detail-subtitle">A desktop to-do list you can tear. Receipt turns a day&rsquo;s work into a small thermal-paper slip that lives on the desktop: tasks are ticked in place, torn away a section at a time, and a new day prints a fresh slip.</p>
     <div class="case-tags">
       <span class="case-tag">Independent Product</span>
       <span class="case-tag">Product Design</span>
@@ -2486,133 +2457,210 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
     <div><div class="meta-label">PROJECT TYPE</div><div class="meta-val">Independent product</div></div>
     <div><div class="meta-label">ROLE</div><div class="meta-val">Product Designer &amp; Developer</div></div>
     <div><div class="meta-label">PLATFORM</div><div class="meta-val">macOS &amp; Windows</div></div>
-    <div><div class="meta-label">STATUS</div><div class="meta-val">Released &middot; paid, updates free for buyers</div></div>
-    <div><div class="meta-label">TIMELINE</div><div class="meta-val"><span class="edit-inline" data-edit="receipt-timeline">To add: first release &ndash; current version</span></div></div>
-    <div><div class="meta-label">BUILT WITH</div><div class="meta-val"><span class="edit-inline" data-edit="receipt-stack">To add: framework and tools</span></div></div>
+    <div><div class="meta-label">SCOPE</div><div class="meta-val">Concept, interaction design, visual system, engineering, release packaging, commercialisation</div></div>
+    <div><div class="meta-label">BUILT WITH</div><div class="meta-val">React, TypeScript, three.js, Electron</div></div>
+    <div><div class="meta-label">TIMELINE</div><div class="meta-val"><span class="edit-inline" data-edit="receipt-timeline">To add: first release &ndash; 3.0.0</span></div></div>
   </div>
   <p class="confidential-note">A real product rather than a concept: designed, built, released and supported end to end by me, with paying users on macOS and Windows.</p>
 
-  <figure class="asset-slot hero" data-src="suki_portfolio_assets/receipt-app/hero" data-alt="Receipt App on a desktop with today&rsquo;s receipt printed" data-need="Hero: the app on a real desktop, today&rsquo;s receipt printed &middot; 2400&times;1350 or larger"></figure>
+  <figure class="rc-figure">
+    <img class="rc-hero" src="suki_portfolio_assets/receipt-app/receipt-hero.webp" width="2880" height="1620" decoding="async" alt="Receipt on a desktop: the printer feeding today&rsquo;s receipt, the full receipt with a 60% total, and the LOG panel with torn-off recovery and receipt history.">
+    <figcaption>Receipt 3.0.0 with sample data: the printer, today&rsquo;s receipt and LOG.</figcaption>
+  </figure>
 
   <div class="detail-section">
-    <h2>Concept &amp; Motivation</h2>
-    <p>Receipt App treats a to-do list as an object rather than a form. Each day starts with a freshly printed receipt; tasks are ticked off as the day goes on, and the finished receipt is torn away.</p>
-    <p class="edit-note" data-edit="receipt-motivation">What prompted you to build it: the habit or moment that started the idea, and who it is for.</p>
+    <h2>The Concept</h2>
+    <div class="rc-split">
+      <div>
+        <p>Receipt turns a day&rsquo;s work into a small thermal-paper slip that lives on the desktop. Tasks can be split into Morning, Afternoon and Evening, ticked in place and torn away as a section. A new day prints a fresh slip. Past tasks and torn sections remain available in LOG.</p>
+        <p>I designed and developed Receipt end to end. I wanted a to-do list that made finishing something feel tangible while staying small enough to live beside the rest of someone&rsquo;s work.</p>
+      </div>
+      <figure class="rc-figure rc-plate rc-tall">
+        <img src="suki_portfolio_assets/receipt-app/screenshots/daily-receipt.webp" width="720" height="1550" loading="lazy" decoding="async" alt="A day part-way through: three tasks struck through with completion times, and a 60% total.">
+      </figure>
+    </div>
   </div>
 
   <div class="detail-section">
-    <h2>Rethinking the To-do List</h2>
-    <h3>What would it feel like if finishing the day&rsquo;s tasks were something you could hold?</h3>
-    <p>Conventional task managers present a to-do list as a productivity interface. Receipt App recreates the experience of printing, checking off and tearing away a physical receipt, so finishing a task, and a day, has a tangible moment of its own.</p>
-    <p class="edit-note" data-edit="receipt-problem">The specific frustrations with existing to-do apps that Receipt App answers: your own observations, or quotes from users (with permission). Please don&rsquo;t add research you didn&rsquo;t run.</p>
+    <h2>Why Paper</h2>
+    <h3>A to-do list as an object rather than a form.</h3>
+    <p>A receipt is a familiar, compact information layout. It gives a date, a list and a total an immediate hierarchy. I borrowed that structure for the date, scheduled tasks and completion count. Perforations show where sections can separate. Thermal typography, serrated edges, ink texture and a barcode make the format recognisable at a glance.</p>
+    <div class="rc-grid">
+      <figure class="rc-figure">
+        <div class="rc-plate"><img src="suki_portfolio_assets/receipt-app/screenshots/morning-afternoon.webp" width="720" height="532" loading="lazy" decoding="async" alt="Morning and Afternoon sections with times, task dots, completion times and section counts."></div>
+        <figcaption>Sections, a time column and per-section counts.</figcaption>
+      </figure>
+      <figure class="rc-figure">
+        <div class="rc-plate"><img src="suki_portfolio_assets/receipt-app/screenshots/completion-summary.webp" width="720" height="546" loading="lazy" decoding="async" alt="The receipt total: 60%, 3 of 5 done, with a thermal barcode and the line One day at a time."></div>
+        <figcaption>The total, barcode and footer close the day like a till receipt.</figcaption>
+      </figure>
+    </div>
+    <p class="edit-note" data-edit="receipt-problem">Optional: what frustrated you about conventional to-do apps, in your own words or a user&rsquo;s (with permission).</p>
   </div>
 
   <div class="detail-section">
     <h2>Receipt-Inspired Interaction Design</h2>
-    <p>Three physical gestures carry the whole product.</p>
+    <p>Three physical gestures carry the product, and every state change appears as a mark on the paper itself.</p>
     <div class="principle-grid">
-      <div class="principle-card center-card"><h4>01 / Print</h4><p>Every day begins with a receipt printing out, with its own animation and sound.</p></div>
-      <div class="principle-card center-card"><h4>02 / Check</h4><p>Tasks are ticked off line by line, like items on a receipt.</p></div>
-      <div class="principle-card center-card"><h4>03 / Tear</h4><p>A finished receipt is torn away with an interactive tearing animation.</p></div>
+      <div class="principle-card center-card"><h4>01 / Print</h4><p>A new day prints a fresh slip, with its own animation and sound.</p></div>
+      <div class="principle-card center-card"><h4>02 / Check</h4><p>Checking a task strikes through its text and records the completion time.</p></div>
+      <div class="principle-card center-card"><h4>03 / Tear</h4><p>Sections tear away along their perforations; torn work stays recoverable in LOG.</p></div>
     </div>
+    <div class="rc-grid">
+      <figure class="rc-figure">
+        <div class="rc-video"><video src="suki_portfolio_assets/receipt-app/videos/print-receipt.mp4" poster="suki_portfolio_assets/receipt-app/videos/print-receipt-poster.webp" muted playsinline preload="none" aria-label="The printer feeding out today&rsquo;s receipt when the app opens."></video><button class="rc-play" type="button">Play</button></div>
+        <figcaption>Print: the receipt feeds out on first open.</figcaption>
+      </figure>
+      <figure class="rc-figure">
+        <div class="rc-video"><video src="suki_portfolio_assets/receipt-app/videos/add-task.mp4" poster="suki_portfolio_assets/receipt-app/videos/add-task-poster.webp" muted playsinline preload="none" aria-label="Typing a new task inline on the receipt and adding it to the Morning section."></video><button class="rc-play" type="button">Play</button></div>
+        <figcaption>Add: tasks are typed straight onto the paper.</figcaption>
+      </figure>
+      <figure class="rc-figure">
+        <div class="rc-video"><video src="suki_portfolio_assets/receipt-app/videos/check-task.mp4" poster="suki_portfolio_assets/receipt-app/videos/check-task-poster.webp" muted playsinline preload="none" aria-label="Checking off a task: a strike-through, a completion time and the total recalculating."></video><button class="rc-play" type="button">Play</button></div>
+        <figcaption>Check: a strike-through, a completion time and a new total.</figcaption>
+      </figure>
+      <figure class="rc-figure">
+        <div class="rc-video"><video src="suki_portfolio_assets/receipt-app/videos/tear-paper.mp4" poster="suki_portfolio_assets/receipt-app/videos/tear-paper-poster.webp" muted playsinline preload="none" aria-label="Tearing the Morning section off along both seams; the piece curls and falls away."></video><button class="rc-play" type="button">Play</button></div>
+        <figcaption>Tear: both seams release, then the piece curls and falls.</figcaption>
+      </figure>
+    </div>
+    <div class="rc-grid">
+      <figure class="rc-figure">
+        <div class="rc-plate"><img src="suki_portfolio_assets/receipt-app/screenshots/task-creation.webp" width="720" height="432" loading="lazy" decoding="async" alt="Inline task entry in the Morning section before the task is saved."></div>
+        <figcaption>Inline entry, before the task is saved.</figcaption>
+      </figure>
+      <figure class="rc-figure">
+        <div class="rc-plate"><img class="rc-narrow" src="suki_portfolio_assets/receipt-app/screenshots/task-status-menu.webp" width="358" height="548" loading="lazy" decoding="async" alt="Task menu: move to Morning, Afternoon or Evening; status To do, In progress, Waiting or To confirm; repeat every day; delete."></div>
+        <figcaption>The task menu: section, workflow status and daily repeat.</figcaption>
+      </figure>
+    </div>
+  </div>
 
-    <h3>Try it</h3>
-    <div class="rcpt-demo" data-receipt-demo>
-      <div class="rcpt-stage">
-        <div class="rcpt-printer" aria-hidden="true"><span class="rcpt-brand">RECEIPT</span><span class="rcpt-led"></span><span class="rcpt-slot"></span></div>
-        <div class="rcpt-feed"></div>
-        <p class="rcpt-empty" hidden>Receipt torn off.<br>Print today&rsquo;s receipt to start again.</p>
+  <div class="detail-section">
+    <h2>Making the Gesture Feel Physical</h2>
+    <p>The tear begins at a perforation. Its tip follows the pointer across the paper while the attached edge bends under tension. Once both seams are free, the section follows the pointer, curls and falls. The gesture can be paused and resumes where the paper was left, so the user decides when to finish the tear.</p>
+    <p>Removing a section changes what is on the desk. LOG, Undo and Reprint give people ways to recover the work while keeping the feeling of lifting a piece of paper away. Today&rsquo;s completion total still includes completed tasks on torn sections.</p>
+    <div class="rc-split rc-split-left">
+      <figure class="rc-figure rc-plate">
+        <img src="suki_portfolio_assets/receipt-app/screenshots/receipt-history.webp" width="720" height="832" loading="lazy" decoding="async" alt="LOG panel: one torn-off section ready to recover, and past receipts grouped by date.">
+      </figure>
+      <div>
+        <h3>Recovery without losing the gesture</h3>
+        <p>LOG keeps torn-off sections ready to restore, alongside past receipts grouped by date.</p>
       </div>
-      <div class="rcpt-panel">
-        <form class="rcpt-form" novalidate>
-          <label class="rcpt-label" for="rcpt-new">ADD A SAMPLE TASK</label>
-          <input class="rcpt-input" id="rcpt-new" type="text" maxlength="28" placeholder="e.g. Water the plants" autocomplete="off">
-          <div class="row">
-            <select class="rcpt-select" aria-label="Category">
-              <option value="WORK">Work</option>
-              <option value="HOME">Home</option>
-              <option value="LIFE">Life</option>
-            </select>
-            <button class="rcpt-btn" type="submit" style="flex:1">Add</button>
-          </div>
-        </form>
-        <div class="rcpt-actions">
-          <button class="rcpt-btn wide" type="button" data-act="print">Print today&rsquo;s receipt</button>
-          <button class="rcpt-btn ghost" type="button" data-act="tear">Tear off</button>
-          <button class="rcpt-btn ghost" type="button" data-act="reset">Reset demo</button>
-          <button class="rcpt-btn ghost wide" type="button" data-act="sound" aria-pressed="true">Sound: on</button>
-        </div>
-        <p class="rcpt-note">Click a line to check it off. Drag the receipt down past the tear line to tear it off. Sample tasks; &#8635; marks a daily recurring task.</p>
-        <p class="rcpt-note">A lightweight web recreation of the app&rsquo;s core interactions for this page, not the shipped app.</p>
-        <div class="rcpt-live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
-      </div>
+    </div>
+    <h3>Out of the way, never out of reach</h3>
+    <p>The window can stay on top or tuck into a small paper tab at a screen edge. The tab keeps a visible way back to the receipt when the user wants the desktop space. A one-list view keeps the paper interaction for people who prefer to organise the day without time grouping.</p>
+    <div class="rc-grid rc-edge">
+      <figure class="rc-figure">
+        <div class="rc-video square"><video src="suki_portfolio_assets/receipt-app/videos/edge-hide.mp4" poster="suki_portfolio_assets/receipt-app/videos/edge-hide-poster.webp" muted playsinline preload="none" aria-label="Dragging the receipt window to the right screen edge, where it becomes a paper tab."></video><button class="rc-play" type="button">Play</button></div>
+        <figcaption>Drag to the edge: the window becomes a tab.</figcaption>
+      </figure>
+      <figure class="rc-figure">
+        <div class="rc-video square"><video src="suki_portfolio_assets/receipt-app/videos/edge-restore.mp4" poster="suki_portfolio_assets/receipt-app/videos/edge-restore-poster.webp" muted playsinline preload="none" aria-label="Activating the paper tab at the screen edge restores the receipt window."></video><button class="rc-play" type="button">Play</button></div>
+        <figcaption>Open the tab: the receipt comes back.</figcaption>
+      </figure>
+      <figure class="rc-figure rc-tab">
+        <div class="rc-plate"><img src="suki_portfolio_assets/receipt-app/screenshots/edge-hide-tab.webp" width="64" height="580" loading="lazy" decoding="async" alt="The paper tab at the screen edge, showing Today&rsquo;s receipt and 1/5 done."></div>
+        <figcaption>The tab itself.</figcaption>
+      </figure>
     </div>
   </div>
 
   <div class="detail-section">
     <h2>Visual Design &amp; Micro-interactions</h2>
-    <p>The interface borrows from printed receipts, with paper textures and torn edges. Every action gets a small physical response.</p>
-    <ul class="detail-list">
-      <li>Receipt-inspired user interface</li>
-      <li>Interactive receipt tearing animation</li>
-      <li>Daily receipt printing animation and sound effects</li>
-      <li>Drag-to-hide: the app tucks away at the edge of the screen</li>
-    </ul>
-    <div class="asset-grid">
-      <figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/receipt-closeup" data-alt="Close-up of the receipt interface" data-need="Close-up of the receipt: type, paper texture, edges"></figure>
-      <figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/tear" data-alt="The receipt tearing interaction" data-need="The tear in progress (a still, or an animated WebP)"></figure>
-      <figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/drag-to-hide" data-alt="The app hidden at the screen edge" data-need="Drag-to-hide at the screen edge"></figure>
+    <p>The thermal and vintage themes share the same hierarchy: the thermal theme uses a light cream paper, the vintage theme a warmer kraft paper. State changes appear in the marks on the receipt itself, from the strike-through of a finished task to the printed total.</p>
+    <div class="rc-grid three">
+      <figure class="rc-figure">
+        <div class="rc-plate rc-tall"><img src="suki_portfolio_assets/receipt-app/screenshots/receipt-default.webp" width="720" height="1550" loading="lazy" decoding="async" alt="The receipt in the Thermal theme on cream paper."></div>
+        <figcaption>Thermal.</figcaption>
+      </figure>
+      <figure class="rc-figure">
+        <div class="rc-plate rc-tall"><img src="suki_portfolio_assets/receipt-app/screenshots/vintage-paper.webp" width="720" height="1550" loading="lazy" decoding="async" alt="The same receipt in the Vintage theme on kraft paper."></div>
+        <figcaption>Vintage.</figcaption>
+      </figure>
+      <figure class="rc-figure">
+        <div class="rc-plate rc-tall"><img src="suki_portfolio_assets/receipt-app/screenshots/thermal-printing.webp" width="812" height="920" loading="lazy" decoding="async" alt="A still from the printing animation: the receipt emerging from a silver printer."></div>
+        <figcaption>A still from the daily printing animation.</figcaption>
+      </figure>
     </div>
-    <p class="edit-note" data-edit="receipt-visual">Typography, colour and texture decisions, and how the sound and animation timing were tuned.</p>
   </div>
 
   <div class="detail-section">
-    <h2>Development &amp; Technical Implementation</h2>
-    <p>Behind the playful surface, Receipt App is a complete desktop product:</p>
-    <ul class="detail-list">
-      <li>Recurring daily tasks</li>
-      <li>System calendar integration</li>
-      <li>Customisable task categories</li>
-      <li>Task history and recovery</li>
-      <li>Bilingual interface</li>
-      <li>macOS and Windows builds; on macOS, separate builds for Apple Silicon and Intel</li>
-    </ul>
-    <div class="asset-grid two">
-      <figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/calendar" data-alt="Calendar integration" data-need="Calendar integration"></figure>
-      <figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/history" data-alt="Task history and recovery" data-need="History and recovery, or categories"></figure>
+    <h2>Building the Paper and the Desktop App</h2>
+    <p>The interface is built in React and TypeScript. React provides real focusable controls, text editors and menus positioned above the paper. Layout code measures and wraps text, lays out sections and perforations, and keeps the controls aligned with the render.</p>
+    <p>Three.js renders the paper as deformable meshes. Canvas draws the printed ink, including the tasks and totals, into textures mapped onto those meshes. A position-based solver uses pins, stretch and bending constraints, and a compliant pointer attachment to control how the paper peels and falls. A shader adds fibres, ink variation and torn edges. A render-on-demand loop updates the scene only while it is moving or has changed, and Web Audio generates the printer, pen and paper sounds.</p>
+    <p>Electron provides the transparent desktop window, screen-edge behaviour, local storage and calendar integration. A restricted preload bridge keeps those capabilities separate from the renderer. Receipts are stored in a local JSON file with atomic writes and a rotating backup.</p>
+    <div class="rc-split rc-split-left">
+      <figure class="rc-figure rc-plate">
+        <img src="suki_portfolio_assets/receipt-app/screenshots/settings.webp" width="720" height="706" loading="lazy" decoding="async" alt="Settings: language, group by time, hide Dock icon, drag to hide, calendar integration and daily repeats.">
+      </figure>
+      <div>
+        <figure class="rc-figure">
+          <div class="rc-plate"><img src="suki_portfolio_assets/receipt-app/screenshots/recurring-tasks.webp" width="672" height="128" loading="lazy" decoding="async" alt="A daily repeat template: Walk around the block, 18:30, Evening."></div>
+          <figcaption>Recurring tasks come from daily repeat templates.</figcaption>
+        </figure>
+        <figure class="rc-figure">
+          <div class="rc-plate"><img src="suki_portfolio_assets/receipt-app/screenshots/calendar-ics-import.webp" width="672" height="238" loading="lazy" decoding="async" alt="Calendar integration after importing one event from an ICS file."></div>
+          <figcaption>Calendar import, shown with a sample ICS file.</figcaption>
+        </figure>
+      </div>
     </div>
-    <p class="edit-note" data-edit="receipt-tech">Tech stack and architecture (how printing, history and calendar sync work), and the hardest engineering problem you solved.</p>
   </div>
 
   <div class="detail-section">
     <h2>From 1.0 to 3.0</h2>
-    <p>How the product changed across major versions.</p>
-    <div class="version-row">
-      <div class="version-card"><h4>VERSION 1.0</h4><figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/v1" data-alt="Receipt App version 1.0" data-need="v1.0 screenshot"></figure><p class="edit-note" data-edit="receipt-v1">What 1.0 shipped with.</p></div>
-      <div class="version-card"><h4>VERSION 2.0</h4><figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/v2" data-alt="Receipt App version 2.0" data-need="v2.0 screenshot"></figure><p class="edit-note" data-edit="receipt-v2">What changed in 2.0, and why.</p></div>
-      <div class="version-card"><h4>VERSION 3.0</h4><figure class="asset-slot" data-src="suki_portfolio_assets/receipt-app/v3" data-alt="Receipt App version 3.0" data-need="v3.0 screenshot"></figure><p class="edit-note" data-edit="receipt-v3">What changed in 3.0, and why.</p></div>
+    <figure class="rc-figure rc-evo-wide">
+      <img src="suki_portfolio_assets/receipt-app/receipt-evolution.webp" width="2880" height="1760" loading="lazy" decoding="async" alt="How the receipt evolved: 1.0.0, the 2.0 archive, 2.0.1 and 3.0.0 side by side, each with a one-line summary.">
+    </figure>
+    <div class="rc-evo-cards">
+      <figure class="rc-figure"><div class="rc-plate rc-tall"><img src="suki_portfolio_assets/receipt-app/evolution/v1-0-0.webp" width="720" height="1636" loading="lazy" decoding="async" alt="Receipt 1.0.0."></div><figcaption>1.0.0</figcaption></figure>
+      <figure class="rc-figure"><div class="rc-plate rc-tall"><img src="suki_portfolio_assets/receipt-app/evolution/v2-0-1.webp" width="720" height="1636" loading="lazy" decoding="async" alt="Receipt 2.0.1."></div><figcaption>2.0 archive and 2.0.1</figcaption></figure>
+      <figure class="rc-figure"><div class="rc-plate rc-tall"><img src="suki_portfolio_assets/receipt-app/evolution/v3-0-0.webp" width="720" height="1550" loading="lazy" decoding="async" alt="Receipt 3.0.0."></div><figcaption>3.0.0</figcaption></figure>
     </div>
+    <div class="rc-versions">
+      <div><h4>1.0.0</h4><p>Established the core interaction: time sections, two paper themes and pointer-driven tearing, with LOG recovery for torn sections.</p></div>
+      <div><h4>2.0 &middot; 2.0.1</h4><p>Focused on window behaviour. Edge hiding, a small paper tab and desktop settings made the app easier to keep nearby. In 2.0.1, edge detection was refined around the cursor, the visible receipt, taskbar and Dock geometry, and multi-monitor layouts, and packaging added signature and architecture checks for Mac distribution.</p></div>
+      <div><h4>3.0.0</h4><p>Made the receipt useful across days: a printing animation, recurring tasks, calendar import, date-based history and English/Simplified Chinese switching. Simpler section rules, with Settings and LOG unified beneath the toolbar. Data migration preserves tasks, completion details, history and preferences when existing users upgrade.</p></div>
+    </div>
+    <p class="rc-footnote">All captures come from the respective source builds with the same sample data; dates on the receipts are capture dates, not release dates. The archive labelled 2.0 reports 1.0.0 as its internal version.</p>
   </div>
 
   <div class="detail-section">
     <h2>User Feedback &amp; Iteration</h2>
-    <p>Receipt App has users on macOS and Windows, including Windows&nbsp;11, and their feedback and bug reports shape each release.</p>
+    <p>Receipt has users on macOS and Windows, including Windows&nbsp;11, and their feedback and bug reports shape each release.</p>
     <div class="quote-row">
       <div class="quote-slot" data-edit="receipt-quote-1"><strong>REAL USER QUOTE</strong>Add a real quote from a user, with their permission.</div>
       <div class="quote-slot" data-edit="receipt-quote-2"><strong>REAL USER QUOTE</strong>Add a second quote, or remove this slot.</div>
     </div>
-    <p class="edit-note" data-edit="receipt-iterations">Two or three &ldquo;we heard &rarr; we changed&rdquo; examples: the feedback, and the release that answered it.</p>
+    <p class="edit-note" data-edit="receipt-iterations">Two &ldquo;we heard &rarr; we changed&rdquo; examples. Candidates from support: macOS download warnings, and a minimise fallback that could look like edge hiding. Add how each was reported and fixed (anonymised), or a consented quote.</p>
   </div>
 
   <div class="detail-section">
-    <h2>Launch &amp; Commercialisation</h2>
-    <p>Receipt App is sold as a paid download; buyers receive every update free. New versions are announced on Xiaohongshu.</p>
-    <p class="edit-note" data-edit="receipt-launch">Launch date, pricing model, where it&rsquo;s sold, and any results you&rsquo;re happy to share. Real numbers only.</p>
+    <h2>Release &amp; Commercialisation</h2>
+    <p>I took the product through release and commercialisation. Release builds include separate Apple silicon and Intel DMGs, and Windows x64 installer and portable builds. The app keeps its local data location across versions, so upgrades carry people&rsquo;s receipts forward.</p>
+    <p>Receipt is sold as a paid download, and buyers receive every update free. New versions are announced on Xiaohongshu.</p>
+    <p class="edit-note" data-edit="receipt-launch">Public launch date, sales channel, pricing model and the product link you&rsquo;d like to show. Add downloads, sales or other outcomes only if you choose to publish them.</p>
   </div>
 
   <div class="detail-section">
     <h2>Key Learnings &amp; Reflections</h2>
     <p class="edit-note" data-edit="receipt-learnings">What building, shipping and supporting a paid product taught you as a designer and as a developer, and what you would do differently.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Try the Receipt</h2>
+    <p>The playground runs Receipt&rsquo;s original React, three.js and canvas renderer in a sandboxed frame, with sample data that resets on reload. Nothing is saved or sent anywhere.</p>
+    <ul class="detail-list rc-howto">
+      <li><span>Select <strong>+</strong> to add a task; Enter saves it.</span></li>
+      <li><span>Select a task&rsquo;s dot to check or uncheck it.</span></li>
+      <li><span>Drag a section&rsquo;s scissors toward the right edge, across both seams, to tear it off. With a keyboard, select the scissors and press Right Arrow.</span></li>
+      <li><span><strong>New receipt</strong> prints a blank slip; <strong>Reset</strong> restores the sample.</span></li>
+    </ul>
+    <div class="rc-playground">
+      <iframe src="suki_portfolio_assets/receipt-app/interactive-demo/index.html" title="Receipt App interactive demo" loading="lazy" sandbox="allow-scripts"></iframe>
+    </div>
+    <p class="rc-footnote">Needs a browser with WebGL&nbsp;2. If the receipt doesn&rsquo;t appear, <a href="suki_portfolio_assets/receipt-app/interactive-demo/index.html" target="_blank" rel="noopener noreferrer">open the playground in its own tab</a>.</p>
   </div>
 </section>
 
@@ -3312,7 +3360,7 @@ if(orbCanvas&&orbCtx){
 }
 
 
-// ── INDEPENDENT PRODUCTS: asset slots + Receipt App demo ──
+// ── INDEPENDENT PRODUCTS: asset slots (LifeLedger) + Receipt videos ──
 // Asset slots: each <figure class="asset-slot" data-src="folder/name"> shows
 // folder/name.webp or folder/name.png once that file exists, and a labelled
 // placeholder until then. Images load only when the case study is opened.
@@ -3348,266 +3396,37 @@ if(orbCanvas&&orbCtx){
   };
 })();
 
+// Receipt case-study videos: muted clips that play through once as they come into view
+// (never with reduced motion), pausing while off screen, with a Play / Pause / Replay button.
 (function(){
-  const root=document.querySelector('[data-receipt-demo]');
-  if(!root)return;
-  const stage=root.querySelector('.rcpt-stage');
-  const feed=root.querySelector('.rcpt-feed');
-  const empty=root.querySelector('.rcpt-empty');
-  const form=root.querySelector('.rcpt-form');
-  const input=form.querySelector('.rcpt-input');
-  const select=form.querySelector('.rcpt-select');
-  const live=root.querySelector('.rcpt-live');
-  const btn=act=>root.querySelector(`[data-act="${act}"]`);
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const MAX_TASKS=9, MAX_LEN=28, TEAR_PULL=80;
-  const SAMPLE=[
-    {text:'Plan the day',cat:'WORK',daily:true},
-    {text:'Reply to client email',cat:'WORK',daily:false},
-    {text:'Water the plants',cat:'HOME',daily:true},
-    {text:'Evening walk',cat:'LIFE',daily:false},
-  ];
-  const CATS=['WORK','HOME','LIFE'];
-  let tasks=[], paper=null, receiptNo=0, nextId=1, busy=false, soundOn=true, touched=false, ctx=null, gen=0;
-
-  const fresh=()=>SAMPLE.map(t=>({...t,id:nextId++,done:false}));
-  const say=msg=>{live.textContent='';setTimeout(()=>{live.textContent=msg;},30);};
-  const clean=v=>String(v).replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,MAX_LEN);
-
-  // ── sound: synthesised noise, created only after a click ──
-  function audio(){
-    if(!soundOn)return null;
-    try{
-      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
-      if(ctx.state==='suspended')ctx.resume();
-      return ctx;
-    }catch(e){return null;}
-  }
-  function noise(seconds,shape,freq,q,gain){
-    const a=audio();
-    if(!a)return;
-    const n=Math.max(1,Math.floor(a.sampleRate*seconds));
-    const buf=a.createBuffer(1,n,a.sampleRate);
-    const d=buf.getChannelData(0);
-    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*shape(i/n,i/a.sampleRate);
-    const src=a.createBufferSource();src.buffer=buf;
-    const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
-    const g=a.createGain();g.gain.value=gain;
-    src.connect(f).connect(g).connect(a.destination);
-    src.start();
-  }
-  const STEP=0.0625;
-  const sPrint=s=>noise(s,(p,t)=>{const ph=(t%STEP)/STEP;return (ph<0.65?Math.sin(Math.PI*ph/0.65):0)*Math.min(1,(1-p)*8,p*30);},2600,0.9,0.22);
-  const sLine=()=>sPrint(STEP*5);
-  const sTick=()=>noise(0.035,p=>Math.pow(1-p,6),3800,1.2,0.35);
-  const sTear=()=>noise(0.42,p=>Math.sin(Math.PI*p)*(0.45+0.55*Math.random()*Math.random()),1700,0.7,0.5);
-
-  // ── receipt rendering (text only via textContent) ──
-  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-  function itemLabel(t){return `${t.text}, ${t.cat.toLowerCase()}${t.daily?', daily':''}, ${t.done?'done':'not done'}`;}
-  function renderItem(t){
-    const li=el('li','rcpt-item'+(t.done?' is-done':''));
-    li.dataset.id=t.id;
-    const b=el('button');b.type='button';
-    b.setAttribute('aria-pressed',String(t.done));
-    b.setAttribute('aria-label',itemLabel(t));
-    b.append(el('span','box',t.done?'[x]':'[ ]'),el('span','txt',t.text),el('span','cat',(t.daily?'↻ ':'')+t.cat));
-    li.append(b);
-    return li;
-  }
-  function renderTotal(){
-    if(!paper)return;
-    const done=tasks.filter(t=>t.done).length;
-    paper.querySelector('.rcpt-total span:last-child').textContent=`${done}/${tasks.length}`;
-  }
-  function renderPaper(){
-    const p=el('div','rcpt-paper');
-    p.append(el('div','rcpt-perf'));
-    const head=el('div','rcpt-head');head.append(el('strong',null,'TODAY'));
-    const meta=el('div','rcpt-meta');
-    meta.append(el('span',null,new Date().toLocaleDateString('en-AU',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase()),el('span',null,'No. '+String(receiptNo).padStart(4,'0')));
-    head.append(meta);
-    const list=el('ul','rcpt-items');list.setAttribute('aria-label','Today’s tasks');
-    tasks.forEach(t=>list.append(renderItem(t)));
-    const total=el('div','rcpt-total');total.append(el('span',null,'DONE'),el('span'));
-    p.append(head,el('hr','rcpt-rule'),list,el('hr','rcpt-rule'),total,el('hr','rcpt-rule'),el('div','rcpt-thanks','KEEP GOING'),el('div','rcpt-barcode'));
-    p.querySelector('.rcpt-barcode').setAttribute('aria-hidden','true');
-    return p;
-  }
-  function sync(){
-    btn('tear').disabled=!paper||busy;
-    btn('print').disabled=busy;
-    empty.hidden=!!paper||busy;
-    empty.textContent=receiptNo?'Receipt torn off.\nPrint today\u2019s receipt to start a new day.':'Print today\u2019s receipt to start.';
-  }
-
-  // ── actions ──
-  function print({silent=false,instant=false}={}){
-    if(busy)return Promise.resolve();
-    if(paper){const g=gen;return tear({silent}).then(()=>{if(g===gen)return print({silent,instant});});}
-    // a new day: daily tasks come back unchecked, finished one-offs are cleared
-    tasks=tasks.filter(t=>t.daily||!t.done).map(t=>({...t,done:false}));
-    receiptNo++;
-    feed.replaceChildren();
-    paper=renderPaper();
-    feed.append(paper);
-    renderTotal();
-    if(instant||reduced.matches){sync();if(!silent)say('Today’s receipt printed');return Promise.resolve();}
-    busy=true;root.classList.add('is-printing');sync();
-    const g=gen;
-    const lines=Math.max(10,Math.round(paper.offsetHeight/18));
-    const dur=lines*STEP*1000;
-    if(!silent)sPrint(dur/1000);
-    const anim=paper.animate([{transform:'translateY(-100%)'},{transform:'translateY(0)'}],{duration:dur,easing:`steps(${lines},end)`});
-    return anim.finished.catch(()=>{}).then(()=>{
-      if(g!==gen)return;
-      busy=false;root.classList.remove('is-printing');sync();
-      if(!silent)say('Today’s receipt printed');
+  const label=(btn,video)=>{btn.textContent=video.ended?'Replay':video.paused?'Play':'Pause';};
+  const io='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      const video=en.target;
+      if(en.isIntersecting){
+        if(!reduced.matches&&!video.dataset.done&&!video.dataset.userPaused)video.play().catch(()=>{});
+      }else if(!video.paused){
+        video.pause();
+      }
     });
-  }
-  function tear({silent=false,from=null}={}){
-    if(!paper||busy)return Promise.resolve();
-    busy=true;
-    const g=gen;
-    const hadFocus=paper.contains(document.activeElement);
-    const piece=paper;
-    piece.querySelectorAll('.is-new').forEach(n=>n.classList.remove('is-new'));
-    piece.classList.remove('is-pulling');
-    piece.style.transform='';
-    const sr=stage.getBoundingClientRect(), pr=piece.getBoundingClientRect();
-    paper=null;
-    feed.classList.remove('is-pulling');
-    feed.replaceChildren(el('div','rcpt-stub'));
-    piece.classList.add('rcpt-torn');
-    piece.setAttribute('aria-hidden','true');
-    piece.style.left=(pr.left-sr.left)+'px';
-    piece.style.top=(pr.top-sr.top)+'px';
-    piece.style.width=pr.width+'px';
-    const teeth=[];
-    for(let i=0;i<=20;i++)teeth.push(`${i*5}% ${i%2?12:5}px`);
-    piece.style.clipPath=`polygon(${teeth.join(',')},100% calc(100% + 10px),0 calc(100% + 10px))`;
-    stage.append(piece);
-    const done=tasks.filter(t=>t.done).length, total=tasks.length;
-    if(!silent)sTear();
-    const start=from||'translate(0,0) rotate(0deg)';
-    const frames=reduced.matches
-      ?[{opacity:1},{opacity:0}]
-      :[{transform:start,opacity:1},{transform:'translate(18px,34px) rotate(4deg)',opacity:1,offset:0.25},{transform:'translate(70px,260px) rotate(16deg)',opacity:0}];
-    const anim=piece.animate(frames,{duration:reduced.matches?200:720,easing:'cubic-bezier(.35,0,.65,1)',fill:'forwards'});
-    sync();
-    return anim.finished.catch(()=>{}).then(()=>{
-      piece.remove();
-      if(g!==gen)return;
-      busy=false;sync();
-      if(!silent)say(`Receipt torn off: ${done} of ${total} done`);
-      if(hadFocus)btn('print').focus();
+  },{threshold:0.5}):null;
+  document.querySelectorAll('.rc-video').forEach(box=>{
+    const video=box.querySelector('video'), btn=box.querySelector('.rc-play');
+    if(!video||!btn)return;
+    ['play','pause','ended'].forEach(ev=>video.addEventListener(ev,()=>label(btn,video)));
+    video.addEventListener('ended',()=>{video.dataset.done='1';});
+    btn.addEventListener('click',()=>{
+      if(video.paused||video.ended){delete video.dataset.userPaused;video.play().catch(()=>{});}
+      else{video.dataset.userPaused='1';video.pause();}
     });
-  }
-  function toggle(id){
-    const t=tasks.find(x=>x.id===id);
-    if(!t||!paper)return;
-    t.done=!t.done;
-    const li=paper.querySelector(`.rcpt-item[data-id="${id}"]`);
-    li.classList.toggle('is-done',t.done);
-    li.querySelector('.box').textContent=t.done?'[x]':'[ ]';
-    const b=li.querySelector('button');
-    b.setAttribute('aria-pressed',String(t.done));
-    b.setAttribute('aria-label',itemLabel(t));
-    renderTotal();sTick();
-  }
-  function add(text,cat){
-    text=clean(text);
-    if(!text){say('Type a task first');input.focus();return;}
-    if(tasks.length>=MAX_TASKS){say(`This demo receipt holds ${MAX_TASKS} tasks. Tear it off or reset the demo.`);return;}
-    if(!CATS.includes(cat))cat='WORK';
-    const t={id:nextId++,text,cat,daily:false,done:false};
-    tasks.push(t);
-    input.value='';
-    if(!paper){print();return;}
-    const li=renderItem(t);
-    if(!reduced.matches){
-      li.classList.add('is-new');
-      li.addEventListener('animationend',()=>li.classList.remove('is-new'),{once:true});
-    }
-    paper.querySelector('.rcpt-items').append(li);
-    renderTotal();sLine();
-    say(`Added ${text}`);
-  }
-  function reset(){
-    gen++;
-    root.querySelectorAll('.rcpt-torn').forEach(n=>n.remove());
-    root.classList.remove('is-printing');
-    busy=false;paper=null;receiptNo=0;tasks=fresh();
-    print({silent:true,instant:true});
-    say('Demo reset');
-  }
-
-  // ── events ──
-  form.addEventListener('submit',e=>{e.preventDefault();touched=true;add(input.value,select.value);});
-  btn('print').addEventListener('click',()=>{touched=true;print();});
-  btn('tear').addEventListener('click',()=>{touched=true;tear();});
-  btn('reset').addEventListener('click',()=>{touched=true;reset();});
-  btn('sound').addEventListener('click',e=>{
-    soundOn=!soundOn;
-    e.currentTarget.setAttribute('aria-pressed',String(soundOn));
-    e.currentTarget.textContent=`Sound: ${soundOn?'on':'off'}`;
+    if(io)io.observe(video);
   });
-  let drag=null, suppressClick=false;
-  feed.addEventListener('click',e=>{
-    const b=e.target.closest('.rcpt-item button');
-    if(!b)return;
-    if(suppressClick){suppressClick=false;return;}
-    touched=true;
-    toggle(Number(b.parentElement.dataset.id));
-  });
-  // pull the receipt down past the tear line to tear it off (mouse and pen; touch keeps page scrolling)
-  feed.addEventListener('pointerdown',e=>{
-    if(!paper||busy||e.pointerType==='touch'||e.button!==0)return;
-    drag={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,dx:0,dy:0};
-  });
-  window.addEventListener('pointermove',e=>{
-    if(!drag||e.pointerId!==drag.id||!paper)return;
-    const dx=e.clientX-drag.x, dy=Math.max(0,e.clientY-drag.y);
-    if(!drag.moved&&Math.hypot(dx,dy)<6)return;
-    if(!drag.moved){drag.moved=true;feed.classList.add('is-pulling');paper.classList.add('is-pulling');}
-    drag.dx=dx;drag.dy=dy;
-    paper.style.transform=`translate(${(dx*0.12).toFixed(1)}px,${(Math.min(dy,160)*0.22).toFixed(1)}px) rotate(${(dx*0.025).toFixed(2)}deg)`;
-  });
-  const endDrag=e=>{
-    if(!drag||e.pointerId!==drag.id)return;
-    const d=drag;drag=null;
-    if(!d.moved||!paper)return;
-    suppressClick=true;setTimeout(()=>{suppressClick=false;},0);
-    if(e.type==='pointerup'&&d.dy>=TEAR_PULL){touched=true;tear({from:paper.style.transform});return;}
-    const p=paper;
-    p.classList.remove('is-pulling');
-    p.animate([{transform:p.style.transform},{transform:'none'}],{duration:220,easing:'cubic-bezier(.3,1.4,.6,1)'});
-    p.style.transform='';
-    feed.classList.remove('is-pulling');
-  };
-  window.addEventListener('pointerup',endDrag);
-  window.addEventListener('pointercancel',endDrag);
-
-  // site cursor grows over the demo's controls, like the rest of the page
   const curEl=document.getElementById('cur');
-  if(curEl){
-    root.addEventListener('pointerover',e=>{if(e.target.closest('button,input,select,.rcpt-paper'))curEl.classList.add('big');});
-    root.addEventListener('pointerout',e=>{if(e.target.closest('button,input,select,.rcpt-paper'))curEl.classList.remove('big');});
-  }
-
-  // first receipt prints silently when the demo scrolls into view
-  tasks=fresh();
-  sync();
-  if('IntersectionObserver' in window&&!reduced.matches){
-    const io=new IntersectionObserver(entries=>{
-      if(!entries.some(en=>en.isIntersecting))return;
-      io.disconnect();
-      if(!touched&&!paper)print({silent:true});
-    },{threshold:0.5});
-    io.observe(stage);
-  }else{
-    print({silent:true,instant:true});
-  }
+  if(curEl)document.querySelectorAll('#receipt-detail .rc-play').forEach(el=>{
+    el.addEventListener('mouseenter',()=>curEl.classList.add('big'));
+    el.addEventListener('mouseleave',()=>curEl.classList.remove('big'));
+  });
 })();
 
 (function(){

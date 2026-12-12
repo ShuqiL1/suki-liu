@@ -39,12 +39,11 @@ export const PROJECTS: Project[] = [
     name: 'Receipt App',
     theme: 'Desktop Productivity & Interactive Design',
     year: '',
-    // TEMPORARY placeholder cover — replace assets/covers/receipt-app.webp with a product screenshot
     cover: 'assets/covers/receipt-app.webp',
     coverW: 1600,
     coverH: 1000,
     focus: [0.5, 0.5],
-    alt: 'Receipt App, a receipt-inspired desktop to-do application (cover placeholder)',
+    alt: 'Receipt App: the thermal and vintage paper receipts, side by side at a slight angle',
     detail: 'receipt-detail',
     independent: true,
   },
