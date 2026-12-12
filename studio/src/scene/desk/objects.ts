@@ -37,6 +37,7 @@ import {
 import { at, cableGeometry, cylinder, extrude, group, lathe, mesh, rbox, roundedRectShape, sheetGeometry } from './geometry'
 import { fabricMaterial, printedMaterial, type MaterialLibrary } from './materials'
 import { extendMaterial } from '../shaders/extend'
+import { bookLink, createDeskBook } from '../../book/deskBook'
 
 const TOP = DESK.height
 
@@ -537,22 +538,23 @@ export function buildBooks(m: MaterialLibrary): Group {
   const g = group('books')
   const specs: Array<[string, string, string, number, number, number, boolean]> = [
     ['Field Notes', '#d0632c', '#f4efe4', 0.032, 0.235, 0.165, true],
-    ['Form & Light', '#ebe4d4', '#2b2925', 0.026, 0.22, 0.16, false],
+    ['Systems', '#8c9a86', '#f4efe4', 0.026, 0.22, 0.16, false],
     ['Interaction', '#3a3b37', '#e8e1d2', 0.04, 0.245, 0.17, false],
     ['Alpine Flora', '#b5cf3c', '#2b2925', 0.024, 0.205, 0.15, true],
-    ['Systems', '#8c9a86', '#f4efe4', 0.03, 0.228, 0.16, false],
   ]
   let x = 0
-  specs.forEach(([t, c, fg, w, h, d, serif], i) => {
+  specs.forEach(([t, c, fg, w, h, d, serif]) => {
     const b = book(m, t, c, fg, w, h, d, serif)
     b.position.set(x + w / 2, 0, (0.17 - d) / 2)
-    if (i === specs.length - 1) {
-      b.rotation.z = -0.22
-      b.position.x += 0.024
-    }
     g.add(b)
     x += w + 0.0015
   })
+  // last in the row, leaning: "Beyond the Screen", the one book that opens (see book/)
+  const beyond = createDeskBook(m)
+  beyond.slot.position.set(x + 0.015 + 0.024, 0, 0)
+  beyond.slot.rotation.z = beyond.rest.lean
+  g.add(beyond.slot)
+  bookLink.desk = beyond
   // aluminium bookend
   const L = new Shape()
   L.moveTo(0, 0)

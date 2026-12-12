@@ -7,6 +7,7 @@ import { AdaptiveResolution } from './scene/AdaptiveResolution'
 import { useStudio } from './state/store'
 import { Overlay } from './ui/Overlay'
 import { Gallery } from './gallery/Gallery'
+import { BookUI } from './book/BookUI'
 import { PerfHud, PerfProbe } from './perf/PerfProbe'
 import { countRender } from './perf/perf'
 import { PROJECTS, caseStudyHref } from './gallery/projects'
@@ -21,6 +22,7 @@ function hasWebGL2(): boolean {
 }
 
 const LEGACY = import.meta.env.VITE_LEGACY_BASE ?? '../'
+const FILM = new URLSearchParams(location.search).has('film')
 
 /** Plain, fully accessible route to the portfolio when WebGL is unavailable. */
 function Fallback() {
@@ -51,7 +53,11 @@ export function App() {
   const quality = useStudio((s) => s.quality)
   const view = useStudio((s) => s.view)
   const parked = useStudio((s) => s.parked)
-  // inside the gallery the 3D scene is hidden and, once parked at the screen, not rendered at all
+  const reading = useStudio((s) => s.book === 'reading')
+  // ?film (automated recording only): once at rest, frames are stepped by the recorder
+  const filmed = useStudio((s) => FILM && s.phase === 'explore')
+  // inside the gallery the 3D scene is hidden and, once parked at the screen, not rendered at all;
+  // with the book open, frames are drawn only when a page moves
   const paused = view === 'gallery' && parked
   const settings = QUALITY[quality]
   const forced = parseFloat(new URLSearchParams(location.search).get('dpr') ?? '')
@@ -64,7 +70,7 @@ export function App() {
     <>
       <div className={`stage ${view === 'gallery' ? 'is-covered' : ''}`}>
         <Canvas
-          frameloop={paused ? 'never' : 'always'}
+          frameloop={paused || filmed ? 'never' : reading ? 'demand' : 'always'}
           dpr={dpr}
           flat
           shadows={{ type: PCFShadowMap, enabled: true }}
@@ -81,6 +87,7 @@ export function App() {
       </div>
       <Overlay />
       <Gallery />
+      <BookUI />
       <PerfHud />
     </>
   )

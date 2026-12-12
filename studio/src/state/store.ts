@@ -20,6 +20,15 @@ export type Phase = 'loading' | 'materialize' | 'approach' | 'explore'
  */
 export type View = 'scene' | 'entering' | 'revealing' | 'gallery' | 'leaving' | 'exiting'
 
+/**
+ * The book on the desk ("Beyond the Screen"):
+ * closed    in its row on the desk
+ * opening   taken out of the row and opened in front of the camera
+ * reading   open; the 3D scene behind it is a still picture and renders only on demand
+ * closing   closed and put back
+ */
+export type BookPhase = 'closed' | 'opening' | 'reading' | 'closing'
+
 export interface StudioState {
   quality: Quality
   reducedMotion: boolean
@@ -41,11 +50,14 @@ export interface StudioState {
   parked: boolean
   /** Pointer is over the computer. */
   hoverComputer: boolean
+  book: BookPhase
+  /** Pointer is over the book on the desk. */
+  hoverBook: boolean
 }
 
 type Listener = () => void
 
-function createStore<T extends object>(initial: T) {
+export function createStore<T extends object>(initial: T) {
   let state = initial
   const listeners = new Set<Listener>()
   return {
@@ -103,6 +115,8 @@ export const studio = createStore<StudioState>({
   restoring: false,
   parked: false,
   hoverComputer: false,
+  book: 'closed',
+  hoverBook: false,
 })
 
 /**

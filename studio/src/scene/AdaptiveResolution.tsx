@@ -28,7 +28,7 @@ export function AdaptiveResolution({ min, max }: { min: number; max: number }) {
     const s = st.current
     const now = studio.get()
     // only at rest on the homepage: never during the intro or a trip into the screen
-    if (s.locked || now.phase !== 'explore' || now.view !== 'scene') {
+    if (s.locked || now.phase !== 'explore' || now.view !== 'scene' || now.book !== 'closed') {
       s.n = 0
       s.since = 0
       return

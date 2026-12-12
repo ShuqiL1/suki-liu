@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Book lab — Beyond the Screen</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #e7e1d6; overflow: hidden; font: 12px/1.4 ui-monospace, monospace; color: #2c2925 }
+      canvas { display: block; touch-action: none }
+      #hud { position: fixed; left: 12px; bottom: 10px; opacity: 0.7; pointer-events: none }
+    </style>
+  </head>
+  <body>
+    <div id="hud">book lab · ←/→ turn · drag a page · dev only, not part of the site build</div>
+    <script type="module" src="/src/book/lab.ts"></script>
+  </body>
+</html>

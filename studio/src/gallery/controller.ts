@@ -30,7 +30,7 @@ let pendingExit = false
 
 export function canEnter(): boolean {
   const s = studio.get()
-  return s.phase === 'explore' && s.view === 'scene'
+  return s.phase === 'explore' && s.view === 'scene' && s.book === 'closed'
 }
 
 function showHandoffPicture() {

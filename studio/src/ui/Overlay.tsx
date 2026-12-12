@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { progressView, studio, useStudio } from '../state/store'
 import { countRender } from '../perf/perf'
 import { requestEnter } from '../gallery/controller'
+import { requestOpen } from '../book/controller'
 
 /** The hover cue's element; the 3D hotspot moves it directly (no React render per move). */
 export const hoverHint = {
   el: null as HTMLDivElement | null,
-  move(x: number, y: number) {
-    if (this.el) this.el.style.transform = `translate3d(${Math.round(x + 16)}px, ${Math.round(y + 18)}px, 0)`
+  move(x: number, y: number, label = 'Open work ↗') {
+    if (!this.el) return
+    this.el.style.transform = `translate3d(${Math.round(x + 16)}px, ${Math.round(y + 18)}px, 0)`
+    if (this.el.textContent !== label) this.el.textContent = label
   },
 }
 
@@ -29,11 +32,12 @@ export function Overlay() {
   const error = useStudio((s) => s.error)
   const skipped = useStudio((s) => s.skipRequested)
   const view = useStudio((s) => s.view)
-  const hover = useStudio((s) => s.hoverComputer)
+  const hover = useStudio((s) => s.hoverComputer || s.hoverBook)
+  const book = useStudio((s) => s.book)
   const [quick, setQuick] = useState(false)
   useEffect(() => {
-    if (view !== 'scene') setQuick(true)
-  }, [view])
+    if (view !== 'scene' || book !== 'closed') setQuick(true)
+  }, [view, book])
   const pct = useRef<HTMLSpanElement>(null)
   const bar = useRef<HTMLSpanElement>(null)
   const rest = useRef<HTMLSpanElement>(null)
@@ -80,7 +84,7 @@ export function Overlay() {
 
   const loading = phase === 'loading' && view === 'scene'
   const intro = phase !== 'explore' && view === 'scene'
-  const away = view !== 'scene' || DEBUG_AWAY
+  const away = view !== 'scene' || book !== 'closed' || DEBUG_AWAY
 
   return (
     <div className={`overlay ${away ? 'is-away' : ''} ${quick ? 'is-quick' : ''}`}>
@@ -122,7 +126,12 @@ export function Overlay() {
                     // the same journey as clicking the computer; the link stays a plain fallback
                     if (requestEnter()) e.preventDefault()
                   }
-                : undefined
+                : n.label === 'Creative Lab'
+                  ? (e) => {
+                      // the book on the desk is the creative lab
+                      if (requestOpen()) e.preventDefault()
+                    }
+                  : undefined
             }
           >
             {n.label}
@@ -130,9 +139,7 @@ export function Overlay() {
         ))}
       </nav>
 
-      <div ref={(el) => void (hoverHint.el = el)} className={`hover-hint ${hover && !away ? 'is-visible' : ''}`} aria-hidden="true">
-        Open work ↗
-      </div>
+      <div ref={(el) => void (hoverHint.el = el)} className={`hover-hint ${hover && !away ? 'is-visible' : ''}`} aria-hidden="true" />
 
       <div className={`status ${phase === 'explore' ? 'is-visible' : ''}`} aria-hidden="true">
         <span>Late afternoon</span>

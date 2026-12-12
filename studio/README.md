@@ -85,6 +85,15 @@ windows (16:10 covers, framed per project without distortion) in two staggered c
   scroll position while the scene loads behind it.
 - **Reduced motion:** no camera flight; the gallery crossfades in and out, the ocean holds still.
 
+## The book: Beyond the Screen
+
+The leaning ivory book at the end of the row on the desk (or **Creative Lab** in the
+navigation) opens a personal creative archive. The book slides out of the row, turns to
+face the visitor and opens. Its pages bend and turn under the pointer, by touch or with
+the keys. **Back**, Escape or the browser's Back button closes it and puts it back.
+See **`BOOK.md`** for how it works and how to change its content (a single file,
+`src/book/content.ts`), plus recommended image sizes.
+
 ## Structure
 
 ```
@@ -102,6 +111,8 @@ src/
     desk/                 materials, geometry helpers, artwork, objects, reveal rig
     fx/                   post stack (N8AO, bloom, AgX, grade, SMAA) + intro effect + screen composite
   gallery/                projects, shared layout, ASCII ocean, monitor picture, HTML gallery, controller
+  book/                   Beyond the Screen: content.ts (the book), engine/ (pages, turning; lazy chunk),
+                          the desk book, transition (BookStage), controls (BookUI) — see BOOK.md
   ui/Overlay.tsx          loader text, skip, identity, navigation, hover cue
 tools/generate_textures.py  procedural PBR maps
 ```

@@ -13,6 +13,7 @@ import { Effects } from './fx/Effects'
 import { AsciiCells, AsciiLoader, createGlyphAtlas, IntroEffect } from './fx/IntroEffect'
 import { IntroDirector } from './IntroDirector'
 import { DesktopHotspot } from './DesktopHotspot'
+import { BookStage } from '../book/BookStage'
 import { screenLink } from '../gallery/controller'
 import { renderDensity } from '../gallery/screen'
 import { Lighting, lighting } from './Lighting'
@@ -79,6 +80,8 @@ export function Experience() {
         </group>
       )}
       <IntroDirector rig={rig} intro={intro} cells={cells} envRef={envRef} onAssetsReady={onAssetsReady} envMounted={envMounted} />
+      {/* after the director: while the book is out, it frames the camera itself */}
+      <BookStage rig={rig} envRef={envRef} />
       <Effects quality={settings} intro={intro} cells={cells} loader={loader} />
     </>
   )

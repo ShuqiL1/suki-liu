@@ -3,6 +3,7 @@ import { N8AOPostPass } from 'n8ao'
 import {
   BlendFunction,
   BloomEffect,
+  CopyPass,
   BrightnessContrastEffect,
   EffectComposer,
   EffectPass,
@@ -30,6 +31,8 @@ export const fx = {
   introPass: null as EffectPass | null,
   finalPass: null as EffectPass | null,
   ao: null as N8AOPostPass | null,
+  /** Copies the lit scene (before tone mapping) for the book's backdrop; off except for that one frame. */
+  capture: null as CopyPass | null,
   /** Shows the monitor's picture unprocessed while the camera enters or leaves the screen. */
   screen: null as ScreenComposite | null,
   /** Set by the director for one loading frame: render the full composer once so every
@@ -73,6 +76,10 @@ export function Effects({ quality, intro, cells, loader }: { quality: QualitySet
       c.addPass(ao)
       fx.ao = ao
     }
+    const capture = new CopyPass()
+    capture.enabled = false
+    c.addPass(capture)
+    fx.capture = capture
     const grade = [
       // bloom is a soft glow on the sun, lamp and LEDs: half resolution is indistinguishable
       ...(quality.bloom ? [new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.1, luminanceSmoothing: 0.25, intensity: 0.42, radius: 0.72, resolutionScale: 0.5 })] : []),

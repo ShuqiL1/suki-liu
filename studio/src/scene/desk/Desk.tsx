@@ -25,6 +25,7 @@ import { studio } from '../../state/store'
 import { galleryScreen } from '../../gallery/screen'
 import { oceanClock } from '../../gallery/ocean'
 import { applyTextureMaps, createMaterials } from './materials'
+import { bookLink } from '../../book/deskBook'
 import {
   buildBooks,
   buildCables,
@@ -91,8 +92,14 @@ function mergeStatic(root: Object3D) {
   const buckets = new Map<string, { material: Material; cast: boolean; receive: boolean; name: string; geos: BufferGeometry[] }>()
   const keep: Object3D[] = []
   const rel = new Matrix4()
+  const keptBranch = (o: Object3D) => {
+    for (let p = o.parent; p && p !== root; p = p.parent) if (p.userData.keepSeparate) return true
+    return false
+  }
   root.traverse((o) => {
     if (o === root) return
+    // everything inside a kept object stays with it (the book that opens is one piece)
+    if (keptBranch(o)) return
     if ((o as InstancedMesh).isInstancedMesh || (o as Light).isLight || o.userData.keepSeparate || (!(o as Mesh).isMesh && o.children.length === 0 && o.parent !== root && (o as Object3D).type === 'Object3D')) {
       keep.push(o)
       return
@@ -276,6 +283,15 @@ export function createDesk(): DeskRig {
 
   const onTextures = () => {
     applyTextureMaps(m)
+    // the book that opens: its printed cloth (fonts are ready now) and paper fibre for its pages
+    bookLink.desk?.repaint()
+    const fibre = assets.textures.paperNormal
+    if (fibre) {
+      const t = fibre.clone()
+      t.repeat.set(3, 3)
+      t.needsUpdate = true
+      bookLink.paperNormal = t
+    }
     const cat = assets.textures.cat
     root.traverse((o) => {
       const mesh = o as Mesh

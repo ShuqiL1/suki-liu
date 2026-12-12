@@ -17,6 +17,7 @@ whenever an asset is added or swapped.
 | `public/assets/fonts/dm-mono-*.woff2` | DM Mono (via `@fontsource/dm-mono`) | SIL Open Font License 1.1 |
 | `public/assets/fonts/dm-sans-*.woff2` | DM Sans (via `@fontsource/dm-sans`) | SIL Open Font License 1.1 |
 | `public/assets/fonts/instrument-serif-*.woff2` | Instrument Serif (via `@fontsource/instrument-serif`) | SIL Open Font License 1.1 |
+| `public/assets/fonts/caveat-latin-400-normal.woff2` | Caveat (via `@fontsource/caveat`); handwritten notes in the book, loaded only when it opens | SIL Open Font License 1.1 |
 
 ## Textures
 

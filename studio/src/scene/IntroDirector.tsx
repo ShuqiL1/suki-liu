@@ -634,7 +634,7 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
     let pose = lerpPose(over, poses.seat, s.flight, s.current)
     const kz = easeInOutCubic(zoom.p)
     if (zoom.p > 0) pose = lerpZoom(pose, poses.screen, kz, s.zoomPose)
-    const exploring = st.phase === 'explore' && v === 'scene' && !st.reducedMotion && !DEBUG_SCENE
+    const exploring = st.phase === 'explore' && v === 'scene' && st.book === 'closed' && !st.reducedMotion && !DEBUG_SCENE
     // parallax eases out as the camera starts moving in, and back in once it has returned
     s.parallaxWeight = exploring ? Math.min(1, s.parallaxWeight + dt / 1.4) : Math.max(0, s.parallaxWeight - dt / 0.3)
     s.lag.x = damp(s.lag.x, s.pointer.x, 9, dt)
