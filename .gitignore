@@ -2,3 +2,9 @@
 .DS_Store
 suki_portfolio_assets/.DS_Store
 suki_portfolio_v2.html
+
+# Receipt App customer photos and private messages: keep out of the public repo
+# until each customer has agreed to portfolio use (see the private checklist).
+suki_portfolio_assets/receipt-app/customer-photos/
+suki_portfolio_assets/receipt-app/testimonials/
+suki_portfolio_assets/receipt-app/user-feedback/
