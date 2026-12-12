@@ -52,12 +52,12 @@ export const PROJECTS: Project[] = [
     name: 'LifeLedger',
     theme: 'Interactive Financial Life Simulation',
     year: '',
-    // TEMPORARY placeholder cover — replace assets/covers/lifeledger.webp with a game screenshot
+    // the supplied 4:3 cover, widened to 16:10 by extending its dotted background (no crop, no scaling of content)
     cover: 'assets/covers/lifeledger.webp',
     coverW: 1600,
     coverH: 1000,
     focus: [0.5, 0.5],
-    alt: 'LifeLedger, an interactive financial life simulation game (cover placeholder)',
+    alt: 'LifeLedger: the pixel-art title screen of the game beside its Life screen on a phone',
     detail: 'lifeledger-detail',
     independent: true,
   },

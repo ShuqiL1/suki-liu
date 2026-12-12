@@ -741,10 +741,10 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
    Independent products: Receipt App and LifeLedger.
    Same case-study system as the other projects; each page swaps the indigo
    accent for its product's own (receipt ink / matcha) and adds a few blocks:
-   asset slots, editable notes, the receipt demo and the LifeLedger system map.
+   the receipt playground and the LifeLedger diagrams, videos and comparison tabs.
 --------------------------------------------------------------------------- */
 #receipt-detail{--case-accent:#1d1d1b;--case-soft:rgba(29,29,27,0.06);--case-line:rgba(29,29,27,0.3)}
-#lifeledger-detail{--case-accent:#4f6f3d;--case-soft:rgba(79,111,61,0.08);--case-line:rgba(79,111,61,0.35)}
+#lifeledger-detail{--case-accent:#52694D;--case-soft:rgba(82,105,77,0.08);--case-line:rgba(82,105,77,0.38)}
 #receipt-detail .detail-tag,#lifeledger-detail .detail-tag,#receipt-detail .detail-section h2,#lifeledger-detail .detail-section h2,#receipt-detail .principle-card h4,#lifeledger-detail .principle-card h4{color:var(--case-accent)}
 #receipt-detail .detail-tag::before,#lifeledger-detail .detail-tag::before{background:var(--case-accent)}
 #receipt-detail .case-tag,#lifeledger-detail .case-tag{color:var(--case-accent);border-color:var(--case-line);background:var(--case-soft)}
@@ -755,48 +755,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 #lifeledger-detail .detail-meta{background:#f4f1e6;border-color:#e3decd}
 #receipt-detail .case-nav-link.active,#lifeledger-detail .case-nav-link.active{border-left-color:var(--case-accent);background:linear-gradient(90deg,var(--case-soft),transparent)}
 #receipt-detail .case-nav-link:hover,#lifeledger-detail .case-nav-link:hover{color:var(--case-accent)}
-.detail-title-alt{font-family:'DM Mono',monospace;font-size:12px;color:#8a8784;letter-spacing:0.08em;margin:-0.25rem 0 1rem}
-
-/* editable placeholders: visible on purpose, easy to find (data-edit) */
-.edit-note{position:relative;margin:1.25rem 0;padding:0.9rem 1rem 0.9rem 1rem;border:1px dashed #c9a45c;background:#fffaf0;color:#6b5b38 !important;font-size:13px !important;line-height:1.6}
-.edit-note::before{content:'TO ADD';display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;color:#b0802a;margin-bottom:0.3rem}
-.edit-inline{border-bottom:1px dashed #c9a45c;color:#8a6d2f}
-
-/* asset slots: show the real image once the file exists, a labelled placeholder until then */
-.asset-slot{margin:1.5rem 0}
-.asset-slot img{display:block;width:100%;height:auto;border:1px solid #e2e0da;background:#fafaf8}
-.asset-ph{min-height:200px;aspect-ratio:16/10;border:1px dashed #b9b6b0;background:repeating-linear-gradient(135deg,#f6f5f2 0 14px,#f1f0ec 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.4rem;padding:1.25rem;text-align:center;font-family:'DM Mono',monospace;color:#8a8784}
-.asset-ph span{font-size:10px;letter-spacing:0.14em;color:#b0802a}
-.asset-ph b{font-weight:500;font-size:12px;color:#4a4845}
-.asset-ph em{font-style:normal;font-size:11px;line-height:1.5;max-width:46ch}
-.asset-slot figcaption{font-size:12px;color:#8a8784;line-height:1.5;margin-top:0.6rem}
-.asset-slot.hero .asset-ph{aspect-ratio:16/9}
-.asset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
-.asset-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.asset-grid .asset-slot{margin:0}
-.asset-grid .asset-ph{min-height:0}
-
-/* concept → mechanic table (LifeLedger) */
-.mechanic-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);border:1px solid #e3decd;margin:1.5rem 0;font-size:13px}
-.mechanic-map>div{padding:0.7rem 1rem;border-bottom:1px solid #ece7d7;color:#4a4845}
-.mechanic-map>div:nth-child(odd){font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.04em;color:var(--case-accent);background:#f7f4ea}
-.mechanic-map>div:nth-last-child(-n+2){border-bottom:none}
-.mechanic-head{font-weight:500;color:#0f0e0c !important;background:#efeadb !important}
-
-/* system map (LifeLedger) */
-.system-map{margin:1.5rem 0;border:1px solid #e3decd;background:radial-gradient(circle at 50% 50%,#fbf9f1,#f4f1e6)}
-.system-map svg{display:block;width:100%;height:auto}
-.system-list{display:none;list-style:none;margin:1.5rem 0;padding:0;columns:2;font-size:13px;color:#4a4845}
-.system-list li{padding:0.3rem 0}
-
-/* turn flow (LifeLedger) */
-.turn-flow{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:stretch;margin:1.5rem 0}
-.turn-step{flex:1 1 150px;border:1px solid #e3decd;background:#fbf9f1;padding:0.9rem 1rem;font-size:13px;color:#4a4845;line-height:1.5}
-.turn-step b{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;color:var(--case-accent);font-weight:500;margin-bottom:0.3rem}
-.turn-stop{border-left:3px solid var(--case-accent);background:#f2efe2}
-.ll-swatches{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}
-.ll-swatch{display:flex;align-items:center;gap:0.6rem;font-family:'DM Mono',monospace;font-size:11px;color:#4a4845}
-.ll-swatch i{width:42px;height:42px;border:1px solid rgba(0,0,0,0.08)}
 
 /* ---- Receipt App ---- */
 #receipt-detail{counter-reset:rc-section}
@@ -921,11 +879,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   .rc-theme-visual.rc-edge{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width: 760px){
-  .asset-grid,.asset-grid.two{grid-template-columns:minmax(0,1fr)}
-  .mechanic-map{grid-template-columns:minmax(0,1fr)}
-  .mechanic-map>div:nth-child(odd){border-bottom:none;padding-bottom:0.2rem}
-  .system-map{display:none}
-  .system-list{display:block;columns:1}
   .rc-grid,.rc-grid.three,.rc-split,.rc-split.rc-split-left,.rc-theme-visual,.rc-theme-visual.rc-edge,.rc-evo,.rc-iter,.rc-commerce,.rc-adopt,.rc-more-list{grid-template-columns:minmax(0,1fr)}
   .rc-plate.rc-tall img,.rc-tall .rc-plate img,figure.rc-tall img{height:520px}
   .rc-plate img.rc-narrow{height:360px}
@@ -938,6 +891,157 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   .rc-status{margin-left:0}
   .rc-evidence-post img,.rc-evidence-small img{max-width:260px}
   .rc-playground iframe{height:clamp(560px,80vh,760px)}
+}
+/* ---- LifeLedger ---- */
+#lifeledger-detail{counter-reset:ll-section;--ll-ink:#343E31;--ll-cream:#F9F5E9;--ll-bg:#E9ECDF;--ll-sage:#DCE5D2;--ll-alt:#F0EDDF;--ll-gold:#DDB66B;--ll-matcha:#52694D;--ll-muted:#5d6658}
+#lifeledger-detail .detail-section>h2::before{counter-increment:ll-section;content:counter(ll-section,decimal-leading-zero) " \2014";flex:none}
+.ll-kicker{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ll-matcha);margin-bottom:0.45rem}
+.ll-cta{display:inline-flex;align-items:center;gap:0.5rem;margin-top:1.5rem;min-height:40px;padding:0 1rem;border:2px solid var(--ll-ink);background:var(--ll-cream);box-shadow:3px 3px 0 var(--ll-ink);color:var(--ll-ink);font:500 11px 'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;transition:background 0.18s,color 0.18s}
+.ll-cta:hover{background:var(--ll-matcha);color:var(--ll-cream)}
+.ll-cta:focus-visible,.ll-zoom:focus-visible,.ll-video-play:focus-visible,.ll-tablist [role=tab]:focus-visible,.ll-tabpanel:focus-visible,.ll-more>summary:focus-visible,.ll-lightbox-close:focus-visible{outline:2px solid var(--ll-matcha);outline-offset:3px}
+.ll-figure{margin:1.5rem 0}
+.ll-figure figcaption,.ll-caption{font-size:12px !important;color:#6b7066 !important;line-height:1.55 !important;margin-top:0.65rem}
+.ll-hero{display:block;width:100%;height:auto;border:1px solid #dde0d1}
+.ll-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.25rem,3vw,2.5rem)}
+.ll-cols p{margin:0}
+#lifeledger-detail .detail-section>p+p,#lifeledger-detail .ll-reflect p+p{margin-top:1rem}
+.ll-plate{background-color:var(--ll-bg);background-image:radial-gradient(#d9ddcd 1.3px,transparent 1.4px);background-size:16px 16px;border:1px solid #dde0d1;padding:clamp(1rem,3vw,2.25rem)}
+.ll-plate>figcaption{margin-top:1rem}
+.ll-zoom{display:block;width:100%;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:zoom-in}
+.ll-zoom img{display:block;width:100%;height:auto;background:var(--ll-cream);transition:transform 0.18s ease,box-shadow 0.18s ease}
+.ll-shot img{border:2px solid var(--ll-ink);box-shadow:5px 5px 0 var(--ll-ink)}
+.ll-phone .ll-shot img{box-shadow:4px 4px 0 var(--ll-ink)}
+.ll-shot:hover img{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ll-ink)}
+.ll-board img{border:1px solid #d3d7c6}
+.ll-grid{display:grid;gap:clamp(1.25rem,3vw,2.25rem);margin:1.75rem 0;align-items:start}
+.ll-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ll-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ll-grid .ll-figure{margin:0}
+.ll-diagram-plate{margin:1.75rem 0 0.75rem}
+.ll-diagram{display:block;width:100%;height:auto}
+.ll-diagram-tall{display:none;max-width:400px;margin:0 auto}
+
+/* challenge */
+.ll-hmw{margin:1.5rem 0 2rem;max-width:900px;padding:clamp(1.25rem,3vw,2rem);background:var(--ll-cream);border:2px solid var(--ll-ink);box-shadow:6px 6px 0 var(--ll-ink);font-size:clamp(1.2rem,2.3vw,1.7rem);line-height:1.38;font-weight:300;color:#0f0e0c}
+.ll-challenges{list-style:none;counter-reset:ll-ch;margin:1.5rem 0 0;padding:0;border-top:2px solid var(--ll-ink)}
+.ll-challenges li{counter-increment:ll-ch;display:grid;grid-template-columns:3rem minmax(12rem,15rem) minmax(0,1fr);gap:1rem;align-items:baseline;padding:1rem 0;border-bottom:1px dashed rgba(52,62,49,0.3)}
+.ll-challenges li::before{content:counter(ll-ch,decimal-leading-zero);font-family:'DM Mono',monospace;font-size:12px;color:var(--ll-matcha)}
+.ll-challenges b{font-weight:500;font-size:15px;color:#0f0e0c}
+.ll-challenges p{margin:0}
+
+/* points */
+.ll-points{list-style:none;margin:1.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem clamp(1.5rem,3vw,2.5rem)}
+.ll-points.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ll-points li{padding-top:0.8rem;border-top:1px solid #d8dccb}
+.ll-points p{margin:0;font-size:13.5px !important;line-height:1.65 !important}
+
+/* system ripples */
+.ll-ripples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.25rem 0 0}
+.ll-ripple{padding:1.1rem 1.2rem 1.2rem;background:var(--ll-cream);border:1px solid #d8dccb;border-top:3px solid var(--ll-matcha)}
+.ll-ripple h4{margin:0 0 0.75rem;font-size:14px;font-weight:500;color:#0f0e0c}
+.ll-chain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.25rem}
+.ll-chain li{font-size:13px;line-height:1.5;color:#4a4845}
+.ll-chain li+li::before{content:'\2193';display:block;font-family:'DM Mono',monospace;color:var(--ll-matcha);margin-bottom:0.2rem}
+
+/* clarity */
+.ll-break{margin:3rem 0 0}
+.ll-break h3{margin-top:0}
+.ll-more{margin:3rem 0 0;border-top:1px dashed rgba(52,62,49,0.35);padding-top:0.5rem}
+.ll-more>summary{min-height:40px;display:flex;align-items:center;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ll-ink);cursor:pointer;list-style:none}
+.ll-more>summary::-webkit-details-marker{display:none}
+.ll-more>summary::before{content:'+';margin-right:0.5rem}
+.ll-more[open]>summary::before{content:'\2212'}
+
+/* identity */
+.ll-identity{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr);gap:clamp(1.25rem,3vw,2.5rem);margin:1.75rem 0;align-items:start}
+.ll-identity>.ll-figure{margin:0}
+.ll-palette{padding:1.25rem;background:var(--ll-cream);border:2px solid var(--ll-ink);box-shadow:5px 5px 0 var(--ll-ink)}
+.ll-swatches{list-style:none;margin:0.5rem 0 1.25rem;padding:0;display:flex;flex-direction:column;gap:0.55rem}
+.ll-swatches li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:0.7rem;align-items:center;font-size:13px;color:#2a2f27}
+.ll-swatches i{width:30px;height:30px;border:2px solid var(--ll-ink)}
+.ll-swatches b{font-weight:400}
+.ll-swatches code{font-family:'DM Mono',monospace;font-size:11px;color:var(--ll-muted)}
+.ll-dist{display:flex;height:22px;border:2px solid var(--ll-ink)}
+.ll-dist span+span{border-left:2px solid var(--ll-ink)}
+.ll-dist-key{display:flex;justify-content:space-between;gap:0.5rem;margin:0.5rem 0 0 !important;font-family:'DM Mono',monospace;font-size:10px !important;color:var(--ll-muted) !important;letter-spacing:0.04em}
+
+/* videos: a poster and a play button; the video element is created only when played */
+.ll-video{margin:1.75rem 0 0}
+.ll-video-frame{position:relative;width:100%;overflow:hidden;background:var(--ll-bg);border:2px solid var(--ll-ink);box-shadow:5px 5px 0 var(--ll-ink)}
+.ll-video-frame img,.ll-video-frame video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:var(--ll-bg)}
+.ll-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:0.6rem;min-height:56px;padding:0 1.4rem;background:var(--ll-matcha);border:2px solid var(--ll-ink);box-shadow:5px 5px 0 var(--ll-ink);color:var(--ll-cream);font:500 13px 'DM Mono',monospace;white-space:nowrap;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:background 0.18s,color 0.18s}
+.ll-video-play:hover{background:var(--ll-ink);color:var(--ll-cream)}
+.ll-video-len{opacity:0.8}
+.ll-video-frame::after{content:'';position:absolute;inset:0;background:rgba(52,62,49,0.08);pointer-events:none}
+.ll-video-frame:has(video)::after{display:none}
+.ll-video figcaption{margin-top:1rem}
+.ll-video figcaption h3{margin:0 0 0.35rem}
+.ll-video figcaption p{margin:0;max-width:70ch}
+.ll-videos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.43fr);gap:clamp(1.25rem,3vw,2.25rem);align-items:start;margin-top:1rem}
+
+/* responsive */
+.ll-pair{display:grid;grid-template-columns:minmax(0,3.46fr) minmax(0,1fr);gap:clamp(1rem,2.5vw,2rem);align-items:end;margin:1.75rem 0 0}
+.ll-pair .ll-figure{margin:0}
+.ll-phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1rem,2.5vw,2rem);margin:1.5rem 0;align-items:start}
+.ll-phones .ll-figure{margin:0}
+.ll-footnote{font-family:'DM Mono',monospace;font-size:11px !important;color:var(--ll-muted) !important;line-height:1.7 !important;margin-top:1.5rem}
+
+/* localisation */
+.ll-tabs{margin:1.75rem 0 0}
+.ll-tablist{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.9rem}
+.ll-tablist [role=tab]{min-height:40px;padding:0 0.9rem;background:var(--ll-cream);border:2px solid var(--ll-ink);color:var(--ll-ink);font:500 11px 'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer}
+.ll-tablist [role=tab][aria-selected=true]{background:var(--ll-matcha);color:var(--ll-cream);box-shadow:3px 3px 0 var(--ll-ink)}
+.ll-tabpanel .ll-figure{margin:0}
+.ll-fixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0 1.5rem}
+.ll-fix{padding:1.2rem 1.3rem;background:var(--ll-cream);border:1px solid #d8dccb;border-top:3px solid var(--ll-matcha)}
+.ll-fix h4{margin:0 0 0.75rem;font-size:14px;font-weight:500;color:#0f0e0c}
+.ll-fix dl{margin:0;display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:0.5rem 0.75rem}
+.ll-fix dt{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ll-matcha);padding-top:0.2rem}
+.ll-fix dd{margin:0;font-size:13px;line-height:1.6;color:#4a4845}
+
+/* QA */
+.ll-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin:1.75rem 0 1.5rem}
+.ll-metric{display:flex;flex-direction:column;gap:0.6rem;padding:1.2rem 1.25rem 1.3rem;background:var(--ll-cream);border:2px solid var(--ll-ink);box-shadow:4px 4px 0 var(--ll-ink)}
+.ll-metric.is-key{background:#ecd9ab}
+.ll-metric-value{font-family:'DM Mono',monospace;font-weight:500;font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1;letter-spacing:-0.02em;color:var(--ll-ink)}
+.ll-metric-value small{font-size:0.55em;color:var(--ll-muted)}
+.ll-metric-label{font-size:12.5px;line-height:1.55;color:#3f463b}
+.ll-note{padding:1.1rem 1.3rem;border-left:3px solid var(--ll-matcha);background:var(--ll-alt)}
+.ll-note p{margin:0;font-size:13px !important;line-height:1.7 !important;color:#3f463b !important}
+.ll-note p+p{margin-top:0.75rem}
+.ll-note b{font-weight:500;color:#0f0e0c}
+.ll-reflect{max-width:760px}
+
+/* enlarged image */
+.ll-lightbox{margin:auto;padding:0;border:2px solid var(--ll-ink);background:var(--ll-cream);max-width:96vw;max-height:94vh;overflow:auto;overscroll-behavior:contain;cursor:auto;color:var(--ll-ink)}
+.ll-lightbox::backdrop{background:rgba(28,33,26,0.82)}
+.ll-lightbox-bar{position:sticky;top:0;left:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.6rem 0.75rem 0.6rem 1rem;background:var(--ll-cream);border-bottom:1px solid #d8dccb}
+.ll-lightbox-cap{margin:0;font-size:12px;line-height:1.4;color:#3f463b}
+.ll-lightbox-close{flex:none;min-height:36px;padding:0 0.8rem;background:var(--ll-cream);border:2px solid var(--ll-ink);color:var(--ll-ink);font:500 11px 'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer}
+.ll-lightbox img{display:block;height:auto;max-width:none}
+
+@media (max-width: 1100px){
+  .ll-ripples{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ll-points.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ll-identity{grid-template-columns:minmax(0,1fr)}
+  .ll-palette{max-width:460px}
+}
+@media (max-width: 760px){
+  .ll-cols,.ll-grid.two,.ll-grid.three,.ll-points,.ll-points.three,.ll-ripples,.ll-fixes,.ll-metrics,.ll-videos{grid-template-columns:minmax(0,1fr)}
+  .ll-challenges li{grid-template-columns:2.2rem minmax(0,1fr)}
+  .ll-challenges li p{grid-column:2}
+  .ll-diagram-wide{display:none}
+  .ll-diagram-tall{display:block}
+  .ll-pair{grid-template-columns:minmax(0,1fr)}
+  .ll-pair .ll-phone{max-width:230px}
+  .ll-phones{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ll-video-phone{max-width:260px}
+  .ll-fix dl{grid-template-columns:minmax(0,1fr)}
+  .ll-fix dt{padding-top:0}
+}
+@media (prefers-reduced-motion: reduce){
+  #lifeledger-detail .ll-zoom img,#lifeledger-detail .ll-cta,#lifeledger-detail .ll-video-play{transition:none}
+  #lifeledger-detail .ll-shot:hover img{transform:none;box-shadow:5px 5px 0 var(--ll-ink)}
 }
 </style>
 <link rel="stylesheet" href="home-hero.css">
@@ -2864,8 +2968,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 </section>
 
 <!-- =====================================================================
-     LIFELEDGER — independent product case study
-     Images: suki_portfolio_assets/lifeledger/<name> (.png, .jpg or .webp).
+     LIFELEDGER: independent product case study.
+     Assets: suki_portfolio_assets/lifeledger/. Screens and videos are the English portfolio edition of LifeLedger 1.0.0.
+     The playable game is a commercial product and is not published on this site.
      ===================================================================== -->
 <section id="lifeledger-detail">
   <button class="back-btn" onclick="showMain('projects')">&larr; BACK TO WORK</button>
@@ -2877,137 +2982,306 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   <div class="detail-hero">
     <div class="detail-tag">Independent Product</div>
     <h1 class="detail-title">LifeLedger &mdash; Interactive Financial Life Simulation</h1>
-    <p class="detail-title-alt">人生账本</p>
-    <p class="detail-subtitle">A financial life simulation game for exploring personal finance, careers, investing, entrepreneurship and long-term decisions in a simulated life, where mistakes cost nothing real.</p>
+    <p class="detail-subtitle">A pixel-art life simulation game about money, time and choices. Players live one life from 22 to 80, a month at a time, and every yuan they earn, spend, borrow or invest moves through one central ledger.</p>
     <div class="case-tags">
       <span class="case-tag">Independent Product</span>
+      <span class="case-tag">Systems Design</span>
       <span class="case-tag">Game Design</span>
-      <span class="case-tag">Systems Thinking</span>
-      <span class="case-tag">Interaction Design</span>
-      <span class="case-tag">Financial Literacy</span>
-      <span class="case-tag">Pixel Art</span>
+      <span class="case-tag">Information Architecture</span>
+      <span class="case-tag">Data Visualisation</span>
+      <span class="case-tag">Responsive Design</span>
+      <span class="case-tag">Localisation</span>
+      <span class="case-tag">Quality Assurance</span>
     </div>
+    <a class="ll-cta" href="#lifeledger-gameplay" data-scroll-to="lifeledger-gameplay">Watch the gameplay <span aria-hidden="true">&darr;</span></a>
   </div>
 
   <div class="detail-meta">
     <div><div class="meta-label">PROJECT TYPE</div><div class="meta-val">Independent product</div></div>
     <div><div class="meta-label">ROLE</div><div class="meta-val">Product Designer &amp; Developer</div></div>
-    <div><div class="meta-label">PLATFORM</div><div class="meta-val">Web &middot; offline HTML application</div></div>
-    <div><div class="meta-label">FORMAT</div><div class="meta-val">One self-contained HTML file; plays offline</div></div>
-    <div><div class="meta-label">SIMULATION</div><div class="meta-val">Ages 22&ndash;80, one month per turn</div></div>
-    <div><div class="meta-label">TIMELINE</div><div class="meta-val"><span class="edit-inline" data-edit="lifeledger-timeline">To add: start &ndash; release</span></div></div>
+    <div><div class="meta-label">PLATFORM</div><div class="meta-val">Responsive web / offline HTML</div></div>
+    <div><div class="meta-label">ORIGINAL AUDIENCE</div><div class="meta-val">Chinese-speaking players</div></div>
+    <div><div class="meta-label">PORTFOLIO EDITION</div><div class="meta-val">English</div></div>
+    <div><div class="meta-label">RELEASE</div><div class="meta-val">Version 1.0.0</div></div>
   </div>
-  <p class="confidential-note">An exercise in systems thinking: many interconnected systems (careers, cash flow, markets, businesses, credit, family and life events) kept approachable in one calm, intuitive game.</p>
-
-  <figure class="asset-slot hero" data-src="suki_portfolio_assets/lifeledger/hero" data-alt="LifeLedger game interface" data-need="Hero: the main game screen mid-life, with dashboard and character &middot; 2400&times;1350 or larger"></figure>
+  <p class="confidential-note">A real game rather than a concept: I designed and built LifeLedger on my own and released it in Chinese as a commercial product. Everything shown here is the working English portfolio edition. Screenshots are unedited captures, and the videos add only a pointer and chapter captions.</p>
 
   <div class="detail-section">
-    <h2>Motivation &amp; Concept</h2>
-    <p>Players create a character and live through the stages of a life, making decisions that shape their finances, career and personal circumstances.</p>
-    <p class="edit-note" data-edit="lifeledger-motivation">Why you made it, and who it is for.</p>
-  </div>
-
-  <div class="detail-section">
-    <h2>Financial Literacy, Through Play</h2>
-    <h3>Making personal finance approachable by letting people live it instead of reading about it.</h3>
-    <div class="principle-grid">
-      <div class="principle-card center-card"><h4>01 / Learn by deciding</h4><p>Financial ideas arrive as choices with consequences, not as lessons.</p></div>
-      <div class="principle-card center-card"><h4>02 / Time makes it real</h4><p>One month per turn, from 22 to 80: saving, compounding and debt play out over a lifetime.</p></div>
-      <div class="principle-card center-card"><h4>03 / Safe to experiment</h4><p>Investing, borrowing or starting a business can be tried without real-world cost.</p></div>
-    </div>
-    <p class="edit-note" data-edit="lifeledger-literacy">The financial concepts you most wanted players to come away understanding.</p>
-  </div>
-
-  <div class="detail-section">
-    <h2>Financial Concepts as Game Mechanics</h2>
-    <p>Each real-world idea became a system the player operates.</p>
-    <div class="mechanic-map">
-      <div class="mechanic-head">CONCEPT</div><div class="mechanic-head">IN THE GAME</div>
-      <div>Cash flow</div><div>Monthly income and expense management</div>
-      <div>Career growth</div><div>Career selection, progression and professional development</div>
-      <div>Investing &amp; risk</div><div>An investment market simulation</div>
-      <div>Entrepreneurship</div><div>Starting and running a business</div>
-      <div>Debt &amp; credit</div><div>Loans, debt and credit management</div>
-      <div>Uncertainty</div><div>Random life events</div>
-      <div>Life choices</div><div>Family, pets and personal life decisions</div>
-      <div>Long-term goals</div><div>Financial independence and retirement</div>
-      <div>Reflection</div><div>Achievements and historical financial reports</div>
+    <h2>Project Overview</h2>
+    <figure class="ll-figure">
+      <img class="ll-hero" src="suki_portfolio_assets/lifeledger/hero-1440.webp" srcset="suki_portfolio_assets/lifeledger/hero-1440.webp 1440w, suki_portfolio_assets/lifeledger/hero.webp 2880w" sizes="(max-width: 760px) 100vw, 1100px" width="2880" height="1620" loading="lazy" decoding="async" alt="LifeLedger case-study cover: the Life screen on desktop beside a life event on a phone.">
+    </figure>
+    <div class="ll-cols">
+      <p>LifeLedger is an interactive life simulation game that makes personal finance and long-term decision-making more approachable. Players navigate careers, investments, entrepreneurship, debt, personal relationships and unexpected life events, and see how everyday choices shape their financial future.</p>
+      <p>I designed and developed the product on my own, translating complex financial and socioeconomic systems into an accessible, interactive experience. It ships as a single offline HTML file: no install, account or internet connection, and nothing leaves the player&rsquo;s browser.</p>
     </div>
   </div>
 
   <div class="detail-section">
-    <h2>Interconnected Systems</h2>
-    <h3>The design challenge: many systems that affect each other, and a player who should never feel lost.</h3>
-    <p>A choice in one system ripples into others: a career move changes income, income changes what can be saved or borrowed, and life events can upend both. The game&rsquo;s structure keeps those links legible.</p>
-    <div class="system-map"><svg viewBox="0 0 820 480" role="img" aria-labelledby="ll-map-title"><title id="ll-map-title">LifeLedger core systems arranged around the player</title><line x1="410" y1="62" x2="603" y2="104" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="603" y1="104" x2="705" y2="209" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="705" y1="209" x2="670" y2="329" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="670" y1="329" x2="513" y2="407" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="513" y1="407" x2="307" y2="407" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="307" y1="407" x2="150" y2="329" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="150" y1="329" x2="115" y2="209" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="115" y1="209" x2="217" y2="104" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="217" y1="104" x2="410" y2="62" stroke="#d6cfb6" stroke-width="1" stroke-dasharray="3 4"/><line x1="410" y1="240" x2="410" y2="62" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="603" y2="104" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="705" y2="209" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="670" y2="329" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="513" y2="407" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="307" y2="407" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="150" y2="329" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="115" y2="209" stroke="#9fb08d" stroke-width="1.2"/><line x1="410" y1="240" x2="217" y2="104" stroke="#9fb08d" stroke-width="1.2"/><circle cx="410" cy="240" r="62" fill="#4f6f3d"/><text x="410" y="236" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="17" font-weight="600" fill="#fbf9f1">Player</text><text x="410" y="257" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" letter-spacing="1" fill="#dfe8d2">MONTH BY MONTH</text><g><rect x="328" y="41" width="165" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="410" y="66" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Career &amp; job offers</text></g><g><rect x="528" y="83" width="150" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="603" y="108" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Income &amp; expenses</text></g><g><rect x="643" y="188" width="124" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="705" y="214" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Investments</text></g><g><rect x="608" y="308" width="124" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="670" y="334" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Business</text></g><g><rect x="449" y="386" width="128" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="513" y="412" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Loans &amp; credit</text></g><g><rect x="245" y="386" width="124" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="307" y="412" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Life events</text></g><g><rect x="88" y="308" width="124" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="150" y="334" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Family &amp; pets</text></g><g><rect x="10" y="188" width="208" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="115" y="214" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Independence &amp; retirement</text></g><g><rect x="124" y="83" width="187" height="42" rx="3" fill="#fffdf6" stroke="#c9d3bb"/><text x="217" y="108" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#2e3a27">Reports &amp; achievements</text></g></svg></div>
-    <ul class="system-list">
-      <li>Career &amp; job offers</li><li>Income &amp; expenses</li><li>Investments</li><li>Business</li><li>Loans &amp; credit</li><li>Life events</li><li>Family &amp; pets</li><li>Independence &amp; retirement</li><li>Reports &amp; achievements</li>
+    <h2>The Design Challenge</h2>
+    <blockquote class="ll-hmw"><span class="ll-kicker">Design question</span>How might we transform complex financial and life decisions into an approachable, interactive learning experience?</blockquote>
+    <p>Personal finance only makes sense as a set of connected systems played out over decades. LifeLedger had to make those connections playable, which meant solving five problems at once.</p>
+    <ol class="ll-challenges">
+      <li><b>Many systems, one life</b><p>Career, investing, a side business, housing, loans, family and pets run at the same time, and all of them draw on the same money and the same hours.</p></li>
+      <li><b>Consequences that arrive later</b><p>A choice can cost or pay off months afterwards. Players need to see why a number moved, not only that it did.</p></li>
+      <li><b>Dense information that stays usable</b><p>A single month can involve dozens of income and expense lines, and the screen still has to read at a glance.</p></li>
+      <li><b>Progression without overload</b><p>A new life starts simply, with a job and some savings. Complexity should arrive as the player&rsquo;s life does, not all on the first screen.</p></li>
+      <li><b>Learning through play</b><p>Savings rates, credit, diversification and passive income should be experienced as consequences, not explained as a lesson.</p></li>
+    </ol>
+  </div>
+
+  <div class="detail-section">
+    <h2>Designing the Core Gameplay Loop</h2>
+    <p>A life is played one month at a time, and every month has the same rhythm: plan, advance, deal with what happened, review. Keeping that rhythm fixed makes a large simulation predictable to play. Underneath, the turn engine settles each month in a fixed order: income, essential spending, markets and businesses, auto-invest, life events, a cash check and, last, the summary.</p>
+    <div class="ll-plate ll-diagram-plate"><svg class="ll-diagram ll-diagram-wide" viewBox="0 0 1080 440" width="1080" height="440" role="img" aria-labelledby="llloop-t llloop-d" xmlns="http://www.w3.org/2000/svg"><title id="llloop-t">The LifeLedger gameplay loop</title><desc id="llloop-d">Once, at the start: 1, create a life (a Random Life from a seed, or a Custom Life); 2, set the start (starting finances, a life goal and difficulty). Then every month: 3, plan the month (spending level, savings, investing and time); 4, advance time (next month, or fast-forward 3 months, 12 months or 5 years); 5, life events and cash checks, where the month pauses until the player decides; 6, review the month, where a summary explains every change; 7, adapt the plan, and back to step 3. At age 80 the life ends with a life summary.</desc><defs><marker id="llloop-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#343E31"/></marker></defs><text x="24" y="34" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.12em">ONCE, AT THE START</text><rect x="28" y="56" width="214" height="86" fill="#343E31"/><rect x="24" y="52" width="214" height="86" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="36" y="64" width="22" height="22" fill="#343E31"/><text x="47" y="80" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">1</text><text x="68" y="80" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Create a life</text><text x="38" y="104" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Random Life from a seed,</text><text x="38" y="121" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">or a Custom Life</text><path d="M131,142 L131,196" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloop-a)"/><rect x="28" y="206" width="214" height="86" fill="#343E31"/><rect x="24" y="202" width="214" height="86" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="36" y="214" width="22" height="22" fill="#343E31"/><text x="47" y="230" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">2</text><text x="68" y="230" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Set the start</text><text x="38" y="254" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Starting finances, a life</text><text x="38" y="271" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">goal and difficulty</text><ellipse cx="660" cy="244" rx="300" ry="128" fill="none" stroke="#DCE5D2" stroke-width="10"/><text x="660" y="238" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="middle" letter-spacing="0.12em">EVERY MONTH</text><text x="660" y="260" font-family="'DM Sans',system-ui,sans-serif" font-size="13" font-weight="400" fill="#5d6658" text-anchor="middle">696 months from 22 to 80</text><path d="M244,245 L292,245" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloop-a)"/><path d="M407,196 Q330,110 444,95" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloop-a)"/><path d="M672,95 L734,95" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloop-a)"/><path d="M936,144 Q960,170 994,194" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloop-a)"/><path d="M856,294 Q836,372 792,379" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloop-a)"/><path d="M564,379 Q400,372 407,296" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloop-a)"/><rect x="304" y="206" width="214" height="86" fill="#343E31"/><rect x="300" y="202" width="214" height="86" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="312" y="214" width="22" height="22" fill="#343E31"/><text x="323" y="230" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">3</text><text x="344" y="230" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Plan the month</text><text x="314" y="254" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Spending level, savings,</text><text x="314" y="271" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">investing and time</text><rect x="456" y="56" width="214" height="86" fill="#343E31"/><rect x="452" y="52" width="214" height="86" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="464" y="64" width="22" height="22" fill="#343E31"/><text x="475" y="80" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">4</text><text x="496" y="80" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Advance time</text><text x="466" y="104" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Next month, or fast-forward</text><text x="466" y="121" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">3 months, 12 months or 5 years</text><rect x="746" y="56" width="214" height="86" fill="#343E31"/><rect x="742" y="52" width="214" height="86" fill="#DDB66B" stroke="#343E31" stroke-width="2"/><rect x="754" y="64" width="22" height="22" fill="#343E31"/><text x="765" y="80" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">5</text><text x="786" y="80" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Events &amp; cash checks</text><text x="756" y="104" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#343E31" text-anchor="start">The month pauses until</text><text x="756" y="121" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#343E31" text-anchor="start">the player decides</text><rect x="844" y="206" width="214" height="86" fill="#343E31"/><rect x="840" y="202" width="214" height="86" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="852" y="214" width="22" height="22" fill="#343E31"/><text x="863" y="230" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">6</text><text x="884" y="230" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Review the month</text><text x="854" y="254" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">A summary explains</text><text x="854" y="271" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">every change</text><rect x="574" y="340" width="214" height="86" fill="#343E31"/><rect x="570" y="336" width="214" height="86" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="582" y="348" width="22" height="22" fill="#343E31"/><text x="593" y="364" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">7</text><text x="614" y="364" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Adapt the plan</text><text x="584" y="388" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Change what you will do</text><text x="584" y="405" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">next month</text><path d="M1020,294 L1020,332" fill="none" stroke="#343E31" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#llloop-a)"/><text x="1028" y="312" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#5d6658" text-anchor="start">at 80</text><rect x="884" y="344" width="190" height="78" fill="#343E31"/><rect x="880" y="340" width="190" height="78" fill="#DCE5D2" stroke="#343E31" stroke-width="2"/><text x="894" y="366" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Life summary</text><text x="894" y="388" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">At 80: the title, endings,</text><text x="894" y="405" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">goals and milestones</text></svg><svg class="ll-diagram ll-diagram-tall" viewBox="0 0 370 918" width="370" height="918" role="img" aria-labelledby="llloopm-t llloopm-d" xmlns="http://www.w3.org/2000/svg"><title id="llloopm-t">The LifeLedger gameplay loop</title><desc id="llloopm-d">Once, at the start: 1, create a life (a Random Life from a seed, or a Custom Life); 2, set the start (starting finances, a life goal and difficulty). Then every month: 3, plan the month (spending level, savings, investing and time); 4, advance time (next month, or fast-forward 3 months, 12 months or 5 years); 5, life events and cash checks, where the month pauses until the player decides; 6, review the month, where a summary explains every change; 7, adapt the plan, and back to step 3. At age 80 the life ends with a life summary.</desc><defs><marker id="llloopm-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#343E31"/></marker></defs><text x="22" y="18" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.12em">ONCE, AT THE START</text><rect x="26" y="34" width="296" height="82" fill="#343E31"/><rect x="22" y="30" width="296" height="82" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="34" y="42" width="22" height="22" fill="#343E31"/><text x="45" y="58" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">1</text><text x="66" y="58" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Create a life</text><text x="36" y="82" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Random Life from a seed,</text><text x="36" y="99" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">or a Custom Life</text><path d="M170,118 L170,134" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloopm-a)"/><rect x="26" y="146" width="296" height="82" fill="#343E31"/><rect x="22" y="142" width="296" height="82" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="34" y="154" width="22" height="22" fill="#343E31"/><text x="45" y="170" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">2</text><text x="66" y="170" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Set the start</text><text x="36" y="194" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Starting finances, a life</text><text x="36" y="211" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">goal and difficulty</text><path d="M170,230 L170,246" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloopm-a)"/><text x="22" y="260" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.12em">EVERY MONTH, 22 TO 80</text><rect x="26" y="272" width="296" height="82" fill="#343E31"/><rect x="22" y="268" width="296" height="82" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="34" y="280" width="22" height="22" fill="#343E31"/><text x="45" y="296" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">3</text><text x="66" y="296" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Plan the month</text><text x="36" y="320" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Spending level, savings,</text><text x="36" y="337" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">investing and time</text><path d="M170,356 L170,372" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloopm-a)"/><rect x="26" y="384" width="296" height="82" fill="#343E31"/><rect x="22" y="380" width="296" height="82" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="34" y="392" width="22" height="22" fill="#343E31"/><text x="45" y="408" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">4</text><text x="66" y="408" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Advance time</text><text x="36" y="432" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Next month, or fast-forward</text><text x="36" y="449" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">3 months, 12 months or 5 years</text><path d="M170,468 L170,484" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloopm-a)"/><rect x="26" y="496" width="296" height="82" fill="#343E31"/><rect x="22" y="492" width="296" height="82" fill="#DDB66B" stroke="#343E31" stroke-width="2"/><rect x="34" y="504" width="22" height="22" fill="#343E31"/><text x="45" y="520" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">5</text><text x="66" y="520" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Events &amp; cash checks</text><text x="36" y="544" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#343E31" text-anchor="start">The month pauses until</text><text x="36" y="561" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#343E31" text-anchor="start">the player decides</text><path d="M170,580 L170,596" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloopm-a)"/><rect x="26" y="608" width="296" height="82" fill="#343E31"/><rect x="22" y="604" width="296" height="82" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="34" y="616" width="22" height="22" fill="#343E31"/><text x="45" y="632" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">6</text><text x="66" y="632" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Review the month</text><text x="36" y="656" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">A summary explains</text><text x="36" y="673" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">every change</text><path d="M170,692 L170,708" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloopm-a)"/><rect x="26" y="720" width="296" height="82" fill="#343E31"/><rect x="22" y="716" width="296" height="82" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><rect x="34" y="728" width="22" height="22" fill="#343E31"/><text x="45" y="744" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="500" fill="#F9F5E9" text-anchor="middle">7</text><text x="66" y="744" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Adapt the plan</text><text x="36" y="768" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Change what you will do</text><text x="36" y="785" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">next month</text><path d="M324,757 L336,757 L336,309 L328,309" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llloopm-a)"/><path d="M20,645 L10,645 L10,838 L16,838" fill="none" stroke="#343E31" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#llloopm-a)"/><text x="26" y="820" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#5d6658" text-anchor="start">at 80</text><rect x="26" y="830" width="296" height="74" fill="#343E31"/><rect x="22" y="826" width="296" height="74" fill="#DCE5D2" stroke="#343E31" stroke-width="2"/><text x="36" y="852" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Life summary</text><text x="36" y="874" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">At 80: the title, endings,</text><text x="36" y="891" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">goals and milestones</text></svg></div>
+    <p class="ll-caption">A life ends at 80, or earlier if the player declares financial failure; the life summary then becomes final.</p>
+    <div class="ll-grid two">
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/02-choose-start.webp" data-fw="1440" data-fh="900" data-alt="The start screen offering a Random Life or a Custom Life." aria-label="Enlarge: The start screen offering a Random Life or a Custom Life."><img src="suki_portfolio_assets/lifeledger/screens/desktop/02-choose-start-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/02-choose-start-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/02-choose-start.webp 2880w" sizes="(max-width: 760px) 100vw, 540px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Two ways to start: a Random Life from a seed, or a fully editable Custom Life.</figcaption></figure>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/03-random-life.webp" data-fw="1440" data-fh="900" data-alt="A random life for Zhou Yihe, with character, background and starting finances." aria-label="Enlarge: A random life for Zhou Yihe, with character, background and starting finances."><img src="suki_portfolio_assets/lifeledger/screens/desktop/03-random-life-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/03-random-life-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/03-random-life.webp 2880w" sizes="(max-width: 760px) 100vw, 540px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>A random life: the seed sets the city, education, career and family, and the starting finances follow.</figcaption></figure>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/15-after-next-month.webp" data-fw="1440" data-fh="900" data-alt="The monthly summary dialog after pressing Next month." aria-label="Enlarge: The monthly summary dialog after pressing Next month."><img src="suki_portfolio_assets/lifeledger/screens/desktop/15-after-next-month-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/15-after-next-month-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/15-after-next-month.webp 2880w" sizes="(max-width: 760px) 100vw, 540px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>After Next month, the summary walks from opening cash to closing cash, line by line.</figcaption></figure>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/17-cash-shortfall.webp" data-fw="1440" data-fh="900" data-alt="The cash shortfall dialog listing ways to cover unpaid bills." aria-label="Enlarge: The cash shortfall dialog listing ways to cover unpaid bills."><img src="suki_portfolio_assets/lifeledger/screens/desktop/17-cash-shortfall-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/17-cash-shortfall-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/17-cash-shortfall.webp 2880w" sizes="(max-width: 760px) 100vw, 540px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>A cash shortfall pauses the month and lists ways out. The game never borrows on the player&rsquo;s behalf.</figcaption></figure>
+    </div>
+    <h3>How players learn from consequences</h3>
+    <ul class="ll-points">
+      <li><span class="ll-kicker">Effects before commitment</span><p>Every event choice shows its exact money and wellbeing effects, including ones that arrive later, such as &ldquo;In 3 months: Health +3&rdquo;.</p></li>
+      <li><span class="ll-kicker">No re-rolling</span><p>An event&rsquo;s outcome is fixed when it appears, so reloading a save can&rsquo;t fish for a better result.</p></li>
+      <li><span class="ll-kicker">Time waits for decisions</span><p>Fast-forward stops for events, cash shortfalls, goals reached and anything that needs an answer. Time can&rsquo;t pass an unresolved event.</p></li>
+      <li><span class="ll-kicker">Results that explain themselves</span><p>The monthly summary reconciles opening and closing cash, then adds plain-language notes such as the savings rate and how many months the emergency reserve would last.</p></li>
+      <li><span class="ll-kicker">No dead ends</span><p>Unavailable actions say why, and running short of cash brings a set of choices rather than an automatic game over.</p></li>
     </ul>
-    <p class="edit-note" data-edit="lifeledger-ia">Your own system map or information architecture, or confirm the systems above, and how the main screens are organised.</p>
   </div>
 
   <div class="detail-section">
-    <h2>Character Creation &amp; Onboarding</h2>
-    <p>A life begins with creating a character and choosing a career.</p>
-    <div class="asset-grid two">
-      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/character-creation" data-alt="Character creation" data-need="Character creation screen"></figure>
-      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/career-select" data-alt="Career selection" data-need="Career selection"></figure>
+    <h2>Building an Interconnected System</h2>
+    <p>LifeLedger&rsquo;s systems aren&rsquo;t separate mini-games. Each one draws on the same three resources: one ledger for every yuan, a budget of 100 time units a month, and the player&rsquo;s wellbeing (health, happiness and stress). A change in one system reaches the others through those shared resources, which is what makes a choice feel like a life decision rather than a menu option.</p>
+    <div class="ll-plate ll-diagram-plate"><svg class="ll-diagram ll-diagram-wide" viewBox="0 0 1080 674" width="1080" height="674" role="img" aria-labelledby="llmap-t llmap-d" xmlns="http://www.w3.org/2000/svg"><title id="llmap-t">How LifeLedger’s systems connect</title><desc id="llmap-d">Three forces act on every system: age and time (one month a turn, from 22 to 80), the economy (cycles, inflation and interest rates) and life events (drawn by age, situation and stress). The player manages six systems: career, investments, side business, housing and loans, family, and pets. Every system draws on and feeds the same three shared resources: one ledger for every yuan, 100 time units a month, and wellbeing (health, happiness and stress). Over a lifetime these add up to three outcomes: financial independence, retirement and the pension, and the life summary at 80.</desc><defs><marker id="llmap-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#343E31"/></marker></defs><text x="30" y="30" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.12em">FORCES THE PLAYER DOESN’T CONTROL</text><rect x="34" y="48" width="316" height="84" fill="#343E31"/><rect x="30" y="44" width="316" height="84" fill="#F0EDDF" stroke="#343E31" stroke-width="2"/><text x="44" y="72" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Age &amp; time</text><text x="44" y="96" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">One month a turn, from 22 to 80;</text><text x="44" y="113" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">health, events and family age too</text><rect x="386" y="48" width="316" height="84" fill="#343E31"/><rect x="382" y="44" width="316" height="84" fill="#F0EDDF" stroke="#343E31" stroke-width="2"/><text x="396" y="72" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">The economy</text><text x="396" y="96" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Cycles, inflation and interest</text><text x="396" y="113" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">rates move prices, pay and jobs</text><rect x="738" y="48" width="316" height="84" fill="#343E31"/><rect x="734" y="44" width="316" height="84" fill="#F0EDDF" stroke="#343E31" stroke-width="2"/><text x="748" y="72" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Life events</text><text x="748" y="96" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Drawn each month by age,</text><text x="748" y="113" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">situation, health and stress</text><rect x="30" y="148" width="1020" height="26" fill="#DCE5D2"/><text x="540" y="166" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#343E31" text-anchor="middle">act on every system</text><path d="M188,140 L188,146" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llmap-a)"/><path d="M540,140 L540,146" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llmap-a)"/><path d="M892,140 L892,146" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llmap-a)"/><path d="M540,176 L540,196" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llmap-a)"/><text x="30" y="212" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.12em">SYSTEMS THE PLAYER MANAGES</text><rect x="34" y="230" width="158" height="88" fill="#343E31"/><rect x="30" y="226" width="158" height="88" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="44" y="254" font-family="'DM Sans',system-ui,sans-serif" font-size="14.5" font-weight="500" fill="#343E31" text-anchor="start">Career</text><text x="44" y="278" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Salary, raises,</text><text x="44" y="295" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">promotions, layoffs</text><rect x="206" y="230" width="158" height="88" fill="#343E31"/><rect x="202" y="226" width="158" height="88" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="216" y="254" font-family="'DM Sans',system-ui,sans-serif" font-size="14.5" font-weight="500" fill="#343E31" text-anchor="start">Investments</text><text x="216" y="278" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">10 fictional products,</text><text x="216" y="295" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">with fees and risk</text><rect x="379" y="230" width="158" height="88" fill="#343E31"/><rect x="375" y="226" width="158" height="88" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="389" y="254" font-family="'DM Sans',system-ui,sans-serif" font-size="14.5" font-weight="500" fill="#343E31" text-anchor="start">Side business</text><text x="389" y="278" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">6 types, 5 stages to</text><text x="389" y="295" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">a systemised business</text><rect x="551" y="230" width="158" height="88" fill="#343E31"/><rect x="547" y="226" width="158" height="88" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="561" y="254" font-family="'DM Sans',system-ui,sans-serif" font-size="14.5" font-weight="500" fill="#343E31" text-anchor="start">Housing &amp; loans</text><text x="561" y="278" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Rent or buy, loans</text><text x="561" y="295" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">and a credit score</text><rect x="724" y="230" width="158" height="88" fill="#343E31"/><rect x="720" y="226" width="158" height="88" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="734" y="254" font-family="'DM Sans',system-ui,sans-serif" font-size="14.5" font-weight="500" fill="#343E31" text-anchor="start">Family</text><text x="734" y="278" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Dating, marriage,</text><text x="734" y="295" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">children, parents</text><rect x="896" y="230" width="158" height="88" fill="#343E31"/><rect x="892" y="226" width="158" height="88" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="906" y="254" font-family="'DM Sans',system-ui,sans-serif" font-size="14.5" font-weight="500" fill="#343E31" text-anchor="start">Pets</text><text x="906" y="278" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Upkeep, care time</text><text x="906" y="295" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">and a lifespan</text><path d="M109,328 L109,368" fill="none" stroke="#343E31" stroke-width="2" marker-start="url(#llmap-a)" marker-end="url(#llmap-a)"/><path d="M281,328 L281,368" fill="none" stroke="#343E31" stroke-width="2" marker-start="url(#llmap-a)" marker-end="url(#llmap-a)"/><path d="M454,328 L454,368" fill="none" stroke="#343E31" stroke-width="2" marker-start="url(#llmap-a)" marker-end="url(#llmap-a)"/><path d="M626,328 L626,368" fill="none" stroke="#343E31" stroke-width="2" marker-start="url(#llmap-a)" marker-end="url(#llmap-a)"/><path d="M799,328 L799,368" fill="none" stroke="#343E31" stroke-width="2" marker-start="url(#llmap-a)" marker-end="url(#llmap-a)"/><path d="M971,328 L971,368" fill="none" stroke="#343E31" stroke-width="2" marker-start="url(#llmap-a)" marker-end="url(#llmap-a)"/><text x="30" y="384" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.12em">SHARED BY EVERY SYSTEM: EACH ONE DRAWS ON AND FEEDS THESE</text><rect x="35" y="401" width="1020" height="92" fill="#343E31"/><rect x="30" y="396" width="1020" height="92" fill="#52694D" stroke="#343E31" stroke-width="2"/><text x="52" y="430" font-family="'DM Sans',system-ui,sans-serif" font-size="16" font-weight="500" fill="#F9F5E9" text-anchor="start">One ledger</text><text x="52" y="454" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#E3EAD9" text-anchor="start">Every yuan in and out,</text><text x="52" y="471" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#E3EAD9" text-anchor="start">recorded double-entry</text><line x1="370" y1="410" x2="370" y2="474" stroke="#DCE5D2" stroke-width="1.5" stroke-dasharray="4 4"/><text x="392" y="430" font-family="'DM Sans',system-ui,sans-serif" font-size="16" font-weight="500" fill="#F9F5E9" text-anchor="start">100 time units a month</text><text x="392" y="454" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#E3EAD9" text-anchor="start">Work, study, family,</text><text x="392" y="471" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#E3EAD9" text-anchor="start">health and rest</text><line x1="710" y1="410" x2="710" y2="474" stroke="#DCE5D2" stroke-width="1.5" stroke-dasharray="4 4"/><text x="732" y="430" font-family="'DM Sans',system-ui,sans-serif" font-size="16" font-weight="500" fill="#F9F5E9" text-anchor="start">Wellbeing</text><text x="732" y="454" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#E3EAD9" text-anchor="start">Health, happiness</text><text x="732" y="471" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#E3EAD9" text-anchor="start">and stress</text><path d="M540,502 L540,536" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llmap-a)"/><text x="556" y="524" font-family="'DM Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#5d6658" text-anchor="start">over a lifetime, add up to</text><text x="30" y="552" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.12em">LONG-TERM OUTCOMES</text><rect x="34" y="570" width="316" height="84" fill="#343E31"/><rect x="30" y="566" width="316" height="84" fill="#DCE5D2" stroke="#343E31" stroke-width="2"/><text x="44" y="594" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Financial independence</text><text x="44" y="618" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Non-labour income covers</text><text x="44" y="635" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">living costs</text><rect x="386" y="570" width="316" height="84" fill="#343E31"/><rect x="382" y="566" width="316" height="84" fill="#DCE5D2" stroke="#343E31" stroke-width="2"/><text x="396" y="594" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Retirement &amp; pension</text><text x="396" y="618" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Pension from 60 after 180</text><text x="396" y="635" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">months of contributions</text><rect x="738" y="570" width="316" height="84" fill="#343E31"/><rect x="734" y="566" width="316" height="84" fill="#DCE5D2" stroke="#343E31" stroke-width="2"/><text x="748" y="594" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Life summary at 80</text><text x="748" y="618" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Title, endings, goals</text><text x="748" y="635" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">and achievements</text></svg><svg class="ll-diagram ll-diagram-tall" viewBox="0 0 360 1270" width="360" height="1270" role="img" aria-labelledby="llmapm-t llmapm-d" xmlns="http://www.w3.org/2000/svg"><title id="llmapm-t">How LifeLedger’s systems connect</title><desc id="llmapm-d">Three forces act on every system: age and time (one month a turn, from 22 to 80), the economy (cycles, inflation and interest rates) and life events (drawn by age, situation and stress). The player manages six systems: career, investments, side business, housing and loans, family, and pets. Every system draws on and feeds the same three shared resources: one ledger for every yuan, 100 time units a month, and wellbeing (health, happiness and stress). Over a lifetime these add up to three outcomes: financial independence, retirement and the pension, and the life summary at 80.</desc><defs><marker id="llmapm-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#343E31"/></marker></defs><text x="22" y="20" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.1em">FORCES OUTSIDE THE PLAYER’S CONTROL</text><rect x="26" y="36" width="316" height="80" fill="#343E31"/><rect x="22" y="32" width="316" height="80" fill="#F0EDDF" stroke="#343E31" stroke-width="2"/><text x="36" y="60" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Age &amp; time</text><text x="36" y="84" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">One month a turn, from 22 to 80;</text><text x="36" y="101" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">health, events and family age too</text><rect x="26" y="128" width="316" height="80" fill="#343E31"/><rect x="22" y="124" width="316" height="80" fill="#F0EDDF" stroke="#343E31" stroke-width="2"/><text x="36" y="152" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">The economy</text><text x="36" y="176" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Cycles, inflation and interest</text><text x="36" y="193" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">rates move prices, pay and jobs</text><rect x="26" y="220" width="316" height="80" fill="#343E31"/><rect x="22" y="216" width="316" height="80" fill="#F0EDDF" stroke="#343E31" stroke-width="2"/><text x="36" y="244" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Life events</text><text x="36" y="268" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Drawn each month by age,</text><text x="36" y="285" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">situation, health and stress</text><path d="M180,308 L180,334" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llmapm-a)"/><text x="192" y="326" font-family="'DM Mono',ui-monospace,monospace" font-size="11.5" font-weight="400" fill="#5d6658" text-anchor="start">act on every system</text><text x="22" y="354" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.1em">SYSTEMS THE PLAYER MANAGES</text><rect x="26" y="370" width="152" height="84" fill="#343E31"/><rect x="22" y="366" width="152" height="84" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="36" y="394" font-family="'DM Sans',system-ui,sans-serif" font-size="14" font-weight="500" fill="#343E31" text-anchor="start">Career</text><text x="36" y="418" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Salary, raises,</text><text x="36" y="435" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">promotions, layoffs</text><rect x="190" y="370" width="152" height="84" fill="#343E31"/><rect x="186" y="366" width="152" height="84" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="200" y="394" font-family="'DM Sans',system-ui,sans-serif" font-size="14" font-weight="500" fill="#343E31" text-anchor="start">Investments</text><text x="200" y="418" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">10 fictional products,</text><text x="200" y="435" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">with fees and risk</text><rect x="26" y="466" width="152" height="84" fill="#343E31"/><rect x="22" y="462" width="152" height="84" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="36" y="490" font-family="'DM Sans',system-ui,sans-serif" font-size="14" font-weight="500" fill="#343E31" text-anchor="start">Side business</text><text x="36" y="514" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">6 types, 5 stages to</text><text x="36" y="531" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">a systemised business</text><rect x="190" y="466" width="152" height="84" fill="#343E31"/><rect x="186" y="462" width="152" height="84" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="200" y="490" font-family="'DM Sans',system-ui,sans-serif" font-size="14" font-weight="500" fill="#343E31" text-anchor="start">Housing &amp; loans</text><text x="200" y="514" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Rent or buy, loans</text><text x="200" y="531" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">and a credit score</text><rect x="26" y="562" width="152" height="84" fill="#343E31"/><rect x="22" y="558" width="152" height="84" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="36" y="586" font-family="'DM Sans',system-ui,sans-serif" font-size="14" font-weight="500" fill="#343E31" text-anchor="start">Family</text><text x="36" y="610" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Dating, marriage,</text><text x="36" y="627" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">children, parents</text><rect x="190" y="562" width="152" height="84" fill="#343E31"/><rect x="186" y="558" width="152" height="84" fill="#F9F5E9" stroke="#343E31" stroke-width="2"/><text x="200" y="586" font-family="'DM Sans',system-ui,sans-serif" font-size="14" font-weight="500" fill="#343E31" text-anchor="start">Pets</text><text x="200" y="610" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Upkeep, care time</text><text x="200" y="627" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">and a lifespan</text><path d="M180,654 L180,680" fill="none" stroke="#343E31" stroke-width="2" marker-start="url(#llmapm-a)" marker-end="url(#llmapm-a)"/><text x="192" y="672" font-family="'DM Mono',ui-monospace,monospace" font-size="11.5" font-weight="400" fill="#5d6658" text-anchor="start">draw on and feed</text><text x="22" y="700" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.1em">SHARED BY EVERY SYSTEM</text><rect x="27" y="717" width="316" height="208" fill="#343E31"/><rect x="22" y="712" width="316" height="208" fill="#52694D" stroke="#343E31" stroke-width="2"/><text x="38" y="744" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#F9F5E9" text-anchor="start">One ledger</text><text x="38" y="765" font-family="'DM Sans',system-ui,sans-serif" font-size="12" font-weight="400" fill="#E3EAD9" text-anchor="start">Every yuan in and out, recorded double-entry</text><line x1="36" y1="786" x2="324" y2="786" stroke="#DCE5D2" stroke-width="1.5" stroke-dasharray="4 4"/><text x="38" y="810" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#F9F5E9" text-anchor="start">100 time units a month</text><text x="38" y="831" font-family="'DM Sans',system-ui,sans-serif" font-size="12" font-weight="400" fill="#E3EAD9" text-anchor="start">Work, study, family, health and rest</text><line x1="36" y1="852" x2="324" y2="852" stroke="#DCE5D2" stroke-width="1.5" stroke-dasharray="4 4"/><text x="38" y="876" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#F9F5E9" text-anchor="start">Wellbeing</text><text x="38" y="897" font-family="'DM Sans',system-ui,sans-serif" font-size="12" font-weight="400" fill="#E3EAD9" text-anchor="start">Health, happiness and stress</text><path d="M180,930 L180,956" fill="none" stroke="#343E31" stroke-width="2" marker-end="url(#llmapm-a)"/><text x="192" y="948" font-family="'DM Mono',ui-monospace,monospace" font-size="11.5" font-weight="400" fill="#5d6658" text-anchor="start">add up to</text><text x="22" y="976" font-family="'DM Mono',ui-monospace,monospace" font-size="11" font-weight="500" fill="#52694D" text-anchor="start" letter-spacing="0.1em">LONG-TERM OUTCOMES</text><rect x="26" y="992" width="316" height="80" fill="#343E31"/><rect x="22" y="988" width="316" height="80" fill="#DCE5D2" stroke="#343E31" stroke-width="2"/><text x="36" y="1016" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Financial independence</text><text x="36" y="1040" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Non-labour income covers</text><text x="36" y="1057" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">living costs</text><rect x="26" y="1084" width="316" height="80" fill="#343E31"/><rect x="22" y="1080" width="316" height="80" fill="#DCE5D2" stroke="#343E31" stroke-width="2"/><text x="36" y="1108" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Retirement &amp; pension</text><text x="36" y="1132" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Pension from 60 after 180</text><text x="36" y="1149" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">months of contributions</text><rect x="26" y="1176" width="316" height="80" fill="#343E31"/><rect x="22" y="1172" width="316" height="80" fill="#DCE5D2" stroke="#343E31" stroke-width="2"/><text x="36" y="1200" font-family="'DM Sans',system-ui,sans-serif" font-size="15" font-weight="500" fill="#343E31" text-anchor="start">Life summary at 80</text><text x="36" y="1224" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">Title, endings, goals</text><text x="36" y="1241" font-family="'DM Sans',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#5d6658" text-anchor="start">and achievements</text></svg></div>
+    <h3>Ripple effects, taken from the game&rsquo;s rules</h3>
+    <div class="ll-ripples">
+      <article class="ll-ripple"><h4>Working overtime</h4><ol class="ll-chain"><li>Overtime lifts job performance, which drives raises and promotions</li><li>Every 5 units of overtime add stress</li><li>High stress pulls performance down and makes health events more likely</li></ol></article>
+      <article class="ll-ripple"><h4>An economic downturn</h4><ol class="ll-chain"><li>The economy&rsquo;s phase shifts industry conditions</li><li>Fewer job offers, smaller raises and a higher risk of layoffs</li><li>Investment prices and the policy rate move, and loan rates follow</li></ol></article>
+      <article class="ll-ripple"><h4>Starting a side business</h4><ol class="ll-chain"><li>Start-up money leaves the ledger</li><li>Business hours come out of the same 100-unit month as family, study and rest</li><li>Once systemised, its profit counts as non-labour income towards financial independence</li></ol></article>
+      <article class="ll-ripple"><h4>Missing a payment</h4><ol class="ll-chain"><li>The unpaid amount becomes arrears</li><li>Each late month costs 45 points on the credit score, for two years</li><li>Loans cost more, or are refused</li></ol></article>
+      <article class="ll-ripple"><h4>Having a child</h4><ol class="ll-chain"><li>Monthly costs change with each stage, from infancy to university</li><li>Care time comes out of the monthly time budget</li><li>Less time is left for work, study and rest</li></ol></article>
+      <article class="ll-ripple"><h4>Getting older</h4><ol class="ll-chain"><li>After 40, health settles a little lower each year</li><li>The mix of life events shifts with age, and parents and pets age too</li><li>From 60, a pension starts if there are 180 months of contributions</li></ol></article>
     </div>
-    <p class="edit-note" data-edit="lifeledger-onboarding">How onboarding teaches the game without a tutorial wall, and any decisions you made to keep the first minutes simple.</p>
-  </div>
-
-  <div class="detail-section">
-    <h2>Financial Dashboards &amp; Data Visualisation</h2>
-    <p>Money is the game&rsquo;s main material, so the dashboards carry most of the information: monthly income and spending, assets and debts, and the history of a whole life in reports.</p>
-    <div class="asset-grid two">
-      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/dashboard" data-alt="Monthly financial dashboard" data-need="Monthly dashboard"></figure>
-      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/reports" data-alt="Historical financial reports" data-need="Historical reports or achievements"></figure>
-    </div>
-    <p class="edit-note" data-edit="lifeledger-dataviz">Chart and layout decisions: what is shown at a glance, and what sits one click deeper.</p>
-  </div>
-
-  <div class="detail-section">
-    <h2>Game Mechanics &amp; Decision Flows</h2>
-    <p>Each turn is one month. Fast-forward keeps long stretches moving, but stops only when the player genuinely needs to act. Minor warnings never interrupt it.</p>
-    <div class="turn-flow">
-      <div class="turn-step"><b>EACH MONTH</b>Income and expenses settle; markets, businesses and loans move on.</div>
-      <div class="turn-step"><b>EVENTS</b>Life events and offers arrive.</div>
-      <div class="turn-step turn-stop"><b>FAST-FORWARD STOPS FOR</b>Mandatory decisions, financial crises and expiring job offers.</div>
-      <div class="turn-step"><b>DOESN&rsquo;T STOP FOR</b>Minor warnings.</div>
-    </div>
-    <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/decision" data-alt="A decision or life event in LifeLedger" data-need="A decision or life-event moment"></figure>
-  </div>
-
-  <div class="detail-section">
-    <h2>Visual Identity &amp; Pixel-Inspired Design</h2>
-    <p>The aim was a premium, cozy pixel-art game rather than a retro admin dashboard. An early purple palette gave way to Matcha &amp; Cream, which now runs through the whole game.</p>
-    <div class="ll-swatches" aria-label="Palette (approximate, to be replaced with the game's exact colours)">
-      <div class="ll-swatch"><i style="background:#7f9a5f"></i>Matcha</div>
-      <div class="ll-swatch"><i style="background:#f3ecd9"></i>Cream</div>
-    </div>
-    <p class="edit-note" data-edit="lifeledger-palette">Swap the two swatches above for the game&rsquo;s exact palette (they are approximate), and add the purple &rarr; Matcha &amp; Cream before/after.</p>
-    <div class="asset-grid two">
-      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/palette-before-after" data-alt="Palette before and after" data-need="Before/after: purple palette vs Matcha &amp; Cream"></figure>
-      <figure class="asset-slot" data-src="suki_portfolio_assets/lifeledger/pixel-elements" data-alt="Pixel-art elements" data-need="Pixel-art elements: characters, icons, scenes"></figure>
+    <div class="ll-grid two">
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/05-career.webp" data-fw="1440" data-fh="900" data-alt="The Career centre screen for a designer at Qimu Design Studio." aria-label="Enlarge: The Career centre screen for a designer at Qimu Design Studio."><img src="suki_portfolio_assets/lifeledger/screens/desktop/05-career-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/05-career-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/05-career.webp 2880w" sizes="(max-width: 760px) 100vw, 540px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Career centre: salary, performance, industry conditions and time left this month, with the promotion path below.</figcaption></figure>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/07-business.webp" data-fw="1440" data-fh="900" data-alt="The Side business screen with a running studio business." aria-label="Enlarge: The Side business screen with a running studio business."><img src="suki_portfolio_assets/lifeledger/screens/desktop/07-business-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/07-business-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/07-business.webp 2880w" sizes="(max-width: 760px) 100vw, 540px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Side business: each business moves through five stages, from Preparation to Systemised.</figcaption></figure>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/08-family-home.webp" data-fw="1440" data-fh="900" data-alt="The Home and family screen with housing details." aria-label="Enlarge: The Home and family screen with housing details."><img src="suki_portfolio_assets/lifeledger/screens/desktop/08-family-home-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/08-family-home-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/08-family-home.webp 2880w" sizes="(max-width: 760px) 100vw, 540px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Home &amp; family: housing, vehicles, loans and credit, family and social insurance under one section.</figcaption></figure>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/09-freedom.webp" data-fw="1440" data-fh="900" data-alt="The Financial freedom screen with readiness figures and charts." aria-label="Enlarge: The Financial freedom screen with readiness figures and charts."><img src="suki_portfolio_assets/lifeledger/screens/desktop/09-freedom-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/09-freedom-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/09-freedom.webp 2880w" sizes="(max-width: 760px) 100vw, 540px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Financial freedom: non-labour income coverage, investable assets, emergency fund and retirement readiness, labelled as simulation results.</figcaption></figure>
     </div>
   </div>
 
   <div class="detail-section">
-    <h2>Technical Development &amp; Testing</h2>
-    <ul class="detail-list">
-      <li>One self-contained HTML file that runs offline</li>
-      <li>Saves kept in the browser&rsquo;s localStorage, with JSON export and import</li>
-      <li>Built in eight sequential phases, each changing only what it needed and tested in focus</li>
-      <li>Full QA and game balancing reserved for the release phase</li>
-      <li>Chrome on desktop first; other browsers tested at release</li>
+    <h2>From Complexity to Clarity</h2>
+    <p>The hardest design problem was showing a life&rsquo;s finances in enough detail to be honest without turning the game into a spreadsheet. Four screens carry most of that weight. Each breakdown below is the real interface with numbered notes; select an image to see it full size.</p>
+
+    <div class="ll-break">
+      <span class="ll-kicker">Information hierarchy</span>
+      <h3>The Life screen: one place to plan a month</h3>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-board" data-full="suki_portfolio_assets/lifeledger/annotated/life-screen.webp" data-fw="1610" data-fh="810" data-alt="Annotated Life screen with six numbered notes." aria-label="Enlarge: Annotated Life screen with six numbered notes."><img src="suki_portfolio_assets/lifeledger/annotated/life-screen-1610.webp" srcset="suki_portfolio_assets/lifeledger/annotated/life-screen-1610.webp 1610w, suki_portfolio_assets/lifeledger/annotated/life-screen.webp 3220w" sizes="(max-width: 760px) 100vw, 1100px" width="3220" height="1620" loading="lazy" decoding="async" alt=""></button></figure>
+      <ul class="ll-points three">
+        <li><span class="ll-kicker">One screen per month</span><p>Everything needed to plan the month is on the Life screen, and nothing advances until the player presses Next month.</p></li>
+        <li><span class="ll-kicker">Four numbers, each defined</span><p>Cash, net worth, income and spending each say what they count. Spending excludes asset purchases and loan principal, so buying an index fund never looks like a cost.</p></li>
+        <li><span class="ll-kicker">Context that stays in view</span><p>A status rail keeps wellbeing, skills, the 100-unit time budget and a finance summary visible, and the scene shows details earned through real choices: a cat, plants, a certificate.</p></li>
+      </ul>
+    </div>
+
+    <div class="ll-break">
+      <span class="ll-kicker">Feedback after decisions</span>
+      <h3>A life event: every cost shown before the choice</h3>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-board" data-full="suki_portfolio_assets/lifeledger/annotated/life-event.webp" data-fw="1610" data-fh="810" data-alt="Annotated life event, Back pain from sitting, with six numbered notes." aria-label="Enlarge: Annotated life event, Back pain from sitting, with six numbered notes."><img src="suki_portfolio_assets/lifeledger/annotated/life-event-1610.webp" srcset="suki_portfolio_assets/lifeledger/annotated/life-event-1610.webp 1610w, suki_portfolio_assets/lifeledger/annotated/life-event.webp 3220w" sizes="(max-width: 760px) 100vw, 1100px" width="3220" height="1620" loading="lazy" decoding="async" alt=""></button></figure>
+      <ul class="ll-points three">
+        <li><span class="ll-kicker">Exact effects up front</span><p>Each option lists its money and wellbeing effects, including delayed ones. There are no hidden numbers.</p></li>
+        <li><span class="ll-kicker">Assets aren&rsquo;t spending</span><p>The ergonomic chair is bought as a physical asset that keeps a resale value, so the ledger records what the player now owns.</p></li>
+        <li><span class="ll-kicker">A voice, not a pop-up</span><p>Events are told by a narrator or a named character, in the same dialogue component used across the game.</p></li>
+      </ul>
+    </div>
+
+    <div class="ll-break">
+      <span class="ll-kicker">Visualising financial information</span>
+      <h3>The monthly statement: traceable to every transaction</h3>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-board" data-full="suki_portfolio_assets/lifeledger/annotated/monthly-statement.webp" data-fw="1610" data-fh="810" data-alt="Annotated monthly statement with five numbered notes." aria-label="Enlarge: Annotated monthly statement with five numbered notes."><img src="suki_portfolio_assets/lifeledger/annotated/monthly-statement-1610.webp" srcset="suki_portfolio_assets/lifeledger/annotated/monthly-statement-1610.webp 1610w, suki_portfolio_assets/lifeledger/annotated/monthly-statement.webp 3220w" sizes="(max-width: 760px) 100vw, 1100px" width="3220" height="1620" loading="lazy" decoding="async" alt=""></button></figure>
+      <ul class="ll-points three">
+        <li><span class="ll-kicker">Generated, never stored</span><p>Reports are built from the ledger, so any figure in any past month can be traced back to its transactions.</p></li>
+        <li><span class="ll-kicker">Surplus versus cash change</span><p>Operating surplus and cash change sit side by side. Buying assets, borrowing and repaying principal are investing and financing cash flows, never spending.</p></li>
+        <li><span class="ll-kicker">Direction for everyone</span><p>Every line carries its sign and a category icon, plus an in or out label for screen readers.</p></li>
+      </ul>
+    </div>
+
+    <div class="ll-break">
+      <span class="ll-kicker">Organising interconnected features</span>
+      <h3>The investment market: honest about risk</h3>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-board" data-full="suki_portfolio_assets/lifeledger/annotated/investments.webp" data-fw="1610" data-fh="1110" data-alt="Annotated investment market with five numbered notes." aria-label="Enlarge: Annotated investment market with five numbered notes."><img src="suki_portfolio_assets/lifeledger/annotated/investments-1610.webp" srcset="suki_portfolio_assets/lifeledger/annotated/investments-1610.webp 1610w, suki_portfolio_assets/lifeledger/annotated/investments.webp 3220w" sizes="(max-width: 760px) 100vw, 1100px" width="3220" height="2220" loading="lazy" decoding="async" alt=""></button></figure>
+      <ul class="ll-points three">
+        <li><span class="ll-kicker">Paper versus realised</span><p>Unrealised gains are &ldquo;not spendable cash until sold&rdquo;. Realised gains, dividends and fees to date are counted separately.</p></li>
+        <li><span class="ll-kicker">The economy explains the market</span><p>The cycle&rsquo;s phase, inflation, the policy rate and deposit yields sit beside the products they drive.</p></li>
+        <li><span class="ll-kicker">Progressive disclosure</span><p>Market, holdings, auto-invest plans and performance sit in tabs. Each product shows its risk and fees before purchase, and buying is a two-step confirmation that repeats the exact fee.</p></li>
+      </ul>
+    </div>
+
+    <details class="ll-more">
+      <summary>More screens from the reports</summary>
+      <div class="ll-grid three">
+        <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/11-annual-report.webp" data-fw="1440" data-fh="900" data-alt="The Annual report screen with net worth trend and monthly bars." aria-label="Enlarge: The Annual report screen with net worth trend and monthly bars."><img src="suki_portfolio_assets/lifeledger/screens/desktop/11-annual-report-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/11-annual-report-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/11-annual-report.webp 2880w" sizes="(max-width: 760px) 100vw, 360px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Annual report: a year of income, spending and net worth, rebuilt from the ledger.</figcaption></figure>
+        <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/12-ledger.webp" data-fw="1440" data-fh="900" data-alt="The Ledger screen listing a month&amp;rsquo;s entries." aria-label="Enlarge: The Ledger screen listing a month&amp;rsquo;s entries."><img src="suki_portfolio_assets/lifeledger/screens/desktop/12-ledger-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/12-ledger-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/12-ledger.webp 2880w" sizes="(max-width: 760px) 100vw, 360px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Ledger: every money movement in the life, month by month.</figcaption></figure>
+        <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/13-history.webp" data-fw="1440" data-fh="900" data-alt="The History and trends screen with charts by age." aria-label="Enlarge: The History and trends screen with charts by age."><img src="suki_portfolio_assets/lifeledger/screens/desktop/13-history-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/13-history-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/13-history.webp 2880w" sizes="(max-width: 760px) 100vw, 360px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>History &amp; trends: net worth, assets and liabilities by age, and income and spending by year.</figcaption></figure>
+      </div>
+    </details>
+  </div>
+
+  <div class="detail-section">
+    <h2>Visual Identity</h2>
+    <p>LifeLedger should feel like a cosy life-simulation game, not a finance dashboard. My first direction was purple-heavy and felt saturated and dated, so before the first build I replaced it with a &ldquo;Matcha &amp; Cream&rdquo; palette: warm cream surfaces, soft sage, dark matcha for actions and a little gold for money and rewards.</p>
+    <div class="ll-identity">
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/01-title.webp" data-fw="1440" data-fh="900" data-alt="The LifeLedger title screen over a pixel-art street." aria-label="Enlarge: The LifeLedger title screen over a pixel-art street."><img src="suki_portfolio_assets/lifeledger/screens/desktop/01-title-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/01-title-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/01-title.webp 2880w" sizes="(max-width: 760px) 100vw, 700px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Title screen: an original pixel street, drawn at runtime from the game&rsquo;s own pixel data.</figcaption></figure>
+      <div class="ll-palette">
+        <span class="ll-kicker">Matcha &amp; Cream</span>
+        <ul class="ll-swatches">
+          <li><i style="background:#E9ECDF"></i><b>Background</b><code>#E9ECDF</code></li>
+          <li><i style="background:#F9F5E9"></i><b>Cream surface</b><code>#F9F5E9</code></li>
+          <li><i style="background:#DCE5D2"></i><b>Soft sage</b><code>#DCE5D2</code></li>
+          <li><i style="background:#52694D"></i><b>Matcha</b><code>#52694D</code></li>
+          <li><i style="background:#DDB66B"></i><b>Gold</b><code>#DDB66B</code></li>
+          <li><i style="background:#343E31"></i><b>Ink &amp; outlines</b><code>#343E31</code></li>
+        </ul>
+        <div class="ll-dist" role="img" aria-label="Target colour distribution: 60% cream and neutral surfaces, 25% soft sage and muted colours, 10% dark matcha, 5% gold.">
+          <span style="flex:60;background:#F9F5E9"></span><span style="flex:25;background:#DCE5D2"></span><span style="flex:10;background:#52694D"></span><span style="flex:5;background:#DDB66B"></span>
+        </div>
+        <p class="ll-dist-key" aria-hidden="true"><span>60 cream</span><span>25 sage</span><span>10 matcha</span><span>5 gold</span></p>
+      </div>
+    </div>
+    <ul class="ll-points two">
+      <li><span class="ll-kicker">Pixel-inspired, not retro</span><p>Crisp 2&nbsp;px outlines in soft dark green rather than black, hard offset shadows with no blur, square corners and spacing on a 4&nbsp;px grid. Icons are drawn on a 16&nbsp;px grid and shown only at whole multiples, so the pixels stay sharp.</p></li>
+      <li><span class="ll-kicker">Hierarchy through colour and type</span><p>Matcha is kept for actions, active navigation and progress; gold marks money and rewards but is never used for text. Money uses a monospaced face so columns of figures line up, and every text and background pair is tested against WCAG AA.</p></li>
+      <li><span class="ll-kicker">Characters and scenes</span><p>Characters, rooms and streets are pixel art original to the project, made with AI assistance and drawn at runtime from the game&rsquo;s own data. A player&rsquo;s room fills with details their choices earned.</p></li>
+      <li><span class="ll-kicker">One set of components</span><p>Panels, stat cards, chips, progress bars and the dialogue panel are shared by every screen, and the same time bar closes each one, so a new section never has to be learned from scratch.</p></li>
     </ul>
-    <p class="edit-note" data-edit="lifeledger-tech">Anything else about the build: tools, how the eight phases were scoped, and the hardest system to balance.</p>
+    <div class="ll-grid two">
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/14-achievements.webp" data-fw="1440" data-fh="900" data-alt="The Achievements screen with unlocked and locked achievement cards." aria-label="Enlarge: The Achievements screen with unlocked and locked achievement cards."><img src="suki_portfolio_assets/lifeledger/screens/desktop/14-achievements-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/14-achievements-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/14-achievements.webp 2880w" sizes="(max-width: 760px) 100vw, 540px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Achievements: the same panels, chips and progress bars as every other screen.</figcaption></figure>
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/18-life-summary.webp" data-fw="1440" data-fh="900" data-alt="The Life summary at 80 for Gu Xiaobei, titled A happy and free life." aria-label="Enlarge: The Life summary at 80 for Gu Xiaobei, titled A happy and free life."><img src="suki_portfolio_assets/lifeledger/screens/desktop/18-life-summary-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/18-life-summary-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/18-life-summary.webp 2880w" sizes="(max-width: 760px) 100vw, 540px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Life summary at 80: the character, their room and the story of the life, written only from things that happened.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="detail-section" id="lifeledger-gameplay">
+    <h2>Gameplay Experience</h2>
+    <p>LifeLedger is a commercial product, so this portfolio shows it through recorded gameplay rather than a playable copy. All three recordings are the working English edition; the only additions are a pointer and chapter captions below the picture.</p>
+    <figure class="ll-video ll-video-main" data-src="suki_portfolio_assets/lifeledger/video/new-life.mp4" data-poster="suki_portfolio_assets/lifeledger/video/new-life-poster.webp" data-w="1920" data-h="1310">
+      <div class="ll-video-frame" style="aspect-ratio:1920/1310">
+        <img src="suki_portfolio_assets/lifeledger/video/new-life-poster.webp" width="1920" height="1310" loading="lazy" decoding="async" alt="">
+        <button type="button" class="ll-video-play" aria-label="Play video: Starting a new life, 1 minute 33 seconds" data-label="Starting a new life"><span aria-hidden="true">&#9654;</span> Play <span class="ll-video-len">1:33</span></button>
+      </div>
+      <figcaption><span class="ll-kicker">Character creation &amp; onboarding &middot; 1:33</span><h3>Starting a new life</h3><p>A random life from a seed, then planning and settling the first months, a life event (an investment scam), a first fund purchase with its fee confirmation, fast-forward stopping for an event, and the reports.</p></figcaption>
+    </figure>
+    <div class="ll-videos">
+      <figure class="ll-video ll-video-phone" data-src="suki_portfolio_assets/lifeledger/video/mobile.mp4" data-poster="suki_portfolio_assets/lifeledger/video/mobile-poster.webp" data-w="1080" data-h="2528">
+      <div class="ll-video-frame" style="aspect-ratio:1080/2528">
+        <img src="suki_portfolio_assets/lifeledger/video/mobile-poster.webp" width="1080" height="2528" loading="lazy" decoding="async" alt="">
+        <button type="button" class="ll-video-play" aria-label="Play video: Playing on a phone, 34 seconds" data-label="Playing on a phone"><span aria-hidden="true">&#9654;</span> Play <span class="ll-video-len">0:34</span></button>
+      </div>
+      <figcaption><span class="ll-kicker">Responsive gameplay &middot; 0:34</span><h3>On a phone</h3><p>The phone layout: the Life screen, the status sheet, investments, the side business and settling a month.</p></figcaption>
+    </figure>
+      <figure class="ll-video " data-src="suki_portfolio_assets/lifeledger/video/life-summary.mp4" data-poster="suki_portfolio_assets/lifeledger/video/life-summary-poster.webp" data-w="1920" data-h="1310">
+      <div class="ll-video-frame" style="aspect-ratio:1920/1310">
+        <img src="suki_portfolio_assets/lifeledger/video/life-summary-poster.webp" width="1920" height="1310" loading="lazy" decoding="async" alt="">
+        <button type="button" class="ll-video-play" aria-label="Play video: A finished life, 30 seconds" data-label="A finished life"><span aria-hidden="true">&#9654;</span> Play <span class="ll-video-len">0:30</span></button>
+      </div>
+      <figcaption><span class="ll-kicker">Long-term outcomes &middot; 0:30</span><h3>A finished life</h3><p>A life at 80: the life summary and its charts, the history of every decision, and the achievements earned.</p></figcaption>
+    </figure>
+    </div>
   </div>
 
   <div class="detail-section">
-    <h2>Release &amp; Future Opportunities</h2>
-    <p class="edit-note" data-edit="lifeledger-release">Release date and where to play (add a link), how it has been received, and where it could go next. Real results only.</p>
+    <h2>Responsive Product Design</h2>
+    <p>The same simulation runs from a 360&nbsp;px phone to a 1920&nbsp;px desktop. Below 1024&nbsp;px the game swaps its desktop shell (navigation, workspace, status rail and time bar) for a single-column phone shell with bottom navigation. The screens, numbers and saves stay the same.</p>
+    <div class="ll-plate ll-pair">
+      <figure class="ll-figure"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/desktop/04-life-dashboard.webp" data-fw="1440" data-fh="900" data-alt="The Life screen on desktop in Year 10, May." aria-label="Enlarge: The Life screen on desktop in Year 10, May."><img src="suki_portfolio_assets/lifeledger/screens/desktop/04-life-dashboard-1440.webp" srcset="suki_portfolio_assets/lifeledger/screens/desktop/04-life-dashboard-1440.webp 1440w, suki_portfolio_assets/lifeledger/screens/desktop/04-life-dashboard.webp 2880w" sizes="(max-width: 760px) 100vw, 760px" width="2880" height="1800" loading="lazy" decoding="async" alt=""></button><figcaption>Desktop shell</figcaption></figure>
+      <figure class="ll-figure ll-phone"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/mobile/02-life.webp" data-fw="390" data-fh="844" data-alt="The Life screen on a phone in Year 10, May." aria-label="Enlarge: The Life screen on a phone in Year 10, May."><img src="suki_portfolio_assets/lifeledger/screens/mobile/02-life-585.webp" srcset="suki_portfolio_assets/lifeledger/screens/mobile/02-life-585.webp 585w, suki_portfolio_assets/lifeledger/screens/mobile/02-life.webp 1170w" sizes="(max-width: 760px) 60vw, 230px" width="1170" height="2532" loading="lazy" decoding="async" alt=""></button><figcaption>Phone shell</figcaption></figure>
+    </div>
+    <p class="ll-caption">The same month, Year 10 &middot; May, in both shells.</p>
+    <div class="ll-plate ll-phones">
+      <figure class="ll-figure ll-phone"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/mobile/08-status-open.webp" data-fw="390" data-fh="844" data-alt="The phone Life screen with the status sheet open." aria-label="Enlarge: The phone Life screen with the status sheet open."><img src="suki_portfolio_assets/lifeledger/screens/mobile/08-status-open-585.webp" srcset="suki_portfolio_assets/lifeledger/screens/mobile/08-status-open-585.webp 585w, suki_portfolio_assets/lifeledger/screens/mobile/08-status-open.webp 1170w" sizes="(max-width: 760px) 46vw, 230px" width="1170" height="2532" loading="lazy" decoding="async" alt=""></button><figcaption>Status opens from the character strip instead of a side rail.</figcaption></figure>
+      <figure class="ll-figure ll-phone"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/mobile/09-more-menu.webp" data-fw="390" data-fh="844" data-alt="The phone More menu listing six further sections." aria-label="Enlarge: The phone More menu listing six further sections."><img src="suki_portfolio_assets/lifeledger/screens/mobile/09-more-menu-585.webp" srcset="suki_portfolio_assets/lifeledger/screens/mobile/09-more-menu-585.webp 585w, suki_portfolio_assets/lifeledger/screens/mobile/09-more-menu.webp 1170w" sizes="(max-width: 760px) 46vw, 230px" width="1170" height="2532" loading="lazy" decoding="async" alt=""></button><figcaption>Four tabs at the bottom; the other six sections sit behind More.</figcaption></figure>
+      <figure class="ll-figure ll-phone"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/mobile/10-life-event.webp" data-fw="390" data-fh="844" data-alt="A life event on a phone with three choices." aria-label="Enlarge: A life event on a phone with three choices."><img src="suki_portfolio_assets/lifeledger/screens/mobile/10-life-event-585.webp" srcset="suki_portfolio_assets/lifeledger/screens/mobile/10-life-event-585.webp 585w, suki_portfolio_assets/lifeledger/screens/mobile/10-life-event.webp 1170w" sizes="(max-width: 760px) 46vw, 230px" width="1170" height="2532" loading="lazy" decoding="async" alt=""></button><figcaption>Event choices become full-width cards.</figcaption></figure>
+      <figure class="ll-figure ll-phone"><button type="button" class="ll-zoom ll-shot" data-full="suki_portfolio_assets/lifeledger/screens/mobile/06-monthly-statement.webp" data-fw="390" data-fh="844" data-alt="The monthly statement on a phone." aria-label="Enlarge: The monthly statement on a phone."><img src="suki_portfolio_assets/lifeledger/screens/mobile/06-monthly-statement-585.webp" srcset="suki_portfolio_assets/lifeledger/screens/mobile/06-monthly-statement-585.webp 585w, suki_portfolio_assets/lifeledger/screens/mobile/06-monthly-statement.webp 1170w" sizes="(max-width: 760px) 46vw, 230px" width="1170" height="2532" loading="lazy" decoding="async" alt=""></button><figcaption>Statements keep exact figures; long labels wrap to two lines.</figcaption></figure>
+    </div>
+    <ul class="ll-points three">
+      <li><span class="ll-kicker">Responsive information architecture</span><p>Ten sections become four bottom tabs (Life, Career, Investments and Business) and a More menu for Family, Freedom, Reports, Achievements, Saves and Settings.</p></li>
+      <li><span class="ll-kicker">Components that adapt</span><p>The status rail becomes a sheet that opens from the character strip, and data tables turn into stacked cards on narrow screens.</p></li>
+      <li><span class="ll-kicker">Navigation within reach</span><p>The time bar stays at the bottom of every screen, with short labels on phones: 3&nbsp;mo, 12&nbsp;mo, 5&nbsp;yrs and Next.</p></li>
+      <li><span class="ll-kicker">Readable financial data</span><p>Stat values are sized to their card, long transaction labels wrap to two lines with the full text in a tooltip, and nothing scrolls sideways.</p></li>
+      <li><span class="ll-kicker">Touch-friendly interactions</span><p>Event choices are whole cards to tap, and actions are labelled buttons rather than small text links.</p></li>
+      <li><span class="ll-kicker">The core experience is kept</span><p>Nothing is cut for phones: every system, report and decision is available at every width.</p></li>
+    </ul>
+    <p class="ll-footnote">Layouts were checked in Chrome at seven viewport widths from 360 to 1920&nbsp;px. They haven&rsquo;t been tested on physical phones.</p>
   </div>
+
+  <div class="detail-section">
+    <h2>Designing Across Languages</h2>
+    <p>LifeLedger was built for Chinese-speaking players, and its commercial release is in Chinese. For this portfolio I made a separate English edition for an international audience. It is a localisation, not a new version: the simulation, design and features are the Chinese release&rsquo;s, and the Chinese commercial release remained unchanged.</p>
+    <p>The English edition keeps the original Chinese setting. Prices, salaries, interest rates and policies stay in yuan (&yen;) with the same simulation parameters, because swapping the currency symbol without rebuilding the economy behind it would misrepresent the model.</p>
+    <p>About 4,200 unique strings, roughly 37,900 Chinese characters, were extracted from the source, translated against one glossary and written back by script. The dictionary is keyed by the Chinese text because some text is also data: a history reason such as &ldquo;退休&rdquo; (Retirement) is stored in saves and checked by the save validator.</p>
+    <div class="ll-tabs" data-ll-tabs>
+      <div class="ll-tablist" role="tablist" aria-label="The Chinese release and the English edition, side by side">
+        <button type="button" role="tab" id="ll-tab-1" aria-controls="ll-panel-1" aria-selected="true">Life screen</button>
+        <button type="button" role="tab" id="ll-tab-2" aria-controls="ll-panel-2" aria-selected="false" tabindex="-1">Life event</button>
+        <button type="button" role="tab" id="ll-tab-3" aria-controls="ll-panel-3" aria-selected="false" tabindex="-1">Monthly statement</button>
+        <button type="button" role="tab" id="ll-tab-4" aria-controls="ll-panel-4" aria-selected="false" tabindex="-1">Life summary</button>
+      </div>
+      <div class="ll-tabpanel" role="tabpanel" id="ll-panel-1" aria-labelledby="ll-tab-1" tabindex="0">
+        <figure class="ll-figure"><button type="button" class="ll-zoom ll-board" data-full="suki_portfolio_assets/lifeledger/localisation/compare-life-screen.webp" data-fw="1510" data-fh="681" data-alt="The Life screen in the Chinese v1.0.0 release and in the English edition, side by side. Same save, same month: every figure matches to the cent. Only the interface language and number formatting changed." aria-label="Enlarge: The Life screen in the Chinese v1.0.0 release and in the English edition, side by side. Same save, same month: every figure matches to the cent. Only the interface language and number formatting changed."><img src="suki_portfolio_assets/lifeledger/localisation/compare-life-screen-1510.webp" srcset="suki_portfolio_assets/lifeledger/localisation/compare-life-screen-1510.webp 1510w, suki_portfolio_assets/lifeledger/localisation/compare-life-screen.webp 3020w" sizes="(max-width: 760px) 100vw, 1100px" width="3020" height="1363" loading="lazy" decoding="async" alt=""></button></figure>
+      </div>
+      <div class="ll-tabpanel" role="tabpanel" id="ll-panel-2" aria-labelledby="ll-tab-2" tabindex="0" hidden>
+        <figure class="ll-figure"><button type="button" class="ll-zoom ll-board" data-full="suki_portfolio_assets/lifeledger/localisation/compare-life-event.webp" data-fw="1510" data-fh="687" data-alt="The Back pain from sitting event in both editions, side by side. The same event, choices and effects. English needs more room, so the effect chips wrap onto more lines." aria-label="Enlarge: The Back pain from sitting event in both editions, side by side. The same event, choices and effects. English needs more room, so the effect chips wrap onto more lines."><img src="suki_portfolio_assets/lifeledger/localisation/compare-life-event-1510.webp" srcset="suki_portfolio_assets/lifeledger/localisation/compare-life-event-1510.webp 1510w, suki_portfolio_assets/lifeledger/localisation/compare-life-event.webp 3020w" sizes="(max-width: 760px) 100vw, 1100px" width="3020" height="1375" loading="lazy" decoding="async" alt=""></button></figure>
+      </div>
+      <div class="ll-tabpanel" role="tabpanel" id="ll-panel-3" aria-labelledby="ll-tab-3" tabindex="0" hidden>
+        <figure class="ll-figure"><button type="button" class="ll-zoom ll-board" data-full="suki_portfolio_assets/lifeledger/localisation/compare-monthly-statement.webp" data-fw="1510" data-fh="681" data-alt="The monthly statement for Year 10, April in both editions, side by side. Identical ledger output, with labels translated through one glossary: 公积金 is “provident fund” and 欠账 is “arrears” everywhere." aria-label="Enlarge: The monthly statement for Year 10, April in both editions, side by side. Identical ledger output, with labels translated through one glossary: 公积金 is “provident fund” and 欠账 is “arrears” everywhere."><img src="suki_portfolio_assets/lifeledger/localisation/compare-monthly-statement-1510.webp" srcset="suki_portfolio_assets/lifeledger/localisation/compare-monthly-statement-1510.webp 1510w, suki_portfolio_assets/lifeledger/localisation/compare-monthly-statement.webp 3020w" sizes="(max-width: 760px) 100vw, 1100px" width="3020" height="1363" loading="lazy" decoding="async" alt=""></button></figure>
+      </div>
+      <div class="ll-tabpanel" role="tabpanel" id="ll-panel-4" aria-labelledby="ll-tab-4" tabindex="0" hidden>
+        <figure class="ll-figure"><button type="button" class="ll-zoom ll-board" data-full="suki_portfolio_assets/lifeledger/localisation/compare-life-summary.webp" data-fw="1510" data-fh="681" data-alt="The life summary at 80 in both editions, side by side. A complete 58-year life from the same seed reaches the same title, endings, peak and final net worth in both editions." aria-label="Enlarge: The life summary at 80 in both editions, side by side. A complete 58-year life from the same seed reaches the same title, endings, peak and final net worth in both editions."><img src="suki_portfolio_assets/lifeledger/localisation/compare-life-summary-1510.webp" srcset="suki_portfolio_assets/lifeledger/localisation/compare-life-summary-1510.webp 1510w, suki_portfolio_assets/lifeledger/localisation/compare-life-summary.webp 3020w" sizes="(max-width: 760px) 100vw, 1100px" width="3020" height="1363" loading="lazy" decoding="async" alt=""></button></figure>
+      </div>
+    </div>
+    <p class="ll-caption">Both sides of each board are unedited captures from saves built with the same seed and choices by each edition&rsquo;s own engine.</p>
+    <h3>What English broke, and how it was fixed</h3>
+    <div class="ll-fixes">
+      <article class="ll-fix"><h4>The emergency loan was blocked</h4><dl><dt>Cause</dt><dd>During a cash crisis, the game decides which loans to offer by reading the first words of each loan&rsquo;s reason. That check matched Chinese wording, so in English the emergency loan was wrongly refused.</dd><dt>Fix</dt><dd>Loan reasons now start with fixed English prefixes, &ldquo;Overdue debts&rdquo; and &ldquo;Based on income&rdquo;, that the check recognises.</dd></dl></article>
+      <article class="ll-fix"><h4>The default business name was rejected</h4><dl><dt>Cause</dt><dd>The name check allowed only the characters Chinese names use, so &ldquo;Bricks-and-mortar shop&rdquo; failed on its hyphens and a shop couldn&rsquo;t be opened.</dd><dt>Fix</dt><dd>Names now also allow apostrophes, ampersands, full stops, commas and hyphens, consistently in the engine, the interface and the save validator, and the length limit went from 12 to 24 characters.</dd></dl></article>
+      <article class="ll-fix"><h4>Long employer names broke saves</h4><dl><dt>Cause</dt><dd>A 29-character employer name was longer than the 24-character limit the save check allowed for display text, so saves would have been rejected.</dd><dt>Fix</dt><dd>Display-text limits rose about two and a half times. IDs and fixed values are still validated exactly as before.</dd></dl></article>
+      <article class="ll-fix"><h4>Layouts made for Chinese text</h4><dl><dt>Cause</dt><dd>English runs one and a half to two times wider. Phrases the Chinese text joined without spaces also ran together.</dd><dt>Fix</dt><dd>Buttons, chips and panel headers wrap; transaction labels cap at two lines with the full text in a tooltip; phones get short time-bar labels; and amounts use k and M instead of 万. Every breakpoint still comes from the design tokens.</dd></dl></article>
+    </div>
+    <p>None of these fixes changed how the simulation works: each one is in text handling, input or save validation, or layout. Localisation turned out to be interaction design and technical validation as much as translation. Two display bugs that also exist in the Chinese v1.0.0, whole-life charts widening the screen and retired players shown as &ldquo;Between jobs&rdquo;, are fixed in the English edition only.</p>
+  </div>
+
+  <div class="detail-section">
+    <h2>Validation &amp; Quality Assurance</h2>
+    <p>Localising a simulation risks changing it by accident, so the English edition was tested against the Chinese release rather than on its own. These are engineering and product-quality checks of the English edition. They are not commercial results or user research, and the simulated lives are automated test runs, not players.</p>
+    <div class="ll-metrics" role="list">
+      <div class="ll-metric" role="listitem"><span class="ll-metric-value">96</span><span class="ll-metric-label">complete lives played side by side by the Chinese v1.0.0 engine and the English edition: 6 play strategies &times; 16 seeds</span></div>
+      <div class="ll-metric" role="listitem"><span class="ll-metric-value">5,561</span><span class="ll-metric-label">yearly checkpoints compared, covering every number, structure and ID in the game state</span></div>
+      <div class="ll-metric is-key" role="listitem"><span class="ll-metric-value">100%</span><span class="ll-metric-label">simulation equivalence across those lives: no checkpoint differed, every yearly save loaded back and every ledger balanced</span></div>
+      <div class="ll-metric" role="listitem"><span class="ll-metric-value">505 <small>+</small> 57</span><span class="ll-metric-label">interface views and dialogs checked with four saves: no Chinese text left, no horizontal overflow, no errors and no network requests</span></div>
+      <div class="ll-metric" role="listitem"><span class="ll-metric-value">360&ndash;1920</span><span class="ll-metric-label">pixel viewport widths tested, seven in all, across desktop and phone layouts</span></div>
+      <div class="ll-metric" role="listitem"><span class="ll-metric-value">5 / 5</span><span class="ll-metric-label">build tests passed, and the offline and strict Content Security Policy checks passed</span></div>
+    </div>
+    <div class="ll-note">
+      <p><b>Unit tests: 138 of 191 pass.</b> The original unit suite was written for the Chinese release. All 53 failures are specific to that edition: 43 look up Chinese wording and 10 load saves from earlier Chinese releases, which the English edition can&rsquo;t import by design. The shared simulation logic they exercise is covered by the side-by-side run, and the Chinese v1.0.0 passes all 191.</p>
+      <p><b>Limits.</b> These checks cover the lives and screens tested, not every possible path through a 58-year simulation, and they don&rsquo;t show the game is free of bugs. All results come from Google Chrome for Testing 158 on Linux. Safari, Firefox and real mobile devices are not yet verified.</p>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h2>Reflections</h2>
+    <div class="ll-reflect">
+      <p>Designing LifeLedger challenged me to think beyond individual interfaces and consider how multiple systems interact over time. The complexity was not only in implementing the simulation, but in making its consequences understandable to the player.</p>
+      <p>The English localisation reinforced the importance of separating interface language from the underlying product logic. Testing both editions across complete simulated lives helped make sure that opening the game to a new audience didn&rsquo;t come at the expense of simulation consistency.</p>
+      <p>The next step is testing beyond Chrome: Safari, Firefox and real phones.</p>
+    </div>
+  </div>
+
+  <dialog class="ll-lightbox" aria-label="Enlarged image">
+    <div class="ll-lightbox-bar"><p class="ll-lightbox-cap"></p><button type="button" class="ll-lightbox-close">Close <span aria-hidden="true">&times;</span></button></div>
+    <img alt="">
+  </dialog>
 </section>
 
 <section id="about">
@@ -3130,7 +3404,6 @@ function showDetail(target){
   mainSections.forEach(id=>{document.getElementById(id).style.display='none';});
   detailSections.forEach(id=>{document.getElementById(id).style.display='none';});
   document.getElementById(target).style.display=target==='contact'?'flex':'block';
-  if(window.fillCaseAssets)fillCaseAssets(target);
   window.scrollTo({top:0,behavior:'smooth'});
   if(document.getElementById(target).querySelector('.case-nav'))setTimeout(updateProjectNav,120);
 }
@@ -3559,42 +3832,6 @@ if(orbCanvas&&orbCtx){
 }
 
 
-// ── INDEPENDENT PRODUCTS: asset slots (LifeLedger) + Receipt videos ──
-// Asset slots: each <figure class="asset-slot" data-src="folder/name"> shows
-// folder/name.webp or folder/name.png once that file exists, and a labelled
-// placeholder until then. Images load only when the case study is opened.
-(function(){
-  const EXTS=['webp','png'];
-  const filled=new Set();
-  function placeholder(slot){
-    const ph=document.createElement('div');
-    ph.className='asset-ph';
-    const tag=document.createElement('span');tag.textContent='SCREENSHOT NEEDED';
-    const file=document.createElement('b');file.textContent=slot.dataset.src+'.png';
-    const need=document.createElement('em');need.textContent=slot.dataset.need||'';
-    ph.append(tag,file,need);
-    return ph;
-  }
-  function fill(slot){
-    const ph=placeholder(slot);
-    slot.replaceChildren(ph);
-    let i=0;
-    const img=new Image();
-    img.decoding='async';
-    img.alt=slot.dataset.alt||'';
-    img.onload=()=>{slot.replaceChildren(img);};
-    img.onerror=()=>{if(++i<EXTS.length)img.src=`${slot.dataset.src}.${EXTS[i]}`;};
-    img.src=`${slot.dataset.src}.${EXTS[0]}`;
-  }
-  window.fillCaseAssets=function(id){
-    if(filled.has(id))return;
-    const section=document.getElementById(id);
-    if(!section)return;
-    filled.add(id);
-    section.querySelectorAll('.asset-slot[data-src]').forEach(fill);
-  };
-})();
-
 // Receipt case-study videos: muted clips that play through once as they come into view
 // (never with reduced motion), pausing while off screen, with a Play / Pause / Replay button.
 (function(){
@@ -3642,6 +3879,103 @@ if(orbCanvas&&orbCtx){
   });
   const curEl=document.getElementById('cur');
   if(curEl)document.querySelectorAll('#receipt-detail .rc-play,#receipt-detail .rc-btn,#receipt-detail .rc-try,#receipt-detail summary').forEach(el=>{
+    el.addEventListener('mouseenter',()=>curEl.classList.add('big'));
+    el.addEventListener('mouseleave',()=>curEl.classList.remove('big'));
+  });
+})();
+
+// LifeLedger case study: videos load only when played, images open full size in a dialog,
+// side-by-side boards switch with tabs, and "Watch the gameplay" scrolls without changing the URL.
+(function(){
+  const root=document.getElementById('lifeledger-detail');
+  if(!root)return;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const io='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+    entries.forEach(en=>{if(!en.isIntersecting&&!en.target.paused)en.target.pause();});
+  },{threshold:0.15}):null;
+  root.querySelectorAll('.ll-video').forEach(fig=>{
+    const btn=fig.querySelector('.ll-video-play'), frame=fig.querySelector('.ll-video-frame');
+    if(!btn||!frame)return;
+    btn.addEventListener('click',()=>{
+      const video=document.createElement('video');
+      video.src=fig.dataset.src;
+      video.poster=fig.dataset.poster;
+      video.width=Number(fig.dataset.w);
+      video.height=Number(fig.dataset.h);
+      video.controls=true;
+      video.playsInline=true;
+      video.muted=true; // the recordings have no sound track
+      video.preload='auto';
+      video.setAttribute('aria-label',btn.dataset.label||'Gameplay video');
+      video.addEventListener('play',()=>{
+        root.querySelectorAll('.ll-video video').forEach(other=>{if(other!==video&&!other.paused)other.pause();});
+      });
+      frame.replaceChildren(video);
+      video.focus({preventScroll:true});
+      video.play().catch(()=>{});
+      if(io)io.observe(video);
+    },{once:true});
+  });
+
+  const dialog=root.querySelector('.ll-lightbox');
+  const big=dialog&&dialog.querySelector('img');
+  const cap=dialog&&dialog.querySelector('.ll-lightbox-cap');
+  let opener=null;
+  root.querySelectorAll('.ll-zoom').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(!dialog||typeof dialog.showModal!=='function'){window.open(btn.dataset.full,'_blank','noopener');return;}
+      opener=btn;
+      const w=Number(btn.dataset.fw)||1440, h=Number(btn.dataset.fh)||900;
+      big.width=w;big.height=h;
+      big.style.width=`min(${w}px, calc(96vw - 4px))`;
+      big.alt=btn.dataset.alt||'';
+      big.src=btn.dataset.full;
+      cap.textContent=btn.dataset.alt||'';
+      dialog.showModal();
+      dialog.scrollTop=0;
+    });
+  });
+  if(dialog){
+    dialog.querySelector('.ll-lightbox-close').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+    dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
+    dialog.addEventListener('close',()=>{big.removeAttribute('src');if(opener)opener.focus({preventScroll:true});opener=null;});
+  }
+
+  root.querySelectorAll('[data-ll-tabs]').forEach(box=>{
+    const tabs=[...box.querySelectorAll('[role=tab]')];
+    const select=(tab,focus)=>{
+      tabs.forEach(t=>{
+        const on=t===tab;
+        t.setAttribute('aria-selected',String(on));
+        t.tabIndex=on?0:-1;
+        const panel=document.getElementById(t.getAttribute('aria-controls'));
+        if(panel)panel.hidden=!on;
+      });
+      if(focus)tab.focus();
+    };
+    tabs.forEach((tab,i)=>{
+      tab.addEventListener('click',()=>select(tab,false));
+      tab.addEventListener('keydown',e=>{
+        const next={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];
+        if(next===undefined)return;
+        e.preventDefault();
+        select(tabs[(next+tabs.length)%tabs.length],true);
+      });
+    });
+  });
+
+  root.querySelectorAll('[data-scroll-to]').forEach(link=>{
+    link.addEventListener('click',e=>{
+      const target=document.getElementById(link.dataset.scrollTo);
+      if(!target)return;
+      e.preventDefault();
+      target.scrollIntoView({behavior:reduced.matches?'auto':'smooth',block:'start'});
+    });
+  });
+
+  const curEl=document.getElementById('cur');
+  if(curEl)root.querySelectorAll('.ll-cta,.ll-zoom,.ll-video-play,.ll-tablist [role=tab],.ll-more>summary').forEach(el=>{
     el.addEventListener('mouseenter',()=>curEl.classList.add('big'));
     el.addEventListener('mouseleave',()=>curEl.classList.remove('big'));
   });
