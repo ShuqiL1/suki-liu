@@ -26,6 +26,7 @@ import { galleryScreen } from '../../gallery/screen'
 import { oceanClock } from '../../gallery/ocean'
 import { applyTextureMaps, createMaterials } from './materials'
 import { bookLink } from '../../book/deskBook'
+import { resumeLink } from '../../resume/link'
 import {
   buildBooks,
   buildCables,
@@ -44,7 +45,7 @@ import {
   buildPrinter,
   buildResume,
   buildRiser,
-  buildSketch,
+  buildPaperStack,
   buildViolin,
   DISPLAY,
 } from './objects'
@@ -198,9 +199,10 @@ export function createDesk(): DeskRig {
   photo.rotation.y = -0.32
   const cup = buildPencilCup(m)
   cup.position.set(-0.69, TOP, -0.1)
-  const sketch = buildSketch(m)
+  const sketch = buildPaperStack(m, assets.textures.resumeThumb ?? null)
   sketch.group.position.set(-0.27, TOP, 0.27)
   sketch.group.rotation.y = 0.35
+  resumeLink.desk = sketch
   const cables = buildCables(m)
   const chair = buildChair(m)
   chair.position.set(1.04, 0, 0.16)

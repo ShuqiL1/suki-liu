@@ -1,28 +1,20 @@
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { KawaseBlurPass, KernelSize } from 'postprocessing'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import {
   Box3,
-  Color,
   Group,
-  HalfFloatType,
   MathUtils,
   Matrix4,
-  Mesh,
-  PlaneGeometry,
   Quaternion,
   Raycaster,
-  ShaderMaterial,
   Vector2,
   Vector3,
-  WebGLRenderTarget,
-  type Object3D,
   type PerspectiveCamera,
 } from 'three'
-import { DESK, PAPER_HEX } from '../config'
+import { DESK } from '../config'
 import { lighting } from '../scene/Lighting'
-import { fx } from '../scene/fx/Effects'
-import { seatedPose } from '../scene/IntroDirector'
+import { Backdrop } from '../scene/backdrop'
+import { damp, easeInOutCubic, easeInOutSine, homePose, pose, span, type Pose } from '../scene/transitions'
 import type { DeskRig } from '../scene/desk/Desk'
 import { studio } from '../state/store'
 import { hoverHint } from '../ui/Overlay'
@@ -64,76 +56,6 @@ const T = {
 const CLOSE_SPEED = T.end / 2.45
 /** Even light on the open pages, on top of the scene's own (see Reader.setFill). */
 const FILL = 0.35
-
-const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
-const easeInOutSine = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * x)
-const span = (t: number, [a, b]: readonly [number, number]) => MathUtils.clamp((t - a) / (b - a), 0, 1)
-const damp = (from: number, to: number, lambda: number, dt: number) => from + (to - from) * (1 - Math.exp(-lambda * dt))
-
-/** The captured scene behind the book: sharp at first, defocusing as the book opens. */
-function createBackdrop() {
-  const material = new ShaderMaterial({
-    name: 'book-backdrop',
-    uniforms: {
-      tSharp: { value: null },
-      tSoft: { value: null },
-      tSofter: { value: null },
-      uBlur: { value: 0 },
-      uPaper: { value: new Color(PAPER_HEX) },
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = vec4(position.xy, 0.9999, 1.0);
-      }`,
-    fragmentShader: /* glsl */ `
-      uniform sampler2D tSharp;
-      uniform sampler2D tSoft;
-      uniform sampler2D tSofter;
-      uniform float uBlur;
-      uniform vec3 uPaper;
-      varying vec2 vUv;
-      void main() {
-        vec3 c = texture2D(tSharp, vUv).rgb;
-        c = mix(c, texture2D(tSoft, vUv).rgb, smoothstep(0.0, 1.0, uBlur));
-        c = mix(c, texture2D(tSofter, vUv).rgb, smoothstep(1.0, 2.0, uBlur));
-        // a little quieter and lighter, so the page holds the eye
-        float k = 0.1 * clamp(uBlur * 0.5, 0.0, 1.0);
-        float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-        c = mix(c, vec3(l), k);
-        c = mix(c, uPaper * 0.9, k);
-        gl_FragColor = vec4(c, 1.0);
-      }`,
-    depthTest: false,
-    depthWrite: false,
-  })
-  const mesh = new Mesh(new PlaneGeometry(2, 2), material)
-  mesh.name = 'book-backdrop'
-  mesh.frustumCulled = false
-  mesh.renderOrder = -1000
-  mesh.visible = false
-  return mesh
-}
-
-interface Pose {
-  pos: Vector3
-  quat: Quaternion
-  fov: number
-}
-
-const pose = (): Pose => ({ pos: new Vector3(), quat: new Quaternion(), fov: 30 })
-
-/** The seated homepage camera, without pointer parallax (see IntroDirector's applyPose). */
-function homePose(aspect: number, out: Pose): Pose {
-  const p = seatedPose(aspect)
-  const ce = Math.cos(p.el)
-  out.pos.set(Math.sin(p.az) * ce, Math.sin(p.el), Math.cos(p.az) * ce).multiplyScalar(p.dist).add(p.target)
-  const m = new Matrix4().lookAt(out.pos, p.target, new Vector3(0, 1, 0))
-  out.quat.setFromRotationMatrix(m)
-  out.fov = p.fov
-  return out
-}
 
 /** Width (px) a page would have in a two-page spread on this viewport. */
 const spreadPagePx = (w: number, h: number) => Math.min(0.87 * w, Math.max(120, h - 200) * ((2 * BOARD_W) / BOARD_H)) / 2
@@ -180,9 +102,6 @@ const X_AXIS = new Vector3(1, 0, 0).applyQuaternion(READ_QUAT)
 
 const HINT = 'Beyond the Screen'
 
-/** CopyPass keeps its target public at runtime; its type declarations only expose the texture. */
-const copyTarget = (pass: object) => (pass as { renderTarget: WebGLRenderTarget }).renderTarget
-
 let hoverEngineWarm = false
 function setHover(on: boolean) {
   if (studio.get().hoverBook === on) return
@@ -228,15 +147,9 @@ export function BookStage({ rig, envRef }: { rig: DeskRig; envRef: RefObject<Gro
     uprightQuat: new Quaternion(),
     reader: null as Reader | null,
     loading: false,
-    captured: false,
     recapture: false,
     single: false,
-    backdrop: null as Mesh | null,
-    blurA: null as KawaseBlurPass | null,
-    blurB: null as KawaseBlurPass | null,
-    rtA: null as WebGLRenderTarget | null,
-    rtB: null as WebGLRenderTarget | null,
-    hidden: [] as Object3D[],
+    backdrop: null as Backdrop | null,
     settleWait: 0,
     uiKey: '',
     veilUntil: 0,
@@ -351,7 +264,7 @@ export function BookStage({ rig, envRef }: { rig: DeskRig; envRef: RefObject<Gro
     }
     st.reader?.setTypeScale(typeScaleFor(size.width, size.height, single))
     readPose(size.width, size.height, st.single, st.read)
-    if (st.captured) st.recapture = true
+    if (st.backdrop?.captured) st.recapture = true
     invalidate()
   }, [size, invalidate])
 
@@ -359,91 +272,16 @@ export function BookStage({ rig, envRef }: { rig: DeskRig; envRef: RefObject<Gro
 
   // ---------------------------------------------------------------- helpers
 
-  const setDeskVisible = (on: boolean) => {
+  const backdrop = () => {
     const st = s.current
-    if (!on) {
-      st.hidden = [rig.root as Object3D, envRef.current as Object3D | null].filter((o): o is Object3D => !!o && o.visible)
-      st.hidden.forEach((o) => (o.visible = false))
-    } else {
-      st.hidden.forEach((o) => (o.visible = true))
-      st.hidden = []
-    }
-  }
-
-  /** Render the scene once without the book, into the backdrop's sharp and blurred pictures. */
-  const capture = () => {
-    const st = s.current
-    const composer = fx.composer
-    const copy = fx.capture
-    if (!composer || !copy) return false
-    if (!st.backdrop) {
-      st.backdrop = createBackdrop()
-      scene.add(st.backdrop)
-      st.blurA = new KawaseBlurPass({ kernelSize: KernelSize.MEDIUM, resolutionScale: 0.5 })
-      st.blurB = new KawaseBlurPass({ kernelSize: KernelSize.HUGE, resolutionScale: 0.25 })
-      for (const b of [st.blurA, st.blurB]) b.initialize(gl, false, HalfFloatType)
-      const opts = { type: HalfFloatType, depthBuffer: false, stencilBuffer: false }
-      st.rtA = new WebGLRenderTarget(1, 1, opts)
-      st.rtB = new WebGLRenderTarget(1, 1, opts)
-    }
-    const target = copyTarget(copy)
-    const w = target.width
-    const h = target.height
-    const book = desk.book
-    const was = st.hidden.length > 0
-    if (was) setDeskVisible(true)
-    st.backdrop.visible = false
-    book.visible = false
-    copy.enabled = true
-    composer.render(0)
-    copy.enabled = false
-    book.visible = true
-    for (const [b, rt, scale] of [
-      [st.blurA!, st.rtA!, 0.5],
-      [st.blurB!, st.rtB!, 0.25],
-    ] as const) {
-      b.setSize(w, h)
-      rt.setSize(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)))
-      b.render(gl, target, rt)
-    }
-    const u = (st.backdrop.material as ShaderMaterial).uniforms
-    u.tSharp.value = target.texture
-    u.tSoft.value = st.rtA!.texture
-    u.tSofter.value = st.rtB!.texture
-    st.backdrop.visible = true
-    setDeskVisible(false)
-    if (fx.ao) fx.ao.enabled = false
-    st.captured = true
-    st.recapture = false
-    return true
-  }
-
-  /** Back to the live scene behind the book. */
-  const release = () => {
-    const st = s.current
-    if (!st.captured) return
-    setDeskVisible(true)
-    if (st.backdrop) st.backdrop.visible = false
-    if (fx.ao) fx.ao.enabled = true
-    st.captured = false
+    if (!st.backdrop) st.backdrop = new Backdrop(gl, scene, () => [rig.root, envRef.current])
+    return st.backdrop
   }
 
   function dispose() {
     const st = s.current
-    release()
-    if (st.backdrop) {
-      scene.remove(st.backdrop)
-      st.backdrop.geometry.dispose()
-      ;(st.backdrop.material as ShaderMaterial).dispose()
-      st.backdrop = null
-    }
-    st.blurA?.dispose()
-    st.blurB?.dispose()
-    st.rtA?.dispose()
-    st.rtB?.dispose()
-    st.blurA = st.blurB = null
-    st.rtA = st.rtB = null
-    if (fx.capture) copyTarget(fx.capture).dispose()
+    st.backdrop?.dispose()
+    st.backdrop = null
     if (st.reader) {
       st.reader.detach()
       st.reader = null
@@ -625,11 +463,11 @@ export function BookStage({ rig, envRef }: { rig: DeskRig; envRef: RefObject<Gro
     }
 
     // ---- the scene behind: live while the camera moves, then a still, defocused picture
-    if (t >= T.capture && (!st.captured || st.recapture)) capture()
-    else if (t < T.capture && st.captured) release()
-    if (st.backdrop && st.captured) {
-      ;(st.backdrop.material as ShaderMaterial).uniforms.uBlur.value = 2 * easeInOutSine(span(t, T.blur))
-    }
+    const bd = backdrop()
+    if (t >= T.capture && (!bd.captured || st.recapture)) {
+      if (bd.capture(desk.book)) st.recapture = false
+    } else if (t < T.capture && bd.captured) bd.release()
+    if (bd.captured) bd.setBlur(2 * easeInOutSine(span(t, T.blur)))
 
     // ---- pages
     let moving = st.mode !== 'read'

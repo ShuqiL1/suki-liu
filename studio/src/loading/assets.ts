@@ -42,6 +42,7 @@ const MANIFEST: Entry[] = [
   { key: 'fabricNormal', path: 'assets/textures/fabric_normal.webp', kind: 'texture', label: 'fabric/weave.normal' },
   { key: 'fabricAo', path: 'assets/textures/fabric_ao.webp', kind: 'texture', label: 'fabric/weave.ao' },
   { key: 'cat', path: 'assets/photos/cat.jpg', kind: 'texture', srgb: true, label: 'personal/cat.jpg' },
+  { key: 'resumeThumb', path: 'assets/resume/page-1-thumb.webp', kind: 'texture', srgb: true, label: 'paper/resume.page-1' },
   { key: 'hdri', path: 'assets/hdri/meadow_sky_1k_log.webp', kind: 'hdr', label: 'light/meadow.hdri' },
 ]
 

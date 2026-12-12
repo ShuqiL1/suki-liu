@@ -704,3 +704,421 @@ body.is-reading canvas {
     transition-duration: 160ms;
   }
 }
+
+/* ---------------------------------------------------------------- the resume (paper stack) */
+
+body.is-resume canvas {
+  touch-action: none;
+}
+.resume-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.resume-veil.is-on {
+  opacity: 1;
+}
+.resume-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+  color: var(--scene-ink);
+}
+.resume-reader.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.resume-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  scrollbar-gutter: stable both-edges;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom;
+  outline: none;
+}
+.resume-stack {
+  box-sizing: content-box;
+  margin: 0 auto;
+  padding: var(--top) var(--side) var(--bottom);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.resume-page {
+  position: relative;
+  flex: none;
+  /* warm paper with the faintest grain; the shadow is the page's thickness and the light above it */
+  background-color: #fdf9f1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .32 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  border-radius: 1.5px;
+  box-shadow:
+    0 0 0 0.5px rgba(60, 50, 35, 0.1),
+    0 1px 1px rgba(60, 50, 35, 0.1),
+    0 6px 14px -4px rgba(40, 32, 22, 0.18),
+    0 24px 48px -12px rgba(40, 32, 22, 0.22);
+}
+.resume-page img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* the PDF's own text, invisible over the artwork: select, copy and find work as on any page */
+.resume-text {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.resume-text span {
+  position: absolute;
+  white-space: pre;
+  color: transparent;
+  font-family: Georgia, 'Times New Roman', serif;
+  transform-origin: 0 0;
+  cursor: text;
+}
+.resume-text span::selection {
+  color: transparent;
+  background: rgba(70, 110, 190, 0.26);
+}
+.resume-error {
+  margin: 0;
+  padding: 18px 22px;
+  border-radius: 12px;
+  background: rgba(246, 242, 234, 0.92);
+  font: 400 15px/1.5 var(--sans);
+}
+.resume-error a {
+  color: inherit;
+}
+.resume-reader button,
+.resume-reader a.resume-download {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.resume-reader button:focus-visible,
+.resume-reader a:focus-visible {
+  outline: 1.5px solid var(--scene-ink);
+  outline-offset: 3px;
+}
+.resume-scroll:focus-visible {
+  outline: 1.5px solid var(--scene-ink);
+  outline-offset: -4px;
+}
+.resume-back,
+.resume-tools {
+  position: absolute;
+  z-index: 1;
+  top: max(20px, env(safe-area-inset-top));
+  /* opaque enough to sit over the page itself when scrolled (phones), with an edge to show where it ends */
+  background: rgba(246, 242, 234, 0.94);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 0.5px rgba(35, 33, 30, 0.12),
+    0 6px 16px -8px rgba(35, 30, 20, 0.35);
+}
+.resume-back {
+  left: max(22px, env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px 9px 12px;
+  border: 0;
+  font: 500 11px/1 var(--mono) !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 200ms ease;
+}
+.resume-back:hover {
+  background: rgba(246, 242, 234, 0.97);
+}
+.resume-tools {
+  right: max(22px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.12em;
+}
+.resume-count {
+  padding: 0 10px 0 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.resume-zoom {
+  display: inline-flex;
+  align-items: center;
+  border-left: 1px solid rgba(35, 33, 30, 0.12);
+  border-right: 1px solid rgba(35, 33, 30, 0.12);
+  padding: 0 4px;
+}
+.resume-zoom button {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: 500 11px/1 var(--mono) !important;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.resume-zoom button:first-child,
+.resume-zoom button:last-child {
+  font: 400 17px/1 var(--sans) !important;
+}
+.resume-zoom .resume-zoom-n {
+  min-width: 50px;
+}
+.resume-zoom button:hover:not(:disabled) {
+  background: rgba(35, 33, 30, 0.07);
+}
+.resume-zoom button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+a.resume-download {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--scene-ink);
+  color: #f6f2ea !important;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  transition: opacity 160ms ease;
+}
+a.resume-download:hover {
+  opacity: 0.86;
+}
+@media (max-width: 640px) {
+  .resume-back {
+    top: max(14px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+  }
+  /* the page controls move to the thumb's reach */
+  .resume-tools {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+  }
+  .resume-zoom button,
+  a.resume-download {
+    height: 38px;
+  }
+  .resume-zoom button {
+    min-width: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .resume-reader {
+    transition-duration: 160ms;
+  }
+}
+
+/* ---------------------------------------------------------------- contact (frosted glass) */
+
+.contact-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.contact-panel {
+  position: relative;
+  width: min(480px, 100%);
+  padding: 40px 42px 34px;
+  border-radius: 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  background: rgba(251, 248, 242, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 6px rgba(35, 30, 20, 0.05),
+    0 28px 70px -18px rgba(35, 30, 20, 0.28);
+  -webkit-backdrop-filter: blur(0px) saturate(1);
+  backdrop-filter: blur(0px) saturate(1);
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 340ms ease,
+    transform 340ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    backdrop-filter 340ms ease,
+    -webkit-backdrop-filter 340ms ease;
+}
+.contact-layer.is-open .contact-panel {
+  opacity: 1;
+  transform: none;
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  backdrop-filter: blur(22px) saturate(1.15);
+}
+.contact-panel:focus {
+  outline: none;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .contact-panel {
+    background: rgba(251, 248, 242, 0.95);
+  }
+}
+.contact-kicker {
+  margin: 0 0 14px;
+  font: 500 10.5px/1 var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(45, 42, 38, 0.62);
+}
+.contact-title {
+  margin: 0;
+  font: 400 42px/1.02 var(--serif);
+  letter-spacing: -0.01em;
+}
+.contact-intro {
+  margin: 14px 0 26px;
+  font: 400 15px/1.6 var(--sans);
+  color: rgba(45, 42, 38, 0.82);
+  max-width: 36ch;
+}
+.contact-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(45, 42, 38, 0.12);
+}
+.contact-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  border-bottom: 1px solid rgba(45, 42, 38, 0.12);
+}
+.contact-label {
+  flex: 0 0 76px;
+  font: 500 10px/1 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(45, 42, 38, 0.6);
+}
+.contact-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 14px 0;
+  color: var(--ink);
+  font: 400 15px/1.3 var(--sans);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 12px);
+  transition: background-size 240ms ease;
+}
+.contact-value:hover {
+  background-size: 100% 1px;
+}
+.contact-ext {
+  margin-left: 6px;
+  font-size: 13px;
+  opacity: 0.6;
+}
+.contact-copy {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid rgba(45, 42, 38, 0.18);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 10px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.contact-copy:hover {
+  background: rgba(45, 42, 38, 0.06);
+}
+.contact-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font: 300 26px/1 var(--sans);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.contact-close:hover {
+  background: rgba(45, 42, 38, 0.07);
+}
+.contact-panel a:focus-visible,
+.contact-panel button:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .contact-panel {
+    padding: 32px 24px 24px;
+    border-radius: 20px;
+  }
+  .contact-title {
+    font-size: 36px;
+  }
+  .contact-list li {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding-top: 12px;
+  }
+  .contact-label {
+    flex-basis: 100%;
+  }
+  .contact-value {
+    padding: 8px 0 12px;
+    background-position: 0 calc(100% - 10px);
+  }
+  .contact-copy {
+    height: 36px;
+    margin-bottom: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-panel {
+    transform: none;
+    transition: opacity 180ms ease;
+  }
+}

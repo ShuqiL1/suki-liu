@@ -1,5 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useRef } from 'react'
+import { homeIsIdle } from '../state/experience'
 import { studio } from '../state/store'
 
 const forced = Number.isFinite(parseFloat(new URLSearchParams(location.search).get('dpr') ?? ''))
@@ -28,7 +29,7 @@ export function AdaptiveResolution({ min, max }: { min: number; max: number }) {
     const s = st.current
     const now = studio.get()
     // only at rest on the homepage: never during the intro or a trip into the screen
-    if (s.locked || now.phase !== 'explore' || now.view !== 'scene' || now.book !== 'closed') {
+    if (s.locked || !homeIsIdle(now)) {
       s.n = 0
       s.since = 0
       return

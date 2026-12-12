@@ -4,6 +4,9 @@ import { detectQuality, prefersReducedMotion } from './config'
 import { progressView, studio, SESSION_KEY } from './state/store'
 import { installHistory } from './gallery/controller'
 import { bookUI, installBookHistory } from './book/controller'
+import { installResumeHistory, resumeUI } from './resume/controller'
+import { installContactHistory } from './contact/controller'
+import { installRouter } from './state/router'
 import { oceanClock } from './gallery/ocean'
 import { galleryScreen, galleryView } from './gallery/screen'
 import { OceanLayer } from './gallery/ocean'
@@ -16,6 +19,9 @@ if (studio.get().reducedMotion) oceanClock.freeze()
 if (location.hash === '#work') studio.set({ view: 'gallery', restoring: true, shortIntro: true })
 installHistory()
 installBookHistory()
+installResumeHistory()
+installContactHistory()
+installRouter()
 
 // Shift+P toggles the performance HUD by reloading with #perf (works where the URL can't be
 // edited, e.g. the artifact preview). Turning it on also replays the full opening sequence.
@@ -43,8 +49,9 @@ createRoot(document.getElementById('root')!).render(
 ;(window as unknown as { __ocean: typeof oceanClock }).__ocean = oceanClock
 ;(window as unknown as { __gallery: object }).__gallery = { screen: galleryScreen, view: galleryView, OceanLayer }
 ;(window as unknown as { __book: () => object }).__book = () => bookUI.get()
+;(window as unknown as { __resume: () => object }).__resume = () => resumeUI.get()
 ;(window as unknown as { __studio: () => object }).__studio = () => {
   const s = studio.get()
   const fx = (window as unknown as { __intro?: { get: (k: string) => number } }).__intro
-  return { phase: s.phase, view: s.view, book: s.book, hoverBook: s.hoverBook, parked: s.parked, p: +s.progress.toFixed(3), d: +progressView.display.toFixed(3), asset: s.currentAsset, err: s.error, q: s.quality, haze: fx ? +fx.get('uHazeRadius').toFixed(2) : null, dis: fx ? +fx.get('uDissolve').toFixed(2) : null }
+  return { phase: s.phase, view: s.view, book: s.book, resume: s.resume, contact: s.contact, hoverBook: s.hoverBook, hoverResume: s.hoverResume, parked: s.parked, p: +s.progress.toFixed(3), d: +progressView.display.toFixed(3), asset: s.currentAsset, err: s.error, q: s.quality, haze: fx ? +fx.get('uHazeRadius').toFixed(2) : null, dis: fx ? +fx.get('uDissolve').toFixed(2) : null }
 }

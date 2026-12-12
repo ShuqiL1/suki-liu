@@ -94,6 +94,51 @@ the keys. **Back**, Escape or the browser's Back button closes it and puts it ba
 See **`BOOK.md`** for how it works and how to change its content (a single file,
 `src/book/content.ts`), plus recommended image sizes.
 
+## The resume: the paper stack
+
+The loose papers left of the keyboard are the resume. The top sheet is page 1 of the PDF; the
+sketch sheet that was already there lies under it. Hovering lifts the top sheet a few
+millimetres and shows **Resume**; a click (or **Resume** in the navigation) picks it up. The
+camera comes over to the stack, the sheet lifts by its near edge and turns to face the camera,
+and comes forward until it covers exactly the rectangle where the reader will show page 1, as
+the desk defocuses (about 2.2 s). The reader then fades in over it. **← Back**, Escape or the
+browser's Back button plays the same journey backwards and puts the sheet back on the stack.
+
+- **The document is the PDF.** `tools/build_resume.py` (PyMuPDF, build time only) turns
+  `../suki_portfolio_assets/suki-resume-2026.pdf` into one vector SVG per page (the PDF's own
+  glyph outlines, sharp at any zoom), `resume.json` (page sizes and the PDF's text, line by
+  line) and a small page-1 picture for the desk sheet. The reader lays the PDF text invisibly
+  over the artwork, so it can be selected, copied and found with Ctrl+F. No PDF library
+  ships to the browser. **Download PDF** links the original file itself.
+- **Seamless hand-off.** `resume/doc.ts` `readerLayout()` decides where the reader puts page 1;
+  `ResumeStage` poses the camera and the sheet from the same numbers, and brightens the sheet
+  (emissive fill, measured through AgX) so it arrives at the reader's paper tone. On the way
+  back the sheet starts from wherever page 1 is on screen (scrolled or zoomed).
+- **While reading** the canvas renders only on demand: the blurred desk is one still picture
+  (`scene/backdrop.ts`, shared with the book).
+- **Regenerate** after replacing the PDF:
+  `pip install pymupdf && python3 tools/build_resume.py` (writes `public/assets/resume/`).
+
+## Contact
+
+**Contact** in the navigation opens a frosted-glass panel over the live scene (CSS
+`backdrop-filter`, an opaque fallback where unsupported). The camera holds still. Close
+button, Escape, a click outside or the browser's Back button closes it and gives focus back
+to **Contact**. The details are the original site's (`index.html`, "Get in touch").
+
+## One interaction model
+
+`state/experience.ts` names the experiences (home, work, resume, archive, contact; only one
+at a time) and `homeIsIdle()` is the single guard every trigger checks. Each object and its
+navigation item call the **same** function: computer and **Work** → `requestEnter`, paper
+stack and **Resume** → `requestResume`, book and **Creative Lab** → `requestOpen`, **Contact**
+→ `requestContact`. `state/router.ts` gives each its address (`#work`, `#resume`,
+`#beyond-the-screen`, `#contact`): opening pushes one entry, closing from the interface steps
+back once (a second Back/Escape during the journey is ignored), the browser's Back closes
+what is open, Forward re-opens it, and a link with the hash opens it on arrival. A request
+made while another experience is still closing is not queued; the address is followed once
+the homepage is at rest.
+
 ## Structure
 
 ```
@@ -113,8 +158,12 @@ src/
   gallery/                projects, shared layout, ASCII ocean, monitor picture, HTML gallery, controller
   book/                   Beyond the Screen: content.ts (the book), engine/ (pages, turning; lazy chunk),
                           the desk book, transition (BookStage), controls (BookUI) — see BOOK.md
+  resume/                 the paper stack: controller, doc (data + layout), ResumeStage (3D), ResumeViewer (reader)
+  contact/                the frosted-glass panel and its controller
+  state/                  store, experience model (one at a time), router (history), frames (wake the canvas)
   ui/Overlay.tsx          loader text, skip, identity, navigation, hover cue
 tools/generate_textures.py  procedural PBR maps
+tools/build_resume.py       resume PDF → vector pages + text layer + desk thumbnail
 ```
 
 ## Quality tiers and performance
@@ -148,6 +197,7 @@ URL overrides for testing:
 | `?perf&profile` | adds per-pass GPU timing (inserts `gl.finish`, so only for diagnosis) |
 | `?debug=scene&zoom=0.6` | freeze the camera part-way into the screen (0 = desk, 1 = screen fills the view) |
 | `#work` | open straight into the gallery (what Back from a case study does) |
+| `#resume` / `#beyond-the-screen` / `#contact` | open the resume, the book or the contact panel once the scene is at rest |
 
 ## Deploying to GitHub Pages (later, after testing)
 

@@ -1,4 +1,7 @@
 import { createStore, studio, useStudio } from '../state/store'
+import { homeIsIdle } from '../state/experience'
+import { frames } from '../state/frames'
+import { addRoute, followAddress, leaveAddress, stepBack } from '../state/router'
 import { useSyncExternalStore } from 'react'
 
 /**
@@ -57,8 +60,7 @@ export const bookCommands = {
 export const bookRequest = { open: false, close: false }
 
 export function canOpenBook(): boolean {
-  const s = studio.get()
-  return s.phase === 'explore' && s.view === 'scene' && s.book === 'closed'
+  return homeIsIdle()
 }
 
 /** Take the book off the desk. `push` adds the history entry (not when following history). */
@@ -71,22 +73,27 @@ export function requestOpen(push = true): boolean {
   return true
 }
 
-/** Put the book back. From the interface this goes through history, so Back/Forward agree. */
+/**
+ * Put the book back. From the interface this also steps history back, so Back/Forward agree.
+ * The state changes at once, so a second Back or Escape pressed during the journey is ignored
+ * (it would otherwise step history back twice and leave the page).
+ */
 export function requestClose(fromHistory = false) {
   const s = studio.get()
   if (s.book === 'closed' || s.book === 'closing') return
-  if (!fromHistory && history.state?.studio === 'book') {
-    history.back() // popstate → requestClose(true)
-    return
-  }
-  if (!fromHistory && location.hash === BOOK_HASH) history.replaceState(history.state, '', location.pathname + location.search)
   bookRequest.close = true
+  studio.set({ book: 'closing' })
+  frames.kick() // the canvas may be rendering on demand only
+  if (fromHistory) return
+  if (history.state?.studio === 'book') stepBack()
+  else leaveAddress(BOOK_HASH)
 }
 
 /** Called by BookStage when the book is back in its row. */
 export function finishClose() {
   bookRequest.close = false
   studio.set({ book: 'closed' })
+  followAddress() // Forward pressed on the way back, or another experience asked for
 }
 
 export function readPosition(): number {
@@ -106,23 +113,9 @@ export function savePosition(spread: number) {
   }
 }
 
-/** Browser Back/Forward between the homepage and the open book; opening on load. */
+/** Browser Back/Forward between the homepage and the open book (see state/router). */
 export function installBookHistory() {
-  window.addEventListener('popstate', () => {
-    const b = studio.get().book
-    if (location.hash === BOOK_HASH) {
-      if (b === 'closed') requestOpen(false)
-    } else if (b === 'opening' || b === 'reading') requestClose(true)
-  })
-  // a link to #beyond-the-screen opens the book once the studio is at rest
-  if (location.hash === BOOK_HASH) {
-    const unsubscribe = studio.subscribe(() => {
-      const s = studio.get()
-      if (s.phase !== 'explore') return
-      unsubscribe()
-      if (location.hash === BOOK_HASH && !requestOpen(false)) history.replaceState(history.state, '', location.pathname + location.search)
-    })
-  }
+  addRoute({ hash: BOOK_HASH, active: (s) => s.book === 'opening' || s.book === 'reading', open: requestOpen, close: requestClose })
 }
 
 export function useBookPhase() {

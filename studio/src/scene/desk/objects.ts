@@ -21,6 +21,7 @@ import {
   SRGBColorSpace,
   TorusGeometry,
   Vector3,
+  type Texture,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { DESK } from '../../config'
@@ -704,22 +705,41 @@ export function buildPencilCup(m: MaterialLibrary): Group {
   return g
 }
 
-export function buildSketch(m: MaterialLibrary): { group: Group; sheet: Mesh } {
-  const g = group('sketch')
-  const geo = sheetGeometry(0.21, 0.297, 18, 24, 0.0)
-  const mat = printedMaterial(m, drawSketch())
+/** US Letter, the resume's own paper size (it is printed from a Letter PDF). */
+export const RESUME_W = 0.2159
+export const RESUME_D = 0.2794
+
+/**
+ * The loose papers left of the keyboard: the resume on top, a design sketch beneath.
+ * The resume is the sheet that is picked up (see resume/ResumeStage); its far corner
+ * lifts and settles with the gusts, in the vertex shader, normals included.
+ */
+export function buildPaperStack(m: MaterialLibrary, resumeMap: Texture | null): { group: Group; sheet: Mesh; flutter: { value: number } } {
+  const g = group('paper-stack')
+  // the sketch underneath, turned a little so its wireframes show past the resume
+  const underMat = printedMaterial(m, drawSketch())
+  const under = mesh(sheetGeometry(0.21, 0.297, 1, 1, 0.0), underMat, 'sketch-sheet')
+  under.position.set(-0.034, 0.0003, -0.028)
+  under.rotation.y = 0.16
+  g.add(under)
+
+  const geo = sheetGeometry(RESUME_W, RESUME_D, 18, 24, 0.0)
+  const mat = printedMaterial(m, blankSheet())
+  if (resumeMap) mat.map = resumeMap
   mat.side = 2
-  // the far corner lifts and settles with the gusts — in the vertex shader, normals included
+  const flutter = { value: 1 }
   extendMaterial(mat, {
-    key: 'sketch-flutter',
+    key: 'resume-flutter',
     wind: true,
+    uniforms: { uFlutter: flutter },
     vertexHeader: /* glsl */ `
+      uniform float uFlutter;
       float sketchLift(vec3 p) {
-        float u = p.x / 0.21 + 0.5;
-        float v = p.z / 0.297 + 0.5;
+        float u = p.x / ${RESUME_W.toFixed(4)} + 0.5;
+        float v = p.z / ${RESUME_D.toFixed(4)} + 0.5;
         float c = max(0.0, u - 0.45) * max(0.0, 0.55 - v) * 4.5;
         float lift = 0.006 + 0.004 * sin(uTime * 1.4) + uGustAmp * 0.03 * (0.6 + 0.4 * sin(uTime * 7.0));
-        return c * c * lift * (1.0 + 0.15 * sin(uTime * 5.0 + p.x * 30.0));
+        return uFlutter * c * c * lift * (1.0 + 0.15 * sin(uTime * 5.0 + p.x * 30.0));
       }
     `,
     vertex: {
@@ -732,10 +752,23 @@ export function buildSketch(m: MaterialLibrary): { group: Group; sheet: Mesh } {
       begin_vertex: '$CHUNK\ntransformed.y += sketchLift(position);',
     },
   })
-  const sheet = mesh(geo, mat, 'sketch-sheet')
+  const sheet = mesh(geo, mat, 'resume-top')
   sheet.position.y = 0.0007
   g.add(sheet)
-  return { group: g, sheet }
+  // the top sheet is picked up and animated: never merged into the desk's static batches
+  // (the sheet beneath it is merged like any other static part)
+  sheet.userData.keepSeparate = true
+  return { group: g, sheet, flutter }
+}
+
+/** Plain paper until the resume's picture is loaded with the scene's textures. */
+function blankSheet(): HTMLCanvasElement {
+  const c = document.createElement('canvas')
+  c.width = c.height = 4
+  const g = c.getContext('2d')!
+  g.fillStyle = '#f7f5ef'
+  g.fillRect(0, 0, 4, 4)
+  return c
 }
 
 // ---------------------------------------------------------------------------

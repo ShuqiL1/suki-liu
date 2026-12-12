@@ -1,15 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStudio } from '../state/store'
+import { focusQuietly } from '../ui/inputModality'
 import { CHAPTERS, SPREADS } from './content'
 import { bookCommands, requestClose, useBookUI } from './controller'
 
 const pad = (n: number) => String(n).padStart(2, '0')
-
-let lastInput: 'key' | 'pointer' = 'pointer'
-if (typeof window !== 'undefined') {
-  window.addEventListener('keydown', () => (lastInput = 'key'), true)
-  window.addEventListener('pointerdown', () => (lastInput = 'pointer'), true)
-}
 
 /**
  * The few controls around the open book: back to the studio, previous and next, where you
@@ -39,7 +34,7 @@ export function BookUI() {
 
   // focus moves into the book's controls; the focus ring shows only for keyboard users
   useEffect(() => {
-    if (visible) back.current?.focus({ preventScroll: true, focusVisible: lastInput === 'key' } as FocusOptions)
+    if (visible) focusQuietly(back.current)
     else setMenu(false)
   }, [visible])
 

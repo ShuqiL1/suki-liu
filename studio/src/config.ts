@@ -109,3 +109,9 @@ export const DESK = {
   height: 0.74,
   top: 0.035,
 }
+
+/** Where the original site lives relative to the studio (case studies, the resume PDF). */
+export const LEGACY_BASE: string = import.meta.env.VITE_LEGACY_BASE ?? '../'
+
+/** The resume PDF in the original site's assets: the single source the reader is built from. */
+export const RESUME_PDF = `${LEGACY_BASE}suki_portfolio_assets/suki-resume-2026.pdf`

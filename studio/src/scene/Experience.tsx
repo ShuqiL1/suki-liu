@@ -14,6 +14,8 @@ import { AsciiCells, AsciiLoader, createGlyphAtlas, IntroEffect } from './fx/Int
 import { IntroDirector } from './IntroDirector'
 import { DesktopHotspot } from './DesktopHotspot'
 import { BookStage } from '../book/BookStage'
+import { ResumeStage } from '../resume/ResumeStage'
+import { frames } from '../state/frames'
 import { screenLink } from '../gallery/controller'
 import { renderDensity } from '../gallery/screen'
 import { Lighting, lighting } from './Lighting'
@@ -26,6 +28,10 @@ export function Experience() {
   const settings = QUALITY[quality]
   // narrow selectors: this component must not re-render when R3F's size or clock change
   const gl = useThree((s) => s.gl)
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    frames.kick = () => invalidate()
+  }, [invalidate])
   // the hand-off picture is drawn at the density the scene renders at
   const dpr = useThree((s) => s.viewport.dpr)
   useEffect(() => {
@@ -82,6 +88,7 @@ export function Experience() {
       <IntroDirector rig={rig} intro={intro} cells={cells} envRef={envRef} onAssetsReady={onAssetsReady} envMounted={envMounted} />
       {/* after the director: while the book is out, it frames the camera itself */}
       <BookStage rig={rig} envRef={envRef} />
+      <ResumeStage rig={rig} envRef={envRef} />
       <Effects quality={settings} intro={intro} cells={cells} loader={loader} />
     </>
   )

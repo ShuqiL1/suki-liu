@@ -29,6 +29,9 @@ export type View = 'scene' | 'entering' | 'revealing' | 'gallery' | 'leaving' | 
  */
 export type BookPhase = 'closed' | 'opening' | 'reading' | 'closing'
 
+/** The resume taken from the paper stack: same four phases as the book. */
+export type ResumePhase = 'closed' | 'opening' | 'reading' | 'closing'
+
 export interface StudioState {
   quality: Quality
   reducedMotion: boolean
@@ -53,6 +56,11 @@ export interface StudioState {
   book: BookPhase
   /** Pointer is over the book on the desk. */
   hoverBook: boolean
+  resume: ResumePhase
+  /** Pointer is over the paper stack. */
+  hoverResume: boolean
+  /** The contact panel is open (no camera movement; the scene stays live behind it). */
+  contact: boolean
 }
 
 type Listener = () => void
@@ -117,6 +125,9 @@ export const studio = createStore<StudioState>({
   hoverComputer: false,
   book: 'closed',
   hoverBook: false,
+  resume: 'closed',
+  hoverResume: false,
+  contact: false,
 })
 
 /**

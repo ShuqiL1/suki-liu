@@ -1,5 +1,7 @@
 import type { MeshStandardMaterial } from 'three'
 import { studio } from '../state/store'
+import { homeIsIdle } from '../state/experience'
+import { addRoute, followAddress, leaveAddress, stepBack } from '../state/router'
 import { oceanClock } from './ocean'
 import { galleryScreen, galleryView } from './screen'
 
@@ -29,8 +31,7 @@ const WORK = '#work'
 let pendingExit = false
 
 export function canEnter(): boolean {
-  const s = studio.get()
-  return s.phase === 'explore' && s.view === 'scene' && s.book === 'closed'
+  return homeIsIdle()
 }
 
 function showHandoffPicture() {
@@ -49,21 +50,21 @@ export function requestEnter(push = true): boolean {
   return true
 }
 
-/** Leave the gallery. From UI this goes through history so Back/Forward stay consistent. */
+/** Leave the gallery. From the interface this steps history back, so Back/Forward agree. */
 export function requestExit(fromHistory = false) {
   const s = studio.get()
-  if (s.view === 'revealing' || (s.view === 'gallery' && !s.parked)) {
-    // still arriving, or the scene is still loading behind a restored gallery
+  if (s.view === 'entering' || s.view === 'revealing' || (s.view === 'gallery' && !s.parked)) {
+    // still arriving, or the scene is still loading behind a restored gallery: leave on arrival
     pendingExit = true
-    if (!fromHistory && history.state?.studio === 'work') history.back()
+    if (!fromHistory && history.state?.studio === 'work') stepBack()
     return
   }
   if (s.view !== 'gallery') return
   if (!fromHistory && history.state?.studio === 'work') {
-    history.back() // popstate → requestExit(true)
+    stepBack() // popstate → requestExit(true)
     return
   }
-  if (!fromHistory && location.hash === WORK) history.replaceState(history.state, '', location.pathname + location.search)
+  if (!fromHistory) leaveAddress(WORK)
   beginLeave()
 }
 
@@ -96,14 +97,10 @@ export function finishExit() {
   if (screenLink.material) screenLink.material.emissiveMap = tex
   zoom.p = 0
   studio.set({ view: 'scene' })
+  followAddress()
 }
 
-/** Browser Back/Forward between the homepage and #work. */
+/** Browser Back/Forward between the homepage and #work (see state/router). */
 export function installHistory() {
-  window.addEventListener('popstate', () => {
-    const v = studio.get().view
-    if (location.hash === WORK) {
-      if (v === 'scene') requestEnter(false)
-    } else if (v !== 'scene') requestExit(true)
-  })
+  addRoute({ hash: WORK, active: (s) => s.view !== 'scene' && s.view !== 'leaving' && s.view !== 'exiting', open: requestEnter, close: requestExit })
 }

@@ -19,6 +19,7 @@ import { QUALITY } from '../config'
 import { assets, preload, setPrepProgress } from '../loading/assets'
 import { countRender, mark, PROFILE, recordPass, snapshot } from '../perf/perf'
 import { markIntroSeen, progressView, studio } from '../state/store'
+import { homeIsIdle } from '../state/experience'
 import type { DeskRig } from './desk/Desk'
 import { birdShadow } from './env/Life'
 import { worldTask } from './env/world'
@@ -634,13 +635,16 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
     let pose = lerpPose(over, poses.seat, s.flight, s.current)
     const kz = easeInOutCubic(zoom.p)
     if (zoom.p > 0) pose = lerpZoom(pose, poses.screen, kz, s.zoomPose)
-    const exploring = st.phase === 'explore' && v === 'scene' && st.book === 'closed' && !st.reducedMotion && !DEBUG_SCENE
-    // parallax eases out as the camera starts moving in, and back in once it has returned
-    s.parallaxWeight = exploring ? Math.min(1, s.parallaxWeight + dt / 1.4) : Math.max(0, s.parallaxWeight - dt / 0.3)
-    s.lag.x = damp(s.lag.x, s.pointer.x, 9, dt)
-    s.lag.y = damp(s.lag.y, s.pointer.y, 9, dt)
-    s.smooth.x = damp(s.smooth.x, s.lag.x, 7, dt)
-    s.smooth.y = damp(s.smooth.y, s.lag.y, 7, dt)
+    const exploring = homeIsIdle(st) && !st.reducedMotion && !DEBUG_SCENE
+    // the contact panel opens over the scene as it is: the camera holds exactly where it was
+    if (!st.contact) {
+      // parallax eases out as the camera starts moving in, and back in once it has returned
+      s.parallaxWeight = exploring ? Math.min(1, s.parallaxWeight + dt / 1.4) : Math.max(0, s.parallaxWeight - dt / 0.3)
+      s.lag.x = damp(s.lag.x, s.pointer.x, 9, dt)
+      s.lag.y = damp(s.lag.y, s.pointer.y, 9, dt)
+      s.smooth.x = damp(s.smooth.x, s.lag.x, 7, dt)
+      s.smooth.y = damp(s.smooth.y, s.lag.y, 7, dt)
+    }
     const w = MathUtils.smootherstep(s.parallaxWeight, 0, 1)
     applyPose(camera, pose, s.smooth.x * 0.05 * w, -s.smooth.y * 0.022 * w)
     camera.updateMatrixWorld()

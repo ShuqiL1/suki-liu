@@ -1,13 +1,15 @@
 import { Canvas } from '@react-three/fiber'
 import { useMemo } from 'react'
 import { PCFShadowMap } from 'three'
-import { PAPER_HEX, QUALITY } from './config'
+import { LEGACY_BASE as LEGACY, PAPER_HEX, QUALITY, RESUME_PDF } from './config'
 import { Experience } from './scene/Experience'
 import { AdaptiveResolution } from './scene/AdaptiveResolution'
 import { useStudio } from './state/store'
 import { Overlay } from './ui/Overlay'
 import { Gallery } from './gallery/Gallery'
 import { BookUI } from './book/BookUI'
+import { ResumeViewer } from './resume/ResumeViewer'
+import { ContactPanel } from './contact/ContactPanel'
 import { PerfHud, PerfProbe } from './perf/PerfProbe'
 import { countRender } from './perf/perf'
 import { PROJECTS, caseStudyHref } from './gallery/projects'
@@ -21,7 +23,6 @@ function hasWebGL2(): boolean {
   }
 }
 
-const LEGACY = import.meta.env.VITE_LEGACY_BASE ?? '../'
 const FILM = new URLSearchParams(location.search).has('film')
 
 /** Plain, fully accessible route to the portfolio when WebGL is unavailable. */
@@ -39,9 +40,8 @@ function Fallback() {
             </a>
           </li>
         ))}
-        <li><a href={`${LEGACY}suki_portfolio_assets/suki-resume-2026.pdf`}>Resume (PDF)</a></li>
+        <li><a href={RESUME_PDF}>Resume (PDF)</a></li>
         <li><a href={`${LEGACY}index.html#beyond`}>Creative lab</a></li>
-        <li><a href={`${LEGACY}index.html#about`}>About</a></li>
         <li><a href={`${LEGACY}index.html#home-contact`}>Contact</a></li>
       </ul>
     </main>
@@ -53,11 +53,11 @@ export function App() {
   const quality = useStudio((s) => s.quality)
   const view = useStudio((s) => s.view)
   const parked = useStudio((s) => s.parked)
-  const reading = useStudio((s) => s.book === 'reading')
+  const reading = useStudio((s) => s.book === 'reading' || s.resume === 'reading')
   // ?film (automated recording only): once at rest, frames are stepped by the recorder
   const filmed = useStudio((s) => FILM && s.phase === 'explore')
   // inside the gallery the 3D scene is hidden and, once parked at the screen, not rendered at all;
-  // with the book open, frames are drawn only when a page moves
+  // with the book or the resume open, frames are drawn only when something moves
   const paused = view === 'gallery' && parked
   const settings = QUALITY[quality]
   const forced = parseFloat(new URLSearchParams(location.search).get('dpr') ?? '')
@@ -88,6 +88,8 @@ export function App() {
       <Overlay />
       <Gallery />
       <BookUI />
+      <ResumeViewer />
+      <ContactPanel />
       <PerfHud />
     </>
   )
