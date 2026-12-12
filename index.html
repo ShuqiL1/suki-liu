@@ -839,10 +839,10 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .rc-metric-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#5b5a57}
 
 /* commercial evidence */
-.rc-commerce{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,0.85fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:end;margin:1.75rem 0;padding:clamp(1.25rem,4vw,3rem);background:#f3e7d6;border:1px solid #e8dcc8}
+.rc-commerce{display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,0.8fr) minmax(0,1.15fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:end;margin:1.75rem 0;padding:clamp(1.25rem,4vw,3rem);background:#f3e7d6;border:1px solid #e8dcc8}
 .rc-evidence{margin:0}
 .rc-evidence img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 18px 40px rgba(60,40,10,0.14),0 2px 6px rgba(60,40,10,0.08)}
-.rc-evidence-post img{max-width:300px;margin:0 auto}
+.rc-evidence-post img{max-width:280px;margin:0 auto}
 .rc-evidence figcaption{font-size:12px;line-height:1.6;color:#5b5a57;margin-top:1rem}
 .rc-evidence-kicker{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#1d1d1b;margin-bottom:0.35rem}
 .rc-evidence-small img{max-width:220px}
@@ -916,6 +916,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 @media (max-width: 1100px){
   .rc-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}
   .rc-quotes{grid-template-columns:minmax(0,1fr)}
+  .rc-commerce{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rc-evidence-listing{grid-column:1/-1;max-width:520px;justify-self:center}
   .rc-theme-visual.rc-edge{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width: 760px){
@@ -2515,9 +2517,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 
 <section id="receipt-detail">
   <!-- RECEIPT APP: independent product case study.
-       Assets: suki_portfolio_assets/receipt-app/. Product captures are Receipt 3.0.0 with English sample data.
-       Customer photos and private messages are published only with their owners' permission: the public page
-       carries none of them (see the private checklist), and its feedback themes paraphrase the requests. -->
+       Assets: suki_portfolio_assets/receipt-app/. Product captures are Receipt 3.0.0 with English sample data. -->
   <button class="back-btn" onclick="showMain('projects')">&larr; BACK TO WORK</button>
   <aside class="case-nav" aria-label="Receipt App case study navigation">
     <div class="case-nav-label">CASE STUDY</div>
@@ -2660,11 +2660,11 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
     <h2>From a Personal Idea to a Commercial Product</h2>
     <p>Receipt App began as a personal experiment in making everyday task management more tactile and enjoyable. I independently designed, developed, launched and promoted the application, turning a creative interaction concept into a product with real paying customers.</p>
     <div class="rc-commerce">
-      <figure class="rc-evidence rc-evidence-listing">
-        <img src="suki_portfolio_assets/receipt-app/commercialisation/marketplace-listing-138-sold.webp" width="1080" height="1347" loading="lazy" decoding="async" alt="The Receipt product listing in Chinese, showing the cover image, the product title, a price of 12.99 yuan and 138 sold.">
+      <figure class="rc-evidence rc-evidence-post">
+        <img src="suki_portfolio_assets/receipt-app/commercialisation/post-first-product-tearable-sticky-note.webp" width="362" height="452" loading="lazy" decoding="async" alt="A Xiaohongshu post card titled in Chinese, showing a thermal receipt with a section torn away beside a kraft receipt; 14,149 views and 941 likes.">
         <figcaption>
-          <span class="rc-evidence-kicker">Product listing &middot; 138 sold</span>
-          The listing reads &ldquo;Receipt &mdash; a tearable-paper desktop to-do list&rdquo; and &ldquo;Turn today&rsquo;s to-dos into a receipt you can tear off yourself.&rdquo; Listed at CNY&nbsp;12.99 when captured on 12 December 2026.
+          <span class="rc-evidence-kicker">First product post &middot; 14,149 views &middot; 941 likes</span>
+          &ldquo;I made a tearable sticky note for the desktop.&rdquo; The first post about Receipt, published on 30 November 2026.
         </figcaption>
       </figure>
       <figure class="rc-evidence rc-evidence-post">
@@ -2672,6 +2672,13 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
         <figcaption>
           <span class="rc-evidence-kicker">Update post &middot; 12,410 views &middot; 614 likes</span>
           &ldquo;Taking your advice! My Receipt to-do list is updated.&rdquo; The post announces the new edge behaviour: drag the receipt to the screen edge and it tucks away.
+        </figcaption>
+      </figure>
+      <figure class="rc-evidence rc-evidence-listing">
+        <img src="suki_portfolio_assets/receipt-app/commercialisation/marketplace-listing-138-sold.webp" width="1080" height="1347" loading="lazy" decoding="async" alt="The Receipt product listing in Chinese, showing the cover image, the product title, a price of 12.99 yuan and 138 sold.">
+        <figcaption>
+          <span class="rc-evidence-kicker">Product listing &middot; 138 sold</span>
+          The listing reads &ldquo;Receipt &mdash; a tearable-paper desktop to-do list&rdquo; and &ldquo;Turn today&rsquo;s to-dos into a receipt you can tear off yourself.&rdquo; Listed at CNY&nbsp;12.99 when captured on 12 December 2026.
         </figcaption>
       </figure>
     </div>
@@ -2761,7 +2768,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
         </div>
         <div class="rc-step">
           <span class="rc-step-label">Design response</span>
-          <p>Dragging the receipt to a screen edge tucks it into a small paper tab; opening the tab brings it back. 2.0.1 refined edge detection around the taskbar, the Dock and multiple monitors, and a later update fixed edge hiding on Windows.</p>
+          <p>Dragging the receipt to a screen edge tucks it into a small paper tab; opening the tab brings it back. 2.0.1 refined edge detection around the taskbar, the Dock and multiple monitors, and a 2.0 update fixed edge hiding on Windows.</p>
         </div>
       </div>
       <div class="rc-theme-visual rc-edge">
@@ -2806,7 +2813,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
           <li><span>Recurring daily tasks</span><em>3.0.0</em></li>
           <li><span>Calendar import</span><em>3.0.0</em></li>
           <li><span>Drag-to-hide at the screen edge</span><em>2.0 &middot; 2.0.1</em></li>
-          <li><span>Edge hiding fixed on Windows</span><em>Windows update</em></li>
+          <li><span>Edge hiding fixed on Windows</span><em>2.0 update</em></li>
         </ul>
       </div>
       <div>
@@ -2830,7 +2837,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
     <ul class="detail-list rc-howto">
       <li><span>Select <strong>+</strong> to add a task; Enter saves it.</span></li>
       <li><span>Select a task&rsquo;s dot to check or uncheck it.</span></li>
-      <li><span>Drag a section&rsquo;s scissors toward the right edge, across both seams, to tear it off. With a keyboard, select the scissors and press Right Arrow.</span></li>
+      <li><span>Drag a pair of scissors all the way to the right edge to tear along that perforation. Once a section is torn free at the top and bottom, it comes away with the pointer; if it stays loose, drag it away. With a keyboard, select the scissors and press Right Arrow until the seam gives.</span></li>
       <li><span><strong>New receipt</strong> prints a blank slip; <strong>Reset</strong> restores the sample.</span></li>
     </ul>
     <div class="rc-playground">
