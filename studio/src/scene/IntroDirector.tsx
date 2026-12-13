@@ -488,8 +488,9 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
     const s = state.current
     const st = studio.get()
     const now = frame.clock.elapsedTime
-    // one clamped delta for everything animated: a hitch slows the film down, never jumps it
+    // Cap the intro and pointer damping separately from the camera's travel clock.
     const dt = NOLAG ? rawDelta : Math.min(rawDelta, 1 / 30)
+    const travelDt = NOLAG ? rawDelta : Math.min(rawDelta, 0.1)
     cells.material.uniforms.uTime.value = now
 
     if (!s.glyphsRepainted && now > s.nextFontCheck) {
@@ -581,7 +582,7 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
     const v = st.view
     const still = st.reducedMotion
     if (v === 'entering') {
-      zoom.p = still ? 0 : Math.min(1, zoom.p + dt / zoom.enterS)
+      zoom.p = still ? 0 : Math.min(1, zoom.p + travelDt / zoom.enterS)
       if (still || zoom.p >= 1) studio.set({ view: 'revealing' })
     } else if (v === 'leaving') {
       zoom.p = still ? 0 : 1
@@ -593,7 +594,7 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
     } else if (v === 'exiting') {
       if (zoom.hold > 0) zoom.hold -= rawDelta
       else {
-        zoom.p = still ? 0 : Math.max(0, zoom.p - dt / zoom.exitS)
+        zoom.p = still ? 0 : Math.max(0, zoom.p - travelDt / zoom.exitS)
         if (zoom.p <= 0) finishExit()
       }
     } else if (v === 'revealing' || v === 'gallery') zoom.p = still ? 0 : 1
@@ -609,7 +610,7 @@ export function IntroDirector({ rig, intro, cells, envRef, onAssetsReady, envMou
     }
 
     // the display: a live picture on the homepage (5 fps is plenty for a slow ocean)
-    if (v === 'scene' && st.phase !== 'loading' && DEBUG_ZOOM === null) {
+    if (v === 'scene' && st.phase !== 'loading' && st.book === 'closed' && st.resume === 'closed' && !st.contact && DEBUG_ZOOM === null) {
       s.screenTimer -= rawDelta
       if (s.screenTimer <= 0) {
         s.screenTimer = 0.2

@@ -323,7 +323,7 @@ export function ResumeStage({ rig, envRef }: { rig: DeskRig; envRef: RefObject<G
   useFrame((_, rawDelta) => {
     const st = s.current
     const now = studio.get()
-    const dt = Math.min(rawDelta, 1 / 30)
+    const dt = Math.min(rawDelta, 0.1)
 
     if (resumeRequest.open && st.mode === 'idle') startOpen()
     if (resumeRequest.close && (st.mode === 'open' || st.mode === 'read')) startClose()

@@ -187,14 +187,15 @@ tools/build_resume.py       resume PDF → vector pages + text layer + desk thum
 ## Quality tiers and performance
 
 `detectQuality()` picks a tier. Touch screens and small screens get `low`.
-Mobile and software GPUs also get `low`. Integrated Intel graphics get
-`medium`, and everything else gets `high`. The tier sets grass counts (three
-LOD rings), tree count, terrain resolution, shadow map size, AO and bloom.
-The pixel ratio starts at the tier's comfortable value, so the opening sequence
-never pays for a canvas resize. Once the scene is at rest, `AdaptiveResolution`
-reads frame times and steps it up (to the old ceiling) or down, with hysteresis so
-it never flip-flops. See `PERFORMANCE.md` for the render architecture, budgets
-and the before/after measurements.
+Mobile and software GPUs also get `low`. Integrated Intel graphics, devices
+with fewer CPU cores, and viewports above five million native pixels start
+at `medium`. The tier sets vegetation density, terrain resolution, shadow map
+size, AO and bloom. The WebGL canvas starts at the tier's preferred ratio, capped
+at 2.4 million drawing-buffer pixels. Once the studio is at rest,
+`AdaptiveResolution` adjusts the ratio based on sustained frame times. It waits
+longer to raise the ratio than to lower it, and leaves it steady during camera
+transitions. The HTML overlays use the browser's normal text and image rendering.
+See `PERFORMANCE.md` for details on the render architecture.
 
 URL overrides for testing:
 

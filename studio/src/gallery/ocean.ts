@@ -20,10 +20,11 @@ export const OCEAN = {
   levels: 16,
   /** largest dot radius as a fraction of the nearest-neighbour distance */
   maxRadius: 0.42,
-  /** seconds for the motion to repeat exactly */
+  /** procedural seconds for the motion to repeat exactly */
   loop: 240,
+  speed: 1.4,
   bg: '#f4f3ef',
-  ink: 'rgba(28,28,26,0.84)',
+  ink: '#b0b0ac',
 }
 
 const NEIGHBOUR = OCEAN.pitch / Math.SQRT2
@@ -75,9 +76,11 @@ const RIP = { c: Math.cos(1.1), s: Math.sin(1.1) }
  * banding through the darker water. Speeds are around 3 px per second.
  */
 export function oceanDensity(x: number, y: number, t: number): number {
-  const th = (TAU * t) / OCEAN.loop
-  const c = Math.cos(th)
-  const s = Math.sin(th)
+  const th = (TAU * t * OCEAN.speed) / OCEAN.loop
+  return sampleDensity(x, y, th, Math.cos(th), Math.sin(th))
+}
+
+function sampleDensity(x: number, y: number, th: number, c: number, s: number): number {
   const w1 = vnoise(x * 0.0011 + 0.9 * c, y * 0.0011 + 0.9 * s)
   const w2 = vnoise(x * 0.0013 + 7 - 0.9 * s, y * 0.0013 + 3 + 0.9 * c)
   const u = x + (w1 - 0.5) * 380
@@ -184,10 +187,15 @@ export class OceanLayer {
   draw(t: number): number {
     const { g, sprites: sp, scale: s } = this
     const { pitch: p, sample: S, levels: L } = OCEAN
+    const phase = (TAU * t * OCEAN.speed) / OCEAN.loop
+    const cos = Math.cos(phase)
+    const sin = Math.sin(phase)
     // 1. field samples on the coarse grid
     for (let r = 0; r < this.fr; r++) {
       const y = (this.fj0 + r) * S
-      for (let c = 0; c < this.fc; c++) this.field[r * this.fc + c] = oceanDensity((this.fi0 + c) * S, y, t)
+      for (let c = 0; c < this.fc; c++) {
+        this.field[r * this.fc + c] = sampleDensity((this.fi0 + c) * S, y, phase, cos, sin)
+      }
     }
     const full = this.full
     if (full) {

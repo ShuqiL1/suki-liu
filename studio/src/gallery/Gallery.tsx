@@ -85,9 +85,7 @@ function GalleryPage({ view }: { view: View }) {
   }
 
   // the first full paint waits until the camera has arrived (never during the flight)
-  const viewRef = useRef(view)
-  viewRef.current = view
-  useOceanCanvas(ocean, reduced, viewRef)
+  useOceanCanvas(ocean, reduced, view)
 
   const opaque = OPAQUE[view]
   return (
@@ -162,38 +160,31 @@ function GalleryPage({ view }: { view: View }) {
  * a second while the clock moves (not at all while it is held), repainting only the dots
  * that changed. Stops when the page unmounts; the browser pauses it in hidden tabs.
  */
-function useOceanCanvas(ref: React.RefObject<HTMLCanvasElement | null>, reduced: boolean, view: React.RefObject<View>) {
-  useEffect(() => {
+function useOceanCanvas(ref: React.RefObject<HTMLCanvasElement | null>, reduced: boolean, view: View) {
+  const layer = useRef<OceanLayer | null>(null)
+  useLayoutEffect(() => {
     const cv = ref.current
     if (!cv) return
-    // 1× or 1.5×: dots land on whole device pixels, so they stay crisp and erase cleanly
-    const layer = new OceanLayer(cv, (window.devicePixelRatio || 1) >= 1.5 ? 1.5 : 1)
+    if (view === 'entering' || view === 'exiting') return
+    const ocean = layer.current ??= new OceanLayer(cv, 1)
     const resize = () => {
       const w = window.innerWidth
       const h = window.innerHeight
-      cv.width = Math.round(w * layer.scale)
-      cv.height = Math.round(h * layer.scale)
-      layer.configure({ x0: 0, y0: 0, x1: w, y1: h }, { ox: 0, oy: 0 })
+      if (cv.width !== w || cv.height !== h || ocean.full) {
+        cv.width = w
+        cv.height = h
+        ocean.configure({ x0: 0, y0: 0, x1: w, y1: h }, { ox: 0, oy: 0 })
+      }
+      ocean.draw(oceanClock.now())
     }
     resize()
     window.addEventListener('resize', resize)
-    let raf = 0
-    let last = -1e9
-    let lastT = NaN
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame)
-      if (view.current === 'entering') return
-      const t = oceanClock.now()
-      const moving = !reduced && t !== lastT
-      if (!layer.full && (!moving || now - last < 1000 / 8)) return
-      last = now
-      lastT = t
-      layer.draw(t)
-    }
-    raf = requestAnimationFrame(frame)
+    const timer = view === 'gallery' && !reduced ? window.setInterval(() => {
+      if (!document.hidden && oceanClock.held === null) ocean.draw(oceanClock.now())
+    }, 125) : undefined
     return () => {
-      cancelAnimationFrame(raf)
+      window.clearInterval(timer)
       window.removeEventListener('resize', resize)
     }
-  }, [ref, reduced])
+  }, [ref, reduced, view])
 }

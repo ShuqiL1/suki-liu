@@ -20,7 +20,7 @@ export interface QualitySettings {
 
 export const QUALITY: Record<Quality, QualitySettings> = {
   low: {
-    dpr: [1, 1.25],
+    dpr: [0.85, 1],
     grassNear: 16000,
     grassFar: 26000,
     grassHorizon: 22000,
@@ -34,7 +34,7 @@ export const QUALITY: Record<Quality, QualitySettings> = {
     pollen: 60,
   },
   medium: {
-    dpr: [1.25, 1.5],
+    dpr: [1, 1.25],
     grassNear: 45000,
     grassFar: 70000,
     grassHorizon: 60000,
@@ -48,7 +48,7 @@ export const QUALITY: Record<Quality, QualitySettings> = {
     pollen: 140,
   },
   high: {
-    dpr: [1.5, 2],
+    dpr: [1.25, 1.5],
     grassNear: 90000,
     grassFar: 130000,
     grassHorizon: 110000,
@@ -74,7 +74,16 @@ export function detectQuality(): Quality {
   // integrated laptop graphics: keep the meadow lighter
   if (/intel|uhd|iris|hd graphics/i.test(gpu)) return 'medium'
   const cores = navigator.hardwareConcurrency ?? 4
-  return cores <= 4 ? 'medium' : 'high'
+  const nativePixels = innerWidth * innerHeight * (window.devicePixelRatio || 1) ** 2
+  return cores <= 4 || nativePixels > 5_000_000 ? 'medium' : 'high'
+}
+
+// The composer uses several buffers per rendered pixel. Budget the complete viewport
+// as well as the ratio so a large Retina window cannot multiply every buffer's cost.
+export function renderRatios(quality: Quality, width: number, height: number) {
+  const [start, ceiling] = QUALITY[quality].dpr
+  const max = Math.min(window.devicePixelRatio || 1, ceiling, Math.sqrt(2_400_000 / Math.max(1, width * height)))
+  return { min: Math.min(max, quality === 'low' ? 0.65 : 0.75), start: Math.min(max, start), max }
 }
 
 function gpuName(): string {

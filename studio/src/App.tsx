@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { PCFShadowMap } from 'three'
-import { LEGACY_BASE as LEGACY, PAPER_HEX, QUALITY, RESUME_PDF } from './config'
+import { LEGACY_BASE as LEGACY, PAPER_HEX, renderRatios, RESUME_PDF } from './config'
 import { Experience } from './scene/Experience'
 import { AdaptiveResolution } from './scene/AdaptiveResolution'
 import { useStudio } from './state/store'
@@ -13,6 +13,7 @@ import { ContactPanel } from './contact/ContactPanel'
 import { PerfHud, PerfProbe } from './perf/PerfProbe'
 import { countRender } from './perf/perf'
 import { PROJECTS, caseStudyHref } from './gallery/projects'
+import { frames } from './state/frames'
 
 function hasWebGL2(): boolean {
   try {
@@ -54,23 +55,32 @@ export function App() {
   const view = useStudio((s) => s.view)
   const parked = useStudio((s) => s.parked)
   const reading = useStudio((s) => s.book === 'reading' || s.resume === 'reading')
+  const contact = useStudio((s) => s.contact)
   // ?film (automated recording only): once at rest, frames are stepped by the recorder
   const filmed = useStudio((s) => FILM && s.phase === 'explore')
   // inside the gallery the 3D scene is hidden and, once parked at the screen, not rendered at all;
   // with the book or the resume open, frames are drawn only when something moves
   const paused = view === 'gallery' && parked
-  const settings = QUALITY[quality]
   const forced = parseFloat(new URLSearchParams(location.search).get('dpr') ?? '')
-  // start at the tier's comfortable ratio; AdaptiveResolution may raise it once the scene is at rest
-  const dpr = Number.isFinite(forced) ? forced : Math.min(window.devicePixelRatio || 1, settings.dpr[0])
+  const manualDpr = Number.isFinite(forced) && forced > 0
+  // Keep the Canvas prop stable. The controller handles resizes and measured frame times.
+  const [dpr] = useState(() => manualDpr ? forced : renderRatios(quality, innerWidth, innerHeight).start)
   const webgl = useMemo(hasWebGL2, [])
+  useEffect(() => {
+    if (!webgl || !contact) return
+    // Keep the meadow moving at a lower cadence under the stationary glass.
+    const tick = () => { if (!document.hidden) frames.kick() }
+    tick()
+    const timer = window.setInterval(tick, 1000 / 15)
+    return () => window.clearInterval(timer)
+  }, [contact, webgl])
   if (!webgl) return <Fallback />
 
   return (
     <>
       <div className={`stage ${view === 'gallery' ? 'is-covered' : ''}`}>
         <Canvas
-          frameloop={paused || filmed ? 'never' : reading ? 'demand' : 'always'}
+          frameloop={paused || filmed ? 'never' : reading || contact ? 'demand' : 'always'}
           dpr={dpr}
           flat
           shadows={{ type: PCFShadowMap, enabled: true }}
@@ -80,7 +90,7 @@ export function App() {
             gl.setClearColor(PAPER_HEX, 1)
           }}
         >
-          <AdaptiveResolution min={Math.min(1, settings.dpr[0])} max={Math.min(window.devicePixelRatio || 1, settings.dpr[1])} />
+          <AdaptiveResolution quality={quality} forced={manualDpr} />
           <Experience />
           <PerfProbe />
         </Canvas>

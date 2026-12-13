@@ -118,10 +118,10 @@ export function drawGalleryChrome(
 
   // caption row
   g.fillStyle = LABEL
-  g.font = '500 11px "DM Mono", ui-monospace, monospace'
-  const capY = layout.captionY + 7 - scroll
-  spacedText(g, CAPTION.left.toUpperCase(), layout.left, capY, 1.54, 'left', true)
-  spacedText(g, CAPTION.right.toUpperCase(), layout.left + layout.contentW, capY, 1.54, 'right', true)
+  g.font = '500 12px "DM Mono", ui-monospace, monospace'
+  const capY = layout.captionY + 8 - scroll
+  spacedText(g, CAPTION.left.toUpperCase(), layout.left, capY, 1.68, 'left', true)
+  spacedText(g, CAPTION.right.toUpperCase(), layout.left + layout.contentW, capY, 1.68, 'right', true)
 
   for (const b of layout.items) {
     const x = b.x
@@ -198,7 +198,7 @@ export function drawGalleryChrome(
     const tx = x + border + 14 + dot * 3 + dotGap * 2 + 16
     const maxX = x + b.w - border - 14
     g.textAlign = 'left'
-    g.font = '600 13px "DM Sans", system-ui, sans-serif'
+    g.font = '600 16px "DM Sans", system-ui, sans-serif'
     g.fillStyle = INK
     g.fillText(b.project.name, tx, cy)
     const nameW = g.measureText(b.project.name).width
@@ -215,8 +215,8 @@ export function drawGalleryChrome(
 
   // closing line
   g.fillStyle = LABEL
-  g.font = '400 11px "DM Mono", ui-monospace, monospace'
-  spacedText(g, CAPTION.end, layout.width / 2, layout.endY + 7 - scroll, 0.66, 'center', true)
+  g.font = '400 12px "DM Mono", ui-monospace, monospace'
+  spacedText(g, CAPTION.end, layout.width / 2, layout.endY + 8 - scroll, 0.72, 'center', true)
 }
 
 /** Fixed back button (drawn without scroll). */
@@ -236,8 +236,8 @@ export function drawBackButton(g: CanvasRenderingContext2D, px: number) {
   g.stroke()
   g.fillStyle = INK
   g.textBaseline = 'middle'
-  g.font = '500 11px "DM Mono", ui-monospace, monospace'
-  spacedText(g, '← BACK', x + w / 2, y + h / 2, 1.32, 'center')
+  g.font = '500 13px "DM Mono", ui-monospace, monospace'
+  spacedText(g, '← BACK', x + w / 2, y + h / 2, 1.56, 'center')
 }
 
 function makeCanvas(w: number, h: number) {

@@ -16,7 +16,8 @@ import { lighting } from '../scene/Lighting'
 import { Backdrop } from '../scene/backdrop'
 import { damp, easeInOutCubic, easeInOutSine, homePose, pose, span, type Pose } from '../scene/transitions'
 import type { DeskRig } from '../scene/desk/Desk'
-import { studio } from '../state/store'
+import { studio, useStudio } from '../state/store'
+import { homeIsIdle } from '../state/experience'
 import { hoverHint } from '../ui/Overlay'
 import { bookCommands, bookRequest, bookUI, canOpenBook, finishClose, readPosition, requestOpen, savePosition } from './controller'
 import { bookLink } from './deskBook'
@@ -26,7 +27,7 @@ type Engine = typeof import('./engine')
 type Reader = InstanceType<Engine['Reader']>
 
 let enginePromise: Promise<Engine> | null = null
-/** The reading engine is fetched the first time it might be needed, not with the site. */
+/** Keep the reader in a separate chunk. Its pages still load on demand. */
 export function loadEngine(): Promise<Engine> {
   if (!enginePromise) enginePromise = import('./engine')
   return enginePromise
@@ -109,7 +110,7 @@ function setHover(on: boolean) {
   document.body.style.cursor = on ? 'pointer' : ''
   if (on && !hoverEngineWarm) {
     hoverEngineWarm = true
-    void loadEngine()
+    void loadEngine().catch(() => undefined)
   }
 }
 
@@ -120,6 +121,20 @@ function setHover(on: boolean) {
  * while reading only the book is drawn, and only when something moves.
  */
 export function BookStage({ rig, envRef }: { rig: DeskRig; envRef: RefObject<Group | null> }) {
+  const phase = useStudio((s) => s.phase)
+  useEffect(() => {
+    if (phase !== 'explore' || enginePromise) return
+    const warm = () => {
+      if (homeIsIdle(studio.get())) void loadEngine().catch(() => undefined)
+    }
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(warm)
+      return () => cancelIdleCallback(id)
+    }
+    const id = window.setTimeout(warm, 900)
+    return () => window.clearTimeout(id)
+  }, [phase])
+
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera) as PerspectiveCamera
@@ -377,7 +392,7 @@ export function BookStage({ rig, envRef }: { rig: DeskRig; envRef: RefObject<Gro
   useFrame((_, rawDelta) => {
     const st = s.current
     const now = studio.get()
-    const dt = Math.min(rawDelta, 1 / 30)
+    const dt = Math.min(rawDelta, 0.1)
     const shadows = () => {
       if (lighting.sun) lighting.sun.shadow.needsUpdate = true
       rig.lamp.shadow.needsUpdate = true
