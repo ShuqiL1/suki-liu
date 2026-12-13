@@ -88,7 +88,7 @@ function spacedText(g: CanvasRenderingContext2D, text: string, x: number, y: num
   if (backing) {
     const fill = g.fillStyle
     g.fillStyle = PAPER
-    g.fillRect(cx - LABEL_PAD.x, y - 7 - LABEL_PAD.y, total + LABEL_PAD.x * 2, 14 + LABEL_PAD.y * 2)
+    g.fillRect(cx - LABEL_PAD.x, y - 12 - LABEL_PAD.y, total + LABEL_PAD.x * 2, 24 + LABEL_PAD.y * 2)
     g.fillStyle = fill
   }
   const prev = g.textAlign
@@ -118,10 +118,15 @@ export function drawGalleryChrome(
 
   // caption row
   g.fillStyle = LABEL
-  g.font = '500 12px "DM Mono", ui-monospace, monospace'
-  const capY = layout.captionY + 8 - scroll
-  spacedText(g, CAPTION.left.toUpperCase(), layout.left, capY, 1.68, 'left', true)
-  spacedText(g, CAPTION.right.toUpperCase(), layout.left + layout.contentW, capY, 1.68, 'right', true)
+  const titleSize = layout.single ? 16 : 20
+  const countSize = layout.single ? 12 : 16
+  const capY = layout.captionY + 12 - scroll
+  g.font = `500 ${titleSize}px "DM Mono", ui-monospace, monospace`
+  spacedText(g, CAPTION.left.toUpperCase(), layout.left, capY, titleSize * 0.14, 'left', true)
+  g.font = `500 ${countSize}px "DM Mono", ui-monospace, monospace`
+  const countX = layout.stackedCaption ? layout.left : layout.left + layout.contentW
+  const countY = capY + (layout.stackedCaption ? 24 : 0)
+  spacedText(g, CAPTION.right.toUpperCase(), countX, countY, countSize * 0.14, layout.stackedCaption ? 'left' : 'right', true)
 
   for (const b of layout.items) {
     const x = b.x
@@ -187,7 +192,7 @@ export function drawGalleryChrome(
     const cy = y + border + barH / 2
     DOTS.forEach((c, i) => {
       g.beginPath()
-      g.arc(x + border + 14 + dot / 2 + i * (dot + dotGap), cy, dot / 2, 0, Math.PI * 2)
+      g.arc(x + border + 18 + dot / 2 + i * (dot + dotGap), cy, dot / 2, 0, Math.PI * 2)
       g.fillStyle = c
       g.fill()
       g.strokeStyle = 'rgba(0,0,0,0.1)'
@@ -195,28 +200,29 @@ export function drawGalleryChrome(
       g.stroke()
     })
     // title: project name, then its theme
-    const tx = x + border + 14 + dot * 3 + dotGap * 2 + 16
-    const maxX = x + b.w - border - 14
+    const tx = x + border + 18 + dot * 3 + dotGap * 2 + 16
+    const maxX = x + b.w - border - 18
     g.textAlign = 'left'
-    g.font = '600 16px "DM Sans", system-ui, sans-serif'
+    g.font = '600 20px "DM Sans", system-ui, sans-serif'
     g.fillStyle = INK
-    g.fillText(b.project.name, tx, cy)
+    g.fillText(b.project.name, tx, layout.compact ? cy - 10 : cy)
     const nameW = g.measureText(b.project.name).width
-    g.font = '400 13px "DM Sans", system-ui, sans-serif'
+    g.font = '400 16px "DM Sans", system-ui, sans-serif'
     g.fillStyle = INK_DIM
     let theme = b.project.theme
-    const room = maxX - (tx + nameW + 8)
+    const themeX = layout.compact ? tx : tx + nameW + 8
+    const room = maxX - themeX
     if (g.measureText(theme).width > room) {
       while (theme.length > 1 && g.measureText(theme + '…').width > room) theme = theme.slice(0, -1)
       theme = theme.trimEnd() + '…'
     }
-    if (room > 20) g.fillText(theme, tx + nameW + 8, cy)
+    if (room > 20) g.fillText(theme, themeX, layout.compact ? cy + 12 : cy + 1)
   }
 
   // closing line
   g.fillStyle = LABEL
-  g.font = '400 12px "DM Mono", ui-monospace, monospace'
-  spacedText(g, CAPTION.end, layout.width / 2, layout.endY + 8 - scroll, 0.72, 'center', true)
+  g.font = '400 14px "DM Mono", ui-monospace, monospace'
+  spacedText(g, CAPTION.end, layout.width / 2, layout.endY + 12 - scroll, 0.84, 'center', true)
 }
 
 /** Fixed back button (drawn without scroll). */
@@ -236,8 +242,8 @@ export function drawBackButton(g: CanvasRenderingContext2D, px: number) {
   g.stroke()
   g.fillStyle = INK
   g.textBaseline = 'middle'
-  g.font = '500 13px "DM Mono", ui-monospace, monospace'
-  spacedText(g, '← BACK', x + w / 2, y + h / 2, 1.56, 'center')
+  g.font = '500 16px "DM Mono", ui-monospace, monospace'
+  spacedText(g, '← BACK', x + w / 2, y + h / 2, 1.92, 'center')
 }
 
 function makeCanvas(w: number, h: number) {

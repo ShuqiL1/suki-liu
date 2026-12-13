@@ -92,7 +92,7 @@ function GalleryPage({ view }: { view: View }) {
     <div
       ref={region}
       tabIndex={-1}
-      className={`gallery ${opaque ? 'is-opaque' : ''} ${instant ? 'is-instant' : ''} ${view === 'gallery' ? 'is-live' : ''}`}
+      className={`gallery ${opaque ? 'is-opaque' : ''} ${instant ? 'is-instant' : ''} ${view === 'gallery' ? 'is-live' : ''} ${layout.compact ? 'is-compact' : ''} ${layout.single ? 'is-single' : ''}`}
       role="region"
       aria-label="Selected work"
       aria-hidden={!opaque}
@@ -100,10 +100,10 @@ function GalleryPage({ view }: { view: View }) {
       <canvas ref={ocean} className="gallery-ocean" aria-hidden="true" />
       <div ref={scroller} className="gallery-scroll" onScroll={onScroll}>
         <div className="gallery-content" style={{ height: layout.height }}>
-          <p className="gallery-caption" style={{ top: layout.captionY, left: layout.left, width: layout.contentW }}>
+          <h2 className={`gallery-caption ${layout.stackedCaption ? 'is-stacked' : ''}`} style={{ top: layout.captionY, left: layout.left, width: layout.contentW }}>
             <span className="label">{CAPTION.left}</span>
             <span className="label">{CAPTION.right}</span>
-          </p>
+          </h2>
           {layout.items.map((b) => (
             <a
               key={b.project.id}

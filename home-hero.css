@@ -41,7 +41,7 @@ nav.site-nav .nav-logo{
   position:relative;
   color:var(--hero-ink);
   font-family:'DM Mono',monospace;
-  font-size:11px;
+  font-size:14px;
   letter-spacing:0.08em;
   line-height:1;
   font-weight:500;
@@ -79,11 +79,14 @@ nav.site-nav .nav-link{
   background:transparent;
   color:var(--hero-muted);
   font-family:'DM Mono',monospace;
-  font-size:10px;
+  font-size:14px;
   letter-spacing:0.09em;
   line-height:1;
   text-decoration:none;
   cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
   padding:0.55rem 0.72rem;
   transition:color 0.18s ease,transform 0.18s ease;
 }
@@ -518,11 +521,12 @@ nav.site-nav .nav-link:focus-visible::before{
 
   nav.site-nav .nav-links{
     justify-content:space-between;
+    flex-wrap:wrap;
     gap:0.1rem;
   }
 
   nav.site-nav .nav-link{
-    font-size:9px;
+    font-size:12px;
     padding:0.45rem 0.28rem;
   }
 

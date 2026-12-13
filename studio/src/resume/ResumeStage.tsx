@@ -197,7 +197,7 @@ export function ResumeStage({ rig, envRef }: { rig: DeskRig; envRef: RefObject<G
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     const ok = homeIsIdle()
     setHover(ok)
-    if (ok) hoverHint.move(e.nativeEvent.clientX, e.nativeEvent.clientY, 'Resume')
+    if (ok) hoverHint.move(e.nativeEvent.clientX, e.nativeEvent.clientY, 'Open resume ↗')
   }
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()

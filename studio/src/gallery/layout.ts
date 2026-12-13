@@ -7,13 +7,13 @@ import { PROJECTS, type Project } from './projects'
  */
 export const CHROME = {
   /** title bar height inside the border, CSS px */
-  barH: 40,
+  barH: 52,
   border: 1,
   radius: 10,
-  dot: 11,
+  dot: 12,
   dotGap: 7,
   /** fixed back button */
-  back: { x: 24, y: 24, h: 44, w: 104 },
+  back: { x: 24, y: 24, h: 48, w: 128 },
 }
 
 /** Every cover is shown at this aspect ratio, so every window has the same size. */
@@ -32,6 +32,8 @@ export interface GalleryLayout {
   width: number
   height: number
   single: boolean
+  compact: boolean
+  stackedCaption: boolean
   left: number
   contentW: number
   colW: number
@@ -50,15 +52,18 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  */
 export function galleryLayout(width: number, projects: Project[] = PROJECTS): GalleryLayout {
   const single = width < 760
-  const margin = single ? Math.min(20, Math.round(width * 0.05)) : Math.round(clamp(width * 0.07, 32, 120))
-  const contentW = Math.min(width - margin * 2, single ? 660 : 1440)
+  const margin = Math.min(20, Math.round(width * 0.05))
+  // Use a little more of smaller desktop windows before settling into the wide-screen margins.
+  const desktopShare = clamp(0.88 - (width - 1440) / 9600, 0.83, 0.88)
+  const contentW = single ? Math.min(width - margin * 2, 660) : Math.min(Math.round(width * desktopShare), 1680)
   const left = Math.round((width - contentW) / 2)
-  const gap = single ? 24 : Math.round(clamp(width * 0.027, 24, 40))
+  const gap = single ? 24 : Math.round(clamp(width * 0.028, 24, 40))
   const cols = single ? 1 : 2
   const colW = Math.floor((contentW - gap * (cols - 1)) / cols)
   const captionY = single ? 88 : 96
-  const top = captionY + 36
-  const stagger = single ? 0 : Math.round(clamp(colW * 0.18, 56, 120))
+  const stackedCaption = single && width < 420
+  const top = captionY + (stackedCaption ? 64 : 40)
+  const stagger = single ? 0 : Math.round(clamp(colW * 0.16, 56, 120))
   const colY = cols === 1 ? [top] : [top, top + stagger]
   const items: WindowBox[] = []
   const inner = colW - CHROME.border * 2
@@ -72,7 +77,7 @@ export function galleryLayout(width: number, projects: Project[] = PROJECTS): Ga
   }
   const bottom = Math.max(...colY) - gap
   const endY = bottom + 64
-  return { width, height: endY + 120, single, left, contentW, colW, gap, captionY, endY, items }
+  return { width, height: endY + 120, single, compact: colW < 620, stackedCaption, left, contentW, colW, gap, captionY, endY, items }
 }
 
 export const CAPTION = {

@@ -13,7 +13,11 @@ export const hoverHint = {
   el: null as HTMLDivElement | null,
   move(x: number, y: number, label = 'Open work ↗') {
     if (!this.el) return
-    this.el.style.transform = `translate3d(${Math.round(x + 16)}px, ${Math.round(y + 18)}px, 0)`
+    const left = x > innerWidth - 280
+    const above = y > innerHeight - 64
+    const offsetX = Math.round(x + (left ? -16 : 16))
+    const offsetY = Math.round(y + (above ? -16 : 16))
+    this.el.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) translate(${left ? '-100%' : '0'}, ${above ? '-100%' : '0'})`
     if (this.el.textContent !== label) this.el.textContent = label
   },
 }

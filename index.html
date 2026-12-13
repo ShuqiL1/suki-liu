@@ -79,7 +79,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 
 /* DETAIL PAGES */
 #project-detail,#digiguard-detail,#edi-detail,#resoil-detail,#receipt-detail,#lifeledger-detail{display:none;padding:5rem calc(13rem + 5rem) 14rem clamp(1.25rem,3vw,4rem);border-top:1px solid #e2e0da}
-.back-btn{font-family:'DM Mono',monospace;font-size:11px;color:#8a8784;cursor:pointer;display:flex;align-items:center;gap:0.5rem;margin-bottom:3rem;background:none;border:none;letter-spacing:0.08em;transition:color 0.2s,transform 0.2s}
+.back-btn{font-family:'DM Mono',monospace;font-size:16px;color:#5e5b58;cursor:pointer;display:flex;align-items:center;gap:0.5rem;min-height:44px;margin-bottom:3rem;background:none;border:none;letter-spacing:0.08em;transition:color 0.2s,transform 0.2s}
 .back-btn:hover{color:#3d35c8;transform:translateX(-4px)}
 .detail-hero{margin-bottom:5.5rem;width:100%;max-width:none}
 .brand-lockup{display:inline-flex;align-items:center;margin-bottom:1.5rem;padding:0.8rem 1rem;border:1px solid rgba(61,53,200,0.22);background:#fafaf8;transition:transform 0.2s,border-color 0.2s,box-shadow 0.2s}
@@ -101,9 +101,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .confidential-note a{color:#3d35c8;text-decoration:none;border-bottom:1px solid rgba(61,53,200,0.28);transition:color 0.18s,border-color 0.18s}
 .confidential-note a:hover{color:#6b5ce7;border-color:#6b5ce7}
 .case-nav{position:fixed;top:7.5rem;right:2.5rem;width:13rem;z-index:20;border-left:1px solid #e2e0da;padding-left:1rem;max-height:calc(100vh - 9rem);overflow:auto}
-.case-nav-label{font-family:'DM Mono',monospace;font-size:10px;color:#8a8784;letter-spacing:0.12em;margin-bottom:0.8rem}
+.case-nav-label{font-family:'DM Mono',monospace;font-size:14px;color:#5e5b58;letter-spacing:0.12em;margin-bottom:0.8rem}
 .case-nav-list{display:flex;flex-direction:column;gap:0.25rem}
-.case-nav-link{font-family:'DM Mono',monospace;font-size:10px;line-height:1.35;color:#8a8784;text-align:left;background:none;border:none;border-left:2px solid transparent;padding:0.45rem 0 0.45rem 0.7rem;cursor:pointer;transition:color 0.18s,border-color 0.18s,transform 0.18s}
+.case-nav-link{font-family:'DM Mono',monospace;font-size:14px;line-height:1.4;color:#5e5b58;text-align:left;background:none;border:none;border-left:2px solid transparent;min-height:40px;padding:0.55rem 0 0.55rem 0.7rem;cursor:pointer;transition:color 0.18s,border-color 0.18s,transform 0.18s}
 .case-nav-link:hover{color:#3d35c8;transform:translateX(3px)}
 .case-nav-link.active{color:#0f0e0c;border-left-color:#3d35c8;background:linear-gradient(90deg,rgba(61,53,200,0.07),transparent)}
 .detail-section{width:100%;max-width:none;margin-bottom:10rem;padding-top:2rem;scroll-margin-top:6rem;opacity:0.2;filter:saturate(0.55);transform:translateY(10px);transition:opacity 0.45s ease,filter 0.45s ease,transform 0.45s ease}
@@ -1043,6 +1043,12 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   #lifeledger-detail .ll-zoom img,#lifeledger-detail .ll-cta,#lifeledger-detail .ll-video-play{transition:none}
   #lifeledger-detail .ll-shot:hover img{transform:none;box-shadow:5px 5px 0 var(--ll-ink)}
 }
+.rc-try,.rc-play,.rc-btn,.rc-original summary,.rc-more>summary,
+.ll-cta,.ll-video-play,.ll-tablist [role=tab],.ll-more>summary,.ll-lightbox-close{
+  font-size:14px;
+  min-height:44px;
+}
+.rc-playground-status{font-size:14px}
 </style>
 <link rel="stylesheet" href="home-hero.css">
 <link rel="stylesheet" href="home-experience.css">

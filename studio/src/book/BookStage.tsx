@@ -101,7 +101,7 @@ const READ_QUAT = new Quaternion().setFromRotationMatrix(
 )
 const X_AXIS = new Vector3(1, 0, 0).applyQuaternion(READ_QUAT)
 
-const HINT = 'Beyond the Screen'
+const HINT = 'Beyond the Screen ↗'
 
 let hoverEngineWarm = false
 function setHover(on: boolean) {

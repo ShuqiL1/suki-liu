@@ -54,7 +54,7 @@ canvas {
   left: 50%;
   top: calc(50% + min(29vh, 280px));
   transform: translateX(-50%);
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 0.08em;
   line-height: 1.9;
   color: var(--ink);
@@ -71,7 +71,7 @@ canvas {
 .loader-title {
   text-transform: uppercase;
   letter-spacing: 0.22em;
-  font-size: 10px;
+  font-size: 14px;
   color: var(--ink-dim);
 }
 .loader-line {
@@ -97,7 +97,8 @@ canvas {
   bottom: 24px;
   border: 0;
   background: none;
-  font: 500 11px var(--mono);
+  min-height: 44px;
+  font: 500 14px var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-dim);
@@ -132,18 +133,18 @@ canvas {
 }
 .name {
   margin: 0;
-  font: 400 clamp(34px, 3.4vw, 54px)/1 var(--serif);
+  font: 400 clamp(52px, 3.15vw, 60px)/1.04 var(--serif);
   letter-spacing: -0.01em;
 }
 .role {
-  margin: 10px 0 0;
-  font: 500 clamp(11px, 1.15vw, 15px) var(--mono);
+  margin: 13px 0 0;
+  font: 500 18px/1.4 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 .line {
-  margin: 8px 0 0;
-  font: italic 400 clamp(17px, 1.6vw, 23px) var(--serif);
+  margin: 10px 0 0;
+  font: italic 400 26px/1.2 var(--serif);
   color: var(--scene-ink-dim);
 }
 
@@ -152,7 +153,7 @@ canvas {
   right: clamp(32px, 2.6vw, 48px);
   top: clamp(34px, 2.6vw, 48px);
   display: flex;
-  gap: clamp(16px, 1.8vw, 28px);
+  gap: clamp(28px, 2.3vw, 36px);
   opacity: 0;
   transition: opacity 1.2s ease 0.4s;
 }
@@ -160,7 +161,10 @@ canvas {
   opacity: 1;
 }
 .nav a {
-  font: 500 clamp(11px, 1.05vw, 14px) var(--mono);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font: 500 18px/1.3 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--scene-ink);
@@ -173,22 +177,31 @@ canvas {
 .nav a:hover {
   border-color: var(--scene-ink-dim);
 }
+.nav a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
 
 .status {
   position: absolute;
   left: clamp(32px, 2.6vw, 48px);
   bottom: clamp(28px, 2.2vw, 40px);
   display: flex;
-  gap: 22px;
-  font: 400 clamp(11px, 0.85vw, 13px) var(--mono);
+  gap: 12px;
+  font: 400 clamp(14px, 0.82vw, 16px)/1.4 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--light-dim);
+  color: var(--light);
+  text-shadow: 0 1px 3px #25291b, 0 0 10px #25291b;
   opacity: 0;
   transition: opacity 1.2s ease 1s;
 }
 .status.is-visible {
   opacity: 1;
+}
+.status span + span::before {
+  content: '·';
+  margin-right: 12px;
 }
 
 /* ── fallback (no WebGL) ───────────────────────────────── */
@@ -211,13 +224,20 @@ canvas {
   color: var(--ink);
 }
 
+@media (max-width: 1120px) {
+  .name { font-size: clamp(42px, 4.6vw, 52px); }
+  .role { font-size: clamp(13px, 1.6vw, 18px); }
+  .line { font-size: clamp(19px, 2.3vw, 26px); }
+  .nav { gap: clamp(12px, 2.45vw, 28px); }
+  .nav a { font-size: clamp(13px, 1.6vw, 18px); }
+}
 @media (max-width: 720px) {
   .nav {
     left: 24px;
-    right: auto;
+    right: 24px;
     top: auto;
     bottom: 22px;
-    gap: 16px;
+    gap: 0 16px;
     flex-wrap: wrap;
   }
   .status {
@@ -229,12 +249,17 @@ canvas {
   }
   .identity {
     left: 24px;
+    right: 24px;
     top: 22px;
   }
   .loader {
     min-width: 0;
-    font-size: 10px;
+    font-size: 12px;
   }
+  .loader-title { font-size: 12px; }
+}
+@media (max-width: 420px) {
+  .loader-bar { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -315,14 +340,21 @@ canvas {
 .gallery-end {
   position: absolute;
   margin: 0;
-  font: 500 12px/16px var(--mono);
+  font: 500 16px/24px var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(28, 28, 26, 0.6);
 }
+.gallery-caption .label:first-child {
+  font-size: 20px;
+}
 .gallery-caption {
   display: flex;
   justify-content: space-between;
+}
+.gallery-caption.is-stacked {
+  flex-direction: column;
+  align-items: flex-start;
 }
 /* paper backing (mirrors LABEL_PAD in screen.ts): the ocean never runs through text */
 .gallery-caption .label,
@@ -339,6 +371,7 @@ canvas {
   font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: none;
+  font-size: 14px;
 }
 
 /* browser-style project windows */
@@ -365,8 +398,8 @@ canvas {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  height: 40px;
-  padding: 0 14px;
+  height: 52px;
+  padding: 0 18px;
   background: #f7f6f4;
   border-bottom: 1px solid rgba(28, 28, 26, 0.08);
   white-space: nowrap;
@@ -377,8 +410,8 @@ canvas {
   flex: none;
 }
 .gwin-dots i {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1);
 }
@@ -396,15 +429,26 @@ canvas {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font: 400 13px/1 var(--sans);
+  font: 400 16px/1.2 var(--sans);
   color: rgba(29, 29, 27, 0.52);
 }
 .gwin-title b {
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
   color: #1d1d1b;
   margin-right: 8px;
 }
+.gallery.is-compact .gwin-title {
+  display: grid;
+  gap: 1px;
+}
+.gallery.is-compact .gwin-title > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 0;
+}
+.gallery.is-single .gallery-caption .label:first-child { font-size: 16px; }
+.gallery.is-single .gallery-caption .label:last-child { font-size: 12px; }
 .gwin-media {
   display: block;
   overflow: hidden;
@@ -440,14 +484,14 @@ canvas {
   top: 24px;
   z-index: 2;
   box-sizing: border-box;
-  width: 104px;
-  height: 44px;
+  width: 128px;
+  height: 48px;
   padding: 0;
   border: 1px solid rgba(28, 28, 26, 0.12);
-  border-radius: 22px;
+  border-radius: 24px;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 6px 16px rgba(20, 20, 18, 0.08);
-  font: 500 13px/1 var(--mono);
+  font: 500 16px/1 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #1d1d1b;
@@ -474,20 +518,29 @@ canvas {
   left: 0;
   top: 0;
   z-index: 5;
-  padding: 5px 8px;
-  border-radius: 4px;
-  background: rgba(246, 242, 234, 0.86);
-  font: 500 10px/1 var(--mono);
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 16px;
+  border-radius: 6px;
+  background: rgba(246, 242, 234, 0.97);
+  box-shadow: 0 2px 10px rgba(35, 33, 30, 0.18);
+  font: 500 16px/1.25 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--scene-ink);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 220ms ease;
+  scale: 0.98;
+  transition: opacity 180ms ease, scale 180ms ease;
   will-change: transform;
 }
 .hover-hint.is-visible {
   opacity: 1;
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hover-hint { scale: 1; transition: none; }
 }
 .overlay .identity,
 .overlay .nav,
@@ -585,13 +638,14 @@ body.is-reading canvas {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 14px 9px 12px;
+  min-height: 46px;
+  padding: 10px 18px;
   border: 0;
   border-radius: 999px;
   background: rgba(246, 242, 234, 0.82);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  font: 500 11px/1 var(--mono) !important;
+  font: 500 16px/1.25 var(--mono) !important;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   transition: background 200ms ease;
@@ -614,8 +668,8 @@ body.is-reading canvas {
   -webkit-backdrop-filter: blur(6px);
 }
 .book-arrow {
-  width: 38px;
-  height: 38px;
+  width: 46px;
+  height: 46px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -633,7 +687,7 @@ body.is-reading canvas {
 }
 .book-count {
   min-width: 190px;
-  height: 38px;
+  height: 46px;
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
@@ -648,11 +702,11 @@ body.is-reading canvas {
   background: rgba(35, 33, 30, 0.05);
 }
 .book-count-n {
-  font: 500 11px/38px var(--mono);
+  font: 500 15px/46px var(--mono);
   letter-spacing: 0.12em;
 }
 .book-count-title {
-  font: italic 400 16px/38px var(--serif);
+  font: italic 400 20px/46px var(--serif);
   opacity: 0.8;
 }
 .book-menu {
@@ -676,7 +730,8 @@ body.is-reading canvas {
   align-items: baseline;
   gap: 12px;
   width: 100%;
-  padding: 8px 12px;
+  min-height: 44px;
+  padding: 10px 14px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -688,7 +743,7 @@ body.is-reading canvas {
   background: rgba(35, 33, 30, 0.06);
 }
 .book-menu .n {
-  font: 500 10px/1 var(--mono);
+  font: 500 14px/1 var(--mono);
   letter-spacing: 0.12em;
   opacity: 0.6;
 }
@@ -841,9 +896,10 @@ body.is-resume canvas {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 14px 9px 12px;
+  min-height: 46px;
+  padding: 10px 18px;
   border: 0;
-  font: 500 11px/1 var(--mono) !important;
+  font: 500 16px/1.25 var(--mono) !important;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   transition: background 200ms ease;
@@ -857,7 +913,7 @@ body.is-resume canvas {
   align-items: center;
   gap: 4px;
   padding: 4px;
-  font: 500 11px/1 var(--mono);
+  font: 500 14px/1.25 var(--mono);
   letter-spacing: 0.12em;
 }
 .resume-count {
@@ -873,22 +929,22 @@ body.is-resume canvas {
   padding: 0 4px;
 }
 .resume-zoom button {
-  min-width: 30px;
-  height: 30px;
+  min-width: 44px;
+  height: 44px;
   padding: 0 6px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  font: 500 11px/1 var(--mono) !important;
+  font: 500 14px/1 var(--mono) !important;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
 }
 .resume-zoom button:first-child,
 .resume-zoom button:last-child {
-  font: 400 17px/1 var(--sans) !important;
+  font: 400 22px/1 var(--sans) !important;
 }
 .resume-zoom .resume-zoom-n {
-  min-width: 50px;
+  min-width: 60px;
 }
 .resume-zoom button:hover:not(:disabled) {
   background: rgba(35, 33, 30, 0.07);
@@ -900,7 +956,7 @@ body.is-resume canvas {
 a.resume-download {
   display: inline-flex;
   align-items: center;
-  height: 30px;
+  height: 44px;
   padding: 0 14px;
   border-radius: 999px;
   background: var(--scene-ink);
@@ -926,19 +982,30 @@ a.resume-download:hover {
     left: 50%;
     bottom: max(18px, env(safe-area-inset-bottom));
     transform: translateX(-50%);
+    gap: 2px;
+    letter-spacing: 0.06em;
   }
   .resume-zoom button,
   a.resume-download {
-    height: 38px;
+    height: 44px;
   }
   .resume-zoom button {
-    min-width: 38px;
+    min-width: 34px;
   }
+  .resume-zoom .resume-zoom-n { min-width: 48px; }
+  .resume-count { padding: 0 5px; }
+  a.resume-download { padding: 0 8px; letter-spacing: 0.06em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .resume-reader {
     transition-duration: 160ms;
   }
+}
+@media (max-width: 360px) {
+  .resume-zoom { padding-inline: 0; }
+  .resume-zoom button { min-width: 32px; }
+  .resume-count { padding-inline: 3px; }
+  a.resume-download { padding-inline: 6px; letter-spacing: 0; }
 }
 
 /* ---------------------------------------------------------------- contact (frosted glass) */
@@ -956,7 +1023,7 @@ a.resume-download:hover {
 }
 .contact-panel {
   position: relative;
-  width: min(480px, 100%);
+  width: min(580px, 100%);
   padding: 40px 42px 34px;
   border-radius: 22px;
   color: var(--ink);
@@ -993,19 +1060,19 @@ a.resume-download:hover {
 }
 .contact-kicker {
   margin: 0 0 14px;
-  font: 500 10.5px/1 var(--mono);
+  font: 500 14px/1.25 var(--mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: rgba(45, 42, 38, 0.62);
 }
 .contact-title {
   margin: 0;
-  font: 400 42px/1.02 var(--serif);
+  font: 400 48px/1.02 var(--serif);
   letter-spacing: -0.01em;
 }
 .contact-intro {
   margin: 14px 0 26px;
-  font: 400 15px/1.6 var(--sans);
+  font: 400 17px/1.6 var(--sans);
   color: rgba(45, 42, 38, 0.82);
   max-width: 36ch;
 }
@@ -1019,12 +1086,12 @@ a.resume-download:hover {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 52px;
+  min-height: 58px;
   border-bottom: 1px solid rgba(45, 42, 38, 0.12);
 }
 .contact-label {
-  flex: 0 0 76px;
-  font: 500 10px/1 var(--mono);
+  flex: 0 0 98px;
+  font: 500 14px/1.25 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(45, 42, 38, 0.6);
@@ -1034,7 +1101,7 @@ a.resume-download:hover {
   min-width: 0;
   padding: 14px 0;
   color: var(--ink);
-  font: 400 15px/1.3 var(--sans);
+  font: 400 17px/1.4 var(--sans);
   text-decoration: none;
   overflow-wrap: anywhere;
   background-image: linear-gradient(currentColor, currentColor);
@@ -1053,13 +1120,13 @@ a.resume-download:hover {
 }
 .contact-copy {
   flex: none;
-  height: 30px;
+  height: 44px;
   padding: 0 12px;
   border: 1px solid rgba(45, 42, 38, 0.18);
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
-  font: 500 10px/1 var(--mono);
+  font: 500 14px/1 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1072,8 +1139,8 @@ a.resume-download:hover {
   position: absolute;
   top: 14px;
   right: 14px;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -1113,7 +1180,6 @@ a.resume-download:hover {
     background-position: 0 calc(100% - 10px);
   }
   .contact-copy {
-    height: 36px;
     margin-bottom: 6px;
   }
 }

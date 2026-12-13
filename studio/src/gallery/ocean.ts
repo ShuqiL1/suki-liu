@@ -22,7 +22,7 @@ export const OCEAN = {
   maxRadius: 0.42,
   /** procedural seconds for the motion to repeat exactly */
   loop: 240,
-  speed: 1.4,
+  speed: 2.52,
   bg: '#f4f3ef',
   ink: '#b0b0ac',
 }
