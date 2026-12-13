@@ -29,10 +29,10 @@ function assetSizes(): Plugin {
   }
 }
 
-// `base: './'` keeps every URL relative, so the build works on GitHub Pages
-// under /suki-liu/, under a sub-folder such as /suki-liu/studio/, or on a custom domain.
+// Production Pages builds set VITE_BASE=/suki-liu/. The relative default keeps ordinary
+// local builds portable and is also useful for standalone review bundles.
 export default defineConfig({
-  base: './',
+  base: process.env.VITE_BASE || './',
   plugins: [react(), assetSizes()],
   build: {
     target: 'es2020',

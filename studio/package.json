@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:pages": "VITE_BASE=/suki-liu/ VITE_LEGACY_BASE=./legacy/ npm run build && node tools/assemble-pages.mjs",
     "preview": "vite preview",
+    "preview:pages": "VITE_BASE=/suki-liu/ vite preview --outDir pages-dist",
     "typecheck": "tsc -b --noEmit",
     "textures": "python3 tools/generate_textures.py"
   },

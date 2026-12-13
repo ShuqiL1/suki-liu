@@ -139,13 +139,14 @@ what is open, Forward re-opens it, and a link with the hash opens it on arrival.
 made while another experience is still closing is not queued; the address is followed once
 the homepage is at rest.
 
-## Lighting looks (under evaluation)
+## Production lighting
 
 `src/scene/look.ts` holds the homepage lighting as one set of numbers: sun (elevation, azimuth,
 colour, strength), sky fill (HDRI + hemisphere), cloud shadows, haze, grade and grass response.
 `original` is the lighting before the refinement; **A** natural afternoon, **B** editorial
-sunlight, **C** cinematic late afternoon are the variations. Choose with `?light=a|b|c|original`
-(`?looks` adds a small switcher); the build default is `VITE_LOOK` (unset = `original`).
+sunlight, **C** cinematic late afternoon are retained for diagnostic comparison. **B — Editorial
+sunlight is the approved production default.** There is no production comparison switcher.
+For diagnostics only, choose with `?light=a|b|c|original` or override `VITE_LOOK` at build time.
 
 - **Cloud shadows** are one world-space mask (`sunlightGLSL` in `shaders/common.ts`) applied to the
   sun's light in every environment material (terrain, grass, flowers, trees), evaluated per
@@ -213,23 +214,15 @@ URL overrides for testing:
 | `Shift+P` | toggle the same HUD where the URL can't be edited (e.g. the Claude preview); replays the full intro |
 | `?perf&profile` | adds per-pass GPU timing (inserts `gl.finish`, so only for diagnosis) |
 | `?debug=scene&zoom=0.6` | freeze the camera part-way into the screen (0 = desk, 1 = screen fills the view) |
-| `?light=a\|b\|c\|original` | lighting look (`&looks` shows the comparison switcher) |
+| `?light=a\|b\|c\|original` | diagnostic lighting override (production defaults to B) |
 | `#work` | open straight into the gallery (what Back from a case study does) |
 | `#resume` / `#beyond-the-screen` / `#contact` | open the resume, the book or the contact panel once the scene is at rest |
 
-## Deploying to GitHub Pages (later, after testing)
+## Deploying to GitHub Pages
 
-The build uses `base: './'`, so it works at any path. Nothing is published
-yet. Two safe options:
-
-- **Preview path.** Copy `studio/dist` into a `studio/` folder on the Pages branch.
-  The live homepage stays as it is, and the new one is served at
-  `https://<user>.github.io/suki-liu/studio/`.
-- **Switch over (Phase 3).** Move the current `index.html` to a legacy path and serve
-  the studio build as the root (the case-study deep links are already in place).
-  A GitHub Actions workflow would build `studio/` on push.
-
-The navigation currently links to the existing site (`../index.html#…`).
-Set `VITE_LEGACY_BASE` if the studio is served from somewhere else.
+`npm run build:pages` produces `pages-dist/`: the studio at the Pages root and the
+existing case-study site under `legacy/`. Production uses `VITE_BASE=/suki-liu/` and
+`VITE_LEGACY_BASE=./legacy/`. The manual-only GitHub Actions workflow and the safe
+activation/rollback procedure are documented in `../DEPLOYMENT.md`.
 
 See `ASSETS.md` for every asset source and licence.

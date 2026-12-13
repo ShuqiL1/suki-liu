@@ -3,8 +3,9 @@ import { Color, Vector3 } from 'three'
 /**
  * The homepage's lighting, as one set of numbers: sun, sky fill, cloud shadows across the
  * meadow, haze and the final grade. `original` is the lighting as it was before the
- * refinement; A, B and C are the variations to compare. Pick one with `?light=a|b|c`
- * (or `original`); the build default is VITE_LOOK, else `original`.
+ * refinement; A, B and C are retained as documented references. Variation B is the
+ * approved production look. `?light=a|b|c|original` remains available for diagnostics,
+ * and VITE_LOOK can override the build default when a comparison build is needed.
  */
 export type LookId = 'original' | 'a' | 'b' | 'c'
 
@@ -169,7 +170,7 @@ function pick(): LookId {
   if (q && q in LOOKS) return q as LookId
   const env = (import.meta.env.VITE_LOOK as string | undefined)?.toLowerCase()
   if (env && env in LOOKS) return env as LookId
-  return 'original'
+  return 'b'
 }
 
 export const LOOK: Look = LOOKS[pick()]
