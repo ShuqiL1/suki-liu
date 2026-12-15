@@ -21,24 +21,17 @@ npm run preview:pages
 Open `http://localhost:4173/suki-liu/`. The assembled artifact is
 `studio/pages-dist/` and is intentionally ignored by Git.
 
-## Deployment (only after explicit approval)
+## Publishing Portfolio V2
 
-The repository currently publishes the root of `main` with GitHub Pages' legacy
-branch deployment. Leave that setting unchanged during review.
+Keep source changes on `portfolio-v2`. Build and review `studio/pages-dist/`,
+then commit its contents to the root of the separate `gh-pages` branch,
+including `.nojekyll`. Select **Deploy from a branch → gh-pages → /(root)**
+in GitHub's Pages settings. The existing public site address serves this branch.
+Future deployments update `gh-pages` after review. Pushing source changes to
+`portfolio-v2` alone does not publish them.
 
-After approval:
-
-1. Ensure the reviewed `portfolio-v2` commit is on GitHub.
-2. Put `.github/workflows/portfolio-v2-pages.yml` on the default branch without
-   replacing the existing site files, so GitHub exposes its manual trigger.
-3. In **Settings → Pages → Build and deployment**, change **Source** from
-   **Deploy from a branch** to **GitHub Actions**.
-4. Run **Portfolio V2 — GitHub Pages** and select the reviewed `portfolio-v2`
-   ref. Confirm the artifact and deployment jobs succeed before checking the
-   public URL.
-
-The workflow has no push or schedule trigger. A branch push alone cannot change
-the live website.
+The manual Actions workflow is an alternative if the repository later switches
+Pages to **GitHub Actions** and makes the workflow available on its default branch.
 
 ## Rollback
 

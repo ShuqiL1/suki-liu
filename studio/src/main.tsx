@@ -13,7 +13,19 @@ import { lighting } from './scene/Lighting'
 import { oceanClock } from './gallery/ocean'
 import { galleryScreen, galleryView } from './gallery/screen'
 import { OceanLayer } from './gallery/ocean'
+import { caseStudyHref, PROJECTS } from './gallery/projects'
 import './styles.css'
+
+// Existing bookmarks used these case hashes at the old homepage URL.
+function redirectLegacyCase() {
+  const project = PROJECTS.find(({ detail }) => location.hash === `#${detail}`)
+  if (!project) return false
+  location.replace(caseStudyHref(project))
+  return true
+}
+
+const redirecting = redirectLegacyCase()
+window.addEventListener('hashchange', redirectLegacyCase)
 
 studio.set({ quality: detectQuality(), reducedMotion: prefersReducedMotion() })
 if (studio.get().reducedMotion) oceanClock.freeze()
@@ -44,9 +56,7 @@ window.addEventListener('keydown', (e) => {
   location.reload()
 })
 
-createRoot(document.getElementById('root')!).render(
-  <App />,
-)
+if (!redirecting) createRoot(document.getElementById('root')!).render(<App />)
 
 // Lightweight debug handles for automated visual checks.
 ;(window as unknown as { __ocean: typeof oceanClock }).__ocean = oceanClock
